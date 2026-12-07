@@ -1,0 +1,22 @@
+{
+  "name": "loudspeaker-designer",
+  "version": "3.81.0",
+  "private": true,
+  "description": "Single-page browser app for designing loudspeakers: boxes, transmission lines, open baffles, horns and waveguides, panels, passive crossovers and room placement.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "extract": "node scripts/extract.js",
+    "changelog": "node scripts/changelog.js",
+    "test": "node scripts/extract.js && node tests/meh.test.js && node tests/lib.test.js",
+    "test:browser": "python tests/browser/ci.py index.html",
+    "serve": "python -m http.server 8000"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DeanAUHuman/LoudSpeaker_Designer.git"
+  },
+  "author": "Dean Hawes"
+}

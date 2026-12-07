@@ -1,0 +1,721 @@
+# Changelog
+
+Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
+
+## v3.81 — 2026-12-07
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Loudspeaker Designer is now free software under the GNU General Public License, version 3 or (at your option) any later version. The License window says so, with the no-warranty notice, a link to the licence and a link to the source code on GitHub (github.com/DeanAUHuman/LoudSpeaker_Designer). Anyone may use, study, change and share it; a changed version that is shared must keep the same licence and offer its source.
+
+## v3.80 — 2026-12-07
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- A new settings panel on every tab, like Chrome's menu: each section is a tinted card, an open one holds white cards for each group of settings (named above them), and every control sits inline in one column on the right, numbers starting where the drop-down text starts. Headings are plain 14 px text with the summary and the arrow on the right. Nothing is stepped in any more, and the Simple / All settings switch is gone: every setting always shows.
+- The settings are regrouped in a logical order. Sealed and Ported: The box (Box, Port, Lining or Stuffing), then Building it (Material with the Board thickness, Shape, Bracing, Cut-outs, Driver positions), then Graph (Limits & graph). Open Baffle: Baffle, Wings & base, Cut-outs, Driver positions. The TL: The line (Line tuning, Stuffing), then Material and Enclosure. 3D Print gets its own Cut-outs. The Crossover splits into Crossover, Woofer model, Impedance & baffle step and Parts. Long two-way choices in the control column are drop-downs; Material says Build from: Sheets / 3D Print on one line.
+- Ported lining: pick the material (bare, felt, foam, Dacron, denim or wool), its thickness and the walls it covers (all, back and sides, back only). It sets how much bigger the box acts and how much it soaks up (25 mm of felt on the back and sides is the old Lined), with a Checks note and the Maths. Bracing shows what is picked next to its heading.
+- Seven panel helpers: a red or amber dot on the heading of any section a check is about, with the warning at its top; pointing at a setting lights up its part on the Sealed or Ported model (port, air, lining, braces, drivers, boards); drag a setting's name left or right to change its number; a ↺ beside any setting you changed puts just that one back; Find a setting at the top of the panel; the sections you leave open on each step are open again when you come back; and typical presets inside a section (Port: the widest port that fits the box, or Fit the slot; Lining: Dacron 25 mm; Bracing: Auto, 400 Hz, MDF), each with an Undo.
+
+## v3.79 — 2026-12-07
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Library → Load → From an impedance measurement, tested with a DATS V3 sweep of a Vifa TC9FD: the fit was off (Re 7.38 Ω where the sweep reads 6.68 Ω, Qts 1.47 where it is about 1.1, 8 % fit error) because it guessed Re from above the resonance and forced one shape of voice-coil inductance. Re is now read from the flat part below the resonance when the sweep reaches it, and the coil is fitted both as a semi-inductance (with its own slope) and as Le plus a lossy R2 ∥ L2 (as DATS and LIMP do), keeping the closer one: the same sweep now fits to 2.5 % and agrees with DATS.
+- New "Test leads (Ω)" box: for a sweep taken before the leads were zeroed, their resistance comes off Re and Qes.
+- The fitted driver is named from the file (VIFA_TC9FD_18-08.zma → brand VIFA, model TC9FD 18-08) instead of "Fitted driver"; every fitted value says "fitted from " instead of "worked out from the other values"; a typed cone area is kept even without the added-mass sweep; and the message says how to save it (tick, then Save to library or Use on this tab) and how to get Vas, instead of "press Add", which was not a button.
+
+## v3.78 — 2026-12-06
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Phones: the design you are working on (for example "Ported box · 2-way") no longer squeezes into the header. It sits in its own cell floating above Model accuracy, with the readouts strip just below it.
+- Ported: switching the port to a slot now sizes the slot to fit the box: as tall as it can be across the full inside width while still leaving room behind it inside the box (never thinner than 12 mm; narrower instead). Before, the default 2-way became a 242 × 50 mm slot 1.28 m long. A slot that is still longer than the box gets a "Fit the slot to the box" fix, and "Switch to a slot port" fits it too.
+
+## v3.77 — 2026-12-03
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Transmission Line: Stuffing → Fill at the mouth end. The fill can now fall off along the line, heavier at the driver and lighter toward the mouth (100 % = even, 0 % = none left at the mouth). The line is solved in eight sections, each slowed and damped by its own fill; the build length keeps the tuning from the travel time through them; the fill in the model thins out toward the mouth; the note, the checks and the Maths say how it is spread.
+- Driver data and what it suits: Transmission Line, Sealed and Ported check that Fs, Vas and Sd agree (the moving mass they imply) and that Qts is not above Qes, which catches a Vas typed in ft³ or mL. The Transmission Line also flags a low-Qts driver (lean bass in a line) with its EBP and the box types it suits, and "See which box suits it" opens "Which box suits my driver?" for the line's own driver.
+
+## v3.76 — 2026-12-03
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Sealed and Ported: two new graphs (Limits & graph → Graph). Group delay: how late each frequency arrives, from the same complex model as the response (the high-pass filter's phase included), with one period (1/f) as a guide. Step: the box's answer to a sudden step, as a % of the mid-band level, so ringing and overshoot show. The graph window and the cursor read the time axis in ms.
+- Sealed and Ported: Inside modes. The standing waves between the walls (n·c/2L along the height, width and depth) are marked on the graph, the ones in the woofer's band in red; the model shows the planes where the air moves most, which is where the fill works best; the notes and Maths list them.
+- Sealed and Ported: Bracing (under the Enclosure). None, Auto or 1–4 window braces across the height. Auto adds braces until the largest free panel rings above the target (400 Hz by default) for MDF or birch ply, keeps them clear of the drivers and ports, grows the box by the volume they take, and puts them in the cut list (with the window size and heights) and in the model. A box whose panels ring below 300 Hz gets a "Brace it" fix.
+
+## v3.75 — 2026-12-03
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- The Checks step is now Optimise: on that step the blue Optimise button sits at the top of the panel, bigger, above the list of checks. On the other steps it stays pinned at the bottom.
+- Sealed and Ported are one entry in the Speaker type list, "Box (sealed or ported)", with a Sealed | Ported switch right under it. Picking Box again from another type opens the kind you used last.
+- Box shape comes first: under the Enclosure the Shape section now sits above Material, and on Open Baffle the baffle shape is the first setting of the Baffle.
+- Lean back for Sealed and Ported boxes (Shape → Lean back, 0–20°): the model tilts back onto its back bottom edge with the front raised, and the notes and Maths give how much higher the drivers aim 3 m away, how far the top driver sets back (and the delay), and the floor depth the box needs.
+- The × that closes a window (Roadmap, Library, Test …) now stays on the title line at the far right, however the buttons beside the title wrap.
+
+## v3.74 — 2026-12-02
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Library → Systems: Open now takes you straight to the design: the Library closes and you land on its tab and on the design step it was saved on (Enclosure for the built-in systems). Saving a design remembers the step you are on.
+- Opened on its own (a copy on GitHub Pages or a file on your computer), Save, STL, DXF, CSV and report downloads now save through the browser instead of saying "Unavailable here". Designs are kept in the browser there.
+- New built-in system: Planar waveguide: GRS PT2522-4, double-sided (3D print). Our symmetrical front + back waveguide for the open-back PT2522-4 in the open baffle, opening on Horn / waveguide → Planar waveguide with its coverage, depth, rim and frame pocket set.
+
+## v3.73 — 2026-11-28
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Horn / waveguide → Geometry → Planar waveguide (rectangular): the rectangular oblate-spheroid waveguide for planar tweeters and AMTs as a print shape of its own, with Double-sided for open-back (dipole) planars: two identical halves clamp the driver between them, so the back wave is shaped too and the dipole keeps its side null. Single-sided puts one waveguide in front of a closed-back planar. It gets the print tab's build-plate check, parts, weight and STL / STEP export; defaults are the GRS PT2522-4.
+
+## v3.72 — 2026-11-28
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- The Open Baffle tweeter waveguide is now in the Drivers step, next to the Woofer and Tweeter, where you would look for it (it was in the Baffle step). With a one-way design it says it needs a tweeter and how to add one, instead of showing nothing.
+
+## v3.71 — 2026-11-28
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Open Baffle: a symmetrical front + back waveguide for an open-back (dipole) tweeter, made to be 3D printed (Enclosure → Tweeter waveguide). Two identical halves clamp the tweeter between them, so the dipole keeps its side null while the treble is controlled. Oblate-spheroid profile from the radiating window (horizontal and vertical coverage set separately), a round-over rim, a frame pocket so the diaphragm sits on the joint. Defaults are the GRS PT2522-4. The app gives the mouth and pod size, the pattern-control frequency, the on-axis gain, the front-to-back path and its notch, checks each half fits your printer bed, cuts the pod opening in the baffle, draws the pod on the model, feeds the tweeter response to the Crossover tab, and exports one half as STL (print two).
+
+## v3.70 — 2026-11-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Workspace on phones and small tablets: the steps are a bar along the bottom (scroll it sideways), below the model. Tap a step and its settings slide in, showing only that step; tap it again (or the dimmed model) to close them. The menu button in the header still opens the panel on the step you are on. The − / + buttons and up / down arrows stay on touch screens.
+
+## v3.69 — 2026-11-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Workspace layout (screens wider than 900 px): a strip of steps down the left (Type, Drivers, Enclosure, Crossover, Room, Cut list, Checks, Display), the 3D model and graph in the middle, and one settings panel on the right showing only the step you are on, with Simple / All settings at its top. Every section and setting is still there: opening any section (from a link, a Check or the Library) moves the strip to its step. Phones and small tablets keep the slide-over menu for now.
+- Calmer menu: headings in sentence case, the − / + buttons gone and the up / down arrows only on the row you point at or edit (the arrow keys and typing still work), a slimmer Optimise button, and the numbered panel badges off by default (Display → Panel numbers turns them on).
+
+## v3.68 — 2026-11-21
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Side and back mounting on shaped boxes (Sealed and Ported: sloped top, splayed sides, rounded edges): Which panel now works on every box shape. Each driver and passive radiator goes on the front, a side or the back; the holes are cut in that panel in the 3D model (the sloped back and the sloped box's side panels too), the cut list gives each centre measured on that panel, and the DXF draws them. A driver that does not fit its panel is flagged in the Checks.
+- Side and back mounting on the transmission line: Which panel (under Driver positions in Cut-outs) puts each driver on the front or a side; the tweeter and midranges can also go on the back. A woofer on a side sits over the first lane, behind the front panel. If that lane is shallower than the woofer's hole, the Checks offer to narrow the line until the lane is deep enough, or to put the woofer back on the front. With the woofer on a side, its size no longer sets the line's minimum width.
+- Open Baffle: each driver can be mounted from the front or from behind. A woofer or midrange mounted from behind plays inverted (the open baffle radiates both ways), a tweeter mounted from behind faces away; the Crossover tab includes both. A flush pocket for a driver mounted from behind is cut in the back face (DXF layer POCKET-…-BACK).
+- Resize handles on every enclosure: shaped Sealed and Ported boxes (the app finds the volume and proportions that give the outside size you pull to), the Open Baffle (width, height, and the wing depth from a handle on each wing) and the TL (a pull locks that dimension, never more than two at once). Sizes snap to 5 mm.
+
+## v3.67 — 2026-11-21
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Smooth scaling on large screens (roadmap): the menu, header, readouts, view buttons, graph heading and windows now grow in one smooth step from 1920 px wide (×1) to 3200 px (×1.6), instead of jumping at 2400 px and 3200 px. The 3D view stays sharp because only the controls are scaled. If the script cannot run, the old two steps are kept as a fallback.
+
+## v3.66 — 2026-11-16
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Resize handles on the 3D box (Sealed and Ported, rectangular): with Edit on, every corner, edge centre and face centre has a handle. Pull or push a face handle to move that face, an edge handle for two faces, a corner for the two facing you. Sizes snap to 5 mm and a see-through plane shows where each face lands. The new outside size sets the net volume and the proportions (Custom), so the tuning, port, cut list and response follow; Sealed switches to Set by: Volume.
+- The readouts on the 3D view are one column down its left side, showing only Model accuracy, F3, Sensitivity and the outside size (the TL: accuracy and size; the Multi-entry horn: accuracy). Everything else is still in Checks, the graph and the Maths. Phones and small tablets keep the scrolling strip along the top.
+
+## v3.65 — 2026-11-16
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- The menu nests: the Woofer, Midrange and Tweeter sit under Speaker type, below the ways; Material, Shape and Stuffing sit under the Enclosure (the Baffle on Open Baffle, the Shape on 3D Print). Nested sections are indented and fold away with their parent.
+- Edit button on the 3D view (Sealed, Ported, Open Baffle, TL): drivers drag only while Edit is on, and it lights up in the accent colour so you can see it is on. Turning the model never moves a driver by accident.
+
+## v3.64 — 2026-11-16
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Side and back mounting (Sealed and Ported, rectangular boxes): Which panel, under Driver positions, puts each driver on the front, the left or right side or the back. The holes move to that panel in the 3D model, the cut list and the DXF; Set / drag works on the side panels too. The Crossover tab hears a side driver 90° off axis (a piston's 2·J₁(ka)/ka) and a back one also through the box's shadow, and the notes give the frequency each one starts to fall away.
+- Passive radiators (Ported: Port type → Passive radiator): the PR's mass, compliance and losses replace the port in the box circuit. The app works out the mass to add to each PR for the tuning you set (or the highest tuning it can reach), the PR's own resonance and the notch it makes, how far each PR moves against its Xmax, and checks the PRs displace enough air for the woofer. Several PRs, on any panel, drawn on the model and in the cut list. Library → Use on a passive radiator (such as the SB Acoustics SB16PFCR-00) puts it on the Ported tab.
+
+## v3.63 — 2026-11-16
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Transmission line: the drivers are drawn over the blue sound-path line.
+- Move any driver on the baffle (Sealed, Ported, Open Baffle, TL): Driver positions (at the end of the Enclosure / Baffle section) has Auto (stacked) or Set / drag. Type where each driver goes, or drag it on the 3D model; the menu and the model follow each other, and each driver stays inside the baffle, 5 mm clear of the panels around it (a group of woofers moves together). The cut list, DXF and per-driver diffraction follow.
+- The app opens on our 2-way (SB17NBAC35-4 + SB26ADC, ported, LR4 at 2.1 kHz) every time. Change it in Library → Systems (Open at start), or press it again to open where you left off.
+- "Driver library" is now just "Library".
+- Library: a Drivers / Systems switch at the top. Systems are whole designs (speaker type, ways, enclosure and crossover): Open one, Save this design to add yours, pick the one the app opens on. Our 2-way is the first system.
+
+## v3.62 — 2026-11-16
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Ways now go up to 4: 3.5-way (a 3-way plus a bass woofer that only fills in below the baffle step) and 4-way (woofer, midrange, upper midrange and tweeter, with three crossovers).
+- Crossover: a fourth band. The 4-way solves woofer low-pass (f3), midrange band-pass (f3 to f2), upper-mid band-pass (f2 to f1) and tweeter high-pass (f1) into each driver's modelled impedance, and the fit flattens the sum across all three crossovers. New Upper midrange section (its driver data, level cut, polarity and cut-out), its own curve on the graph, its parts in the list and schematic, and its measured files in Measurements.
+- Menu and layout: 4-way shows Midrange then Upper midrange then Tweeter; the baffle (Sealed, Ported, Open Baffle, TL) stacks the tweeter, upper mid, mid and woofers, and the per-driver diffraction follows them. The × on the Upper midrange makes it a 3-way; on a 3.5-way the midrange × makes it 2.5-way.
+- A small midrange (4″ or under, or Fs 150 Hz or more) used from the Library goes to the Upper midrange in a 4-way; a larger one to the Midrange.
+
+## v3.61 — 2026-11-16
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- "Cabinet" is now "Enclosure" everywhere you read it: section names, labels, cut-list parts, notes and help.
+- The compact view is gone (its switch and its smaller layout).
+- Display: Show floor grid, Grid transparency and Panel transparency are now at the bottom of the list on every tab.
+- The enclosure's volume colour and stuffing no longer show through the driver cones and tweeter faces: the drivers are drawn after them.
+- Crossover tab: the Woofer heading shows the woofer's name (it was blank there, so it looked lost after opening the Tweeter).
+- Every driver heading (Woofer / Driver, Tweeter, Midrange) has an ×. With a chosen driver it removes it (back to the starting one). On the starting tweeter or midrange it removes that way (Tweeter: 2-way → 1-way; Midrange: 3-way → 2-way). It is faint when there is nothing to remove.
+- Cut-outs are part of the Enclosure section now (Baffle on Open Baffle, Shape on 3D Print), under their own sub-heading, instead of a section of their own.
+
+## v3.60 — 2026-11-15
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Menu headings are 25 % smaller (22 → 16.5 px; compact view 15 → 11.25 px).
+- Option rows with three or more choices are drop-downs (Speaker type, 1-way…3-way, End of line, Line damping, Material and the rest); two-choice rows stay as quick buttons. A type with checks to fix shows the count in its entry.
+- An × on every menu heading, like the driver ×: it puts that section back to the tab's starting settings, and Undo brings them back. It is faint while the section is already at its starting settings. A link heading (Crossover, Room, …) resets the section it opens; Driver/Woofer, Tweeter and Midrange keep their remove-driver ×.
+
+## v3.59 — 2026-11-15
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Line length and tuning are linked: every line-length setting (3D Print spiral line and line in the wall) has a Hz box beside it. Change the length and the Hz follows; type a Hz and the length is solved to land on it. The Transmission Line tab gets a Line length box beside its tuning that works the same way the other round.
+- 3D Print, tight Nautilus shell: Size by "Shell" lets you set the whole shell's outer Ø and its centre hole Ø. The app works out the tube taper (start and tip) and the turns for your line length; if the hole cannot be reached it says the range and offers the nearest.
+- Menu: an × beside each chosen driver (Driver / Woofer, Tweeter, Midrange, and the TL driver) removes it, putting that slot back to the tab's starting driver. The starting driver itself has no ×.
+
+## v3.58 — 2026-11-15
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- 3D Print, Nautilus shell: new Shell fit "Tight" (the default). The tube now narrows in proportion to its distance from the centre of the spiral, and the spiral closes in just fast enough that every turn rests on the one inside it, with only the Gap between them all the way round. The number of turns is worked out from the line length, start area and tip area (the old behaviour is still there as "Set turns"). If the line is too short to curl tightly the check says how long it must be and offers it.
+- 3D Print, Nautilus shell: Fillet between turns. A rounded web fills the sharp V where neighbouring turns meet, on both faces of the shell, so there is no abrupt overlap angle. Set its radius (0 = none); it is at least half the gap so it always bridges. It prints as part of the same piece (split parts keep their web), and the STEP file carries it as its own body to combine in CAD.
+
+## v3.57 — 2026-11-14
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Roadmap: added the idea of smooth (fluid) screen scaling, to replace the two size jumps on large monitors and TVs.
+
+## v3.56 — 2026-11-14
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Transmission Line: the response is now solved as a real tapered line (the Webster transfer-matrix solver the 3D Print lines use), driven by the driver's Thiele/Small model. Enter Vas, Qes and Re (or Use a Library driver). It shows the line's real peaks and nulls, the mouth's output and how fill tames them. Accuracy 78 → 84 %.
+- Fibre fill from physics (after Bradbury and Leach): the fibres soak up the heat of compression, so the air works closer to isothermal. It sets how much bigger a sealed box acts (×1.17 for Some, ×1.35 for Full) and how much the fill slows sound in a line, and it fades above a frequency set by the fibre spacing. Polyester, wool or glass fibre.
+- Crossover: coils carry their wire resistance (DCR, from the wire gauge and core) and capacitors their ESR (film or electrolytic), so levels, damping and the impedance are what a real build gives. The Parts list shows each part's loss.
+- Crossover: each driver gets its own baffle diffraction from where it sits on the speaker's front (and the edge roundover), instead of one shelf for all; the fit follows it.
+- Box edge diffraction from the woofer's real position, with a new front-edge roundover setting.
+- Ported: port compression. Air through the port loses energy at its ends (more at sharp ends, a third as much with flares); the app solves it at the drive power and says how many dB are lost at Fb, with a "Flare the port ends" fix. Lining adds box absorption (QA) to the leakage QL. The port's pipe resonance is marked on the graph.
+- Sealed: box absorption (QA) from the fill joins the total Q, and the volume for a target Qtc is found by search.
+- Large signal: at the drive power the voice coil heats (about 180 °C rise at rated power), so Re rises and the level drops (power compression), and Bl falls with excursion (82 % at Xmax). Max SPL shows the compressed level; a check says how many dB are lost.
+- Several woofers on one box radiate with their real spacing (mutual radiation impedance) instead of as one big piston.
+- Tolerance bands: Sealed and Ported shade where the response lands for real samples of the driver (Fs and Qts ±10 %, Vas ±15 %); the crossover shades the spread from ±5 % parts.
+- Library: fit a driver from an impedance sweep (REW / DATS / ARTA .zma): Re, Fs, Qms, Qes and Le; with a second sweep and a known added mass, Mms, Cms and Vas.
+- Air: temperature and altitude (Room tab) set the speed of sound and the air density for every design: ports, lines, horns, rooms and efficiency.
+- Accuracy: the models are checked against textbook cases at start-up (Small's closed box, Thiele's B4 alignment, the quarter-wave pipe, the room's first mode); a miss lowers the accuracy %.
+
+## v3.55 — 2026-11-11
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Horn / waveguide is now its own Speaker type, next to the boxes, panels and the multi-entry horn. It opens the OS waveguide, tractrix and exponential horns (built on the 3D Print tab), and the 3D Print enclosure shapes no longer list them.
+- Cut-outs on the transmission line too: a Cut-outs section with the same settings as the boxes; the front baffle has the through holes and flange pockets in 3D (also when it leans back), the line's mouth, a 2-way's tweeter above the woofer, terminals on the back, and every hole with its centre in the cut list and the DXF.
+- 3D Print: a Cut-outs section and Parts-list rows for the driver's opening, its flange seat, the screw circle (heat-set inserts suit printed parts), a 2-way's tweeter and the terminals.
+- Library: SB Acoustics mounting dimensions (frame Ø, cut-out, flange thickness, screw circle, screw count, depth) read from SB's datasheet drawings. Those drawings have no labels, so the roles were inferred and the cut list says CHECK beside them until you have measured the driver.
+
+## v3.54 — 2026-11-11
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Real cut-outs for a CNC: every hole in a box panel has its through-cut, a flange pocket (outside Ø × depth) and the screw holes on their circle. Woofers, tweeter, midrange, ports (the tube's outside, plus a flange pocket for flared ports), the slot port's mouth and the terminals on the back panel.
+- New Cut-outs section on Sealed, Ported and Open Baffle: frame Ø, cut-out Ø, flush or surface mounting, flange thickness (= pocket depth), screw circle, screw count and hole size, the pocket allowance, and the terminals (two binding posts 19 mm apart, or a cup). The Tweeter and Midrange sections have the same, plus the dome size.
+- The SB defaults come from SB Acoustics' drawings: SB17NBAC35-4 frame Ø171, cut-out Ø145, 6.5 mm flange, 4 screws on Ø159; SB26ADC faceplate Ø100, cut-out Ø71, 3 mm faceplate, 4 × Ø4 on Ø88.5. Anything the app has to guess is marked ESTIMATED in the cut list.
+- The cut list gives each hole's centre from the panel's left and bottom edges, and the DXF puts through-cuts on HOLES, each pocket on a POCKET-MM layer and the screw holes on DRILL-MM, so CAM can give each its own depth.
+- The 3D panels have the holes and pockets cut in them, so the baffle no longer draws through the drivers. A 2-way (or 3-way) design now shows its dome tweeter (and midrange) on the baffle, drawn from its faceplate and dome sizes, and the terminals on the back.
+- Checks warn when two cut-outs overlap or a flange runs off the baffle. The Library takes a driver's flange thickness, screw circle, screw count and hole size as well as its overall diameter and cut-out.
+
+## v3.53 — 2026-11-11
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Every heading in the left menu now shows what is set inside it, like the Woofer heading: the tweeter and midrange model, the material and its thickness, the shape, the box volume and tuning, the drive power and high-pass, the crossover type and frequency, the room size, and how many checks need fixing.
+- Driver names are shortened to the model (SB17NBAC35-4 rather than SB Acoustics SB17NBAC35-4); the full name is in the tooltip. Tap a driver name (Woofer, Tweeter, Midrange) to open the Library; tap any other heading to open it as before.
+- The crossover remembers the name of the tweeter and midrange you Use from the Library.
+
+## v3.52 — 2026-11-11
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Library: every SB Acoustics driver (217 from sbacoustics.com: midwoofers, woofers, subwoofers, midranges, full-range, tweeters, coaxials, SATORI and passive radiators), each with its source page. Passive radiators are a kind of their own: they stay in the Library for reference and are not sent to a driver slot.
+- Library data repair: compliance entered in µm/N or mm/N, Le in µH and Sd in m² are put right on import and listed under "Units put right".
+- Default speaker: the SB Acoustics SB17NBAC35-4 6.5″ aluminium midwoofer with the SB26ADC-C000-4 1″ dome, the pair in Troels Gravesen's SBA61-NAC and SB's own Bromo. Ported starts at the QB3 box, 18.3 L tuned to 38 Hz (the forum builds use 16 L and about 38 Hz); the crossover starts at LR4, 2100 Hz as Troels used.
+- Crossover, cone breakup: a real cone stops moving as one piece and rings at its breakup. Pick the woofer cone (metal / ceramic, paper / fibre, polypropylene or an ideal piston); the breakup frequency is estimated from the cone size and can be set from a measurement. A Library woofer sets the cone by itself.
+- New readout "Breakup down": how far the breakup sits below the music after the low-pass (Zaph's measure). Metal cones want 20 dB or more, soft cones 10 dB. Below that a check offers 4th-order slopes, a lower crossover or a breakup trap.
+- Breakup trap: an L–C–R in series across the woofer, tuned to the breakup and fitted with the crossover so the sum stays flat. It helps most behind 2nd-order slopes; behind LR4 at 2.1 kHz the SB17NBAC already reaches about 21 dB without one, which is why the forum designs skip it.
+- Tweeter check: the crossover should sit at least 2 × (LR4) to 2.5 × (2nd order) the tweeter's resonance; the check offers the lowest crossover that keeps that margin.
+- The crossover fit's impedance floor follows the drivers (0.85 × Re), so 4 Ω drivers fit as well as 8 Ω ones.
+
+## v3.51 — 2026-11-11
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- 3D Print, tapered spiral line: a Nautilus coil (after the Bowers & Wilkins Nautilus). The tube follows a logarithmic spiral and shrinks in step with it, so each turn nests inside the last like a shell and the line tapers almost to a point at the centre. Settings: Turns, Start area, Tip area (down to 2% of the start) and the gap between turns. The even coil is still there under Coil.
+- End of the line: Closed (an absorber, as B&W build it), Open, or Port. The port has its own diameter and length and leaves either out of the side at the centre of the spiral or straight on from the end. It is modelled as part of the line (its length and area set the tuning with the line) and printed as one watertight tube.
+- Checks: when the turns of the shell do not fit inside each other the check says how many do and offers that; a closed tapered line with little damping is pointed at heavy fill; a port that runs into the coil says so and offers the side exit.
+
+## v3.50 — 2026-11-11
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- The Optimise button stays pinned to the bottom of the left menu while the menu scrolls above it, on every design and view, phones included. What it changed and what the driver cannot reach scroll inside a short panel under the button.
+
+## v3.49 — 2026-11-11
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Optimise now optimises each design, not only its warnings. Sealed: the box is sized for Qtc 0.707, or as close as the driver's Qts allows. Ported: the QB3 box and tuning. 3D Print: the shape is sized the same way. Transmission line: the start area and the tuning. Open baffle: the baffle width for the bass EQ and the driver offset that smooths the dipole ripple. Electrostatic: bias, transformer, gap and tension for the most output with every reading green. Planar: the trace pattern for the most output at an amplifier-friendly Re.
+- Optimise never changes your driver, the number of drivers or the room size, and only lowers the power or loudness you asked for when nothing else fixes a check.
+- When a driver cannot reach green (a 3″ full-range with Qts 0.97 in a sealed box, say) Optimise sets the best that box can do and says why under "As good as this driver allows".
+- The Optimised (green) state now also watches the readouts and the box-volume colour, and goes blue again if one of them moves out of its window.
+
+## v3.48 — 2026-11-11
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Room is one heading in the menu, with its settings under sub-headings: Size, Surfaces & decay, Treatment, Placement, Seats & subwoofers and Early reflections. Each sub-heading folds on its own; Size starts open.
+
+## v3.47 — 2026-11-10
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- One menu, in the order a speaker is built. The header tabs are gone: the left menu now reads Speaker type, Woofer (Driver on a 1-way), Midrange and Tweeter when the design has them, Material, Shape, the cabinet sections, Crossover, Room, Cut list, Display, Checks. Every title is a main heading; the small Material / Enclosure type / Panel type sub-headings are gone.
+- Speaker type holds every design that used to be a header tab: Sealed, Ported, Transmission line, Open baffle, Electrostatic, Planar, Multi-entry horn. Material (Sheets / 3D Print) is its own section.
+- Ways: 1-way (single driver), 2-way, 2.5-way and 3-way, chosen under Speaker type. The menu follows it: a 1-way has no Crossover, a 2-way adds Tweeter and Crossover, a 3-way adds Midrange. Multi-entry horns offer 2-way and 3-way; panels are 1-way.
+- Crossover and Room live in the menu. Opening Crossover, Tweeter or Midrange shows the schematic; opening Room shows the room; opening a speaker section shows the speaker again. The menu keeps its place when the view changes.
+- The crossover takes its woofer from the speaker design (Fs, Q, Re, sensitivity, the sealed box and the baffle width) and, with "Keep the parts fitted to the drivers" on, re-fits itself whenever a driver, the box or a crossover setting changes.
+- 2.5-way crossover: a second woofer with one extra coil that only helps the bass, modelled in the response, impedance, schematic and parts list.
+- Room: the bass graph adds a curve with your speaker's own bass roll-off (sealed, ported, open baffle, 3D print and panels).
+- Optimise button under Checks: applies every fix the checks offer for the speaker and its crossover (in the Room view: the bass scan and the room fixes), lists what changed with Undo, and turns green and reads Optimised. It goes back to blue when a change brings a new warning.
+- 3D Print: Exploded view is off whenever the app opens.
+
+## v3.46 — 2026-11-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Library PDF import (checked against a Peerless TC9FD18-08 sheet): sensitivity is read from the dB figure, not the 2.83 V test voltage; power is read after a bracketed standard such as (IEC 268-5), not from it; "Power rating" is a power label.
+- Library: the brand is found when a datasheet only names it in the small print (Peerless, SB Acoustics, Scan-Speak, SEAS, Dayton Audio and other common makers), and the driver is named brand + model.
+- Library: a cone area in "cm" whose ² was lost in the PDF is read as cm².
+
+## v3.45 — 2026-11-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Metric / imperial: a mm / in button next to the driver library (top right). The app always opens in metric. Imperial shows every length in inches (feet for metres), volumes in ft³, areas in in² and air speeds in ft/s: slider values, number boxes (typed in inches too), readouts, checks, cut lists and the Library. The maths pages, Hornresp values, CSV and DXF stay metric (DXF is millimetres for CAD).
+- Driver sizes show in millimetres in metric (8″ is shown as 200 mm, 6.5″ as 165 mm: the usual metric nominal sizes), and in inches in imperial.
+- Display: "Show the driver" switch on Sealed, Ported, Open Baffle, 3D Print and the TL (Multi Entry Horns already has Show drivers), to hide the driver model in the 3D view.
+- "Colour the box by its size" is now "Highlight optimal enclosure volume"; the Hornresp buttons now read "Hornresp Outputs".
+- Library: Open a file now reads PDF datasheets too: the PDF's text is rebuilt line by line and read like pasted text, then shown for review with every value and the label it was found next to (scanned image PDFs have no text: paste the values instead). The built-in typical drivers are gone; the Library lists only the drivers you load. The tabs' starting designs still use typical values until you pick one of yours.
+
+## v3.44 — 2026-11-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Section view and Exploded view moved into each tab's Display section as switches (Section view on every tab with a 3D view; Exploded view on 3D Print, where the parts can be split). The buttons over the 3D view now hold only the camera views.
+
+## v3.43 — 2026-11-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Maths and guide pages brought up to date with everything added since v3.31. Maths: box shape sizing, wall lining, port placement, the Open Baffle excursion check, the ESL and Planar field maps, the planar trace pattern, the crossover driver model and fit (impedance, lossy inductance, cone output, baffle step, offset, the fit's error terms), the room's moving chair and bass map, 3D Print drive power and high-pass, and the TL checks (tuning, Qts, stretched lanes, mouth air speed).
+- Guides: how each tab now reads (Material, Shape, type, then the rest; Checks last), the fix buttons with Undo, "Which box suits my driver?", the driver name on the Driver heading, "Use on every tab" in the Library, DXF, typing values and the ▲▼ arrows, and the new switches in Display.
+
+## v3.42 — 2026-11-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Crossover, modelled from the real drivers (your roadmap idea): with "From driver data" (the new default), each driver is simulated from its Thiele/Small data instead of being treated as a resistor: the voice-coil resistance, a lossy (semi-) inductance instead of a plain Le, the motional impedance peak at resonance, the cone's acoustic output from the current it actually draws, its sensitivity, the baffle step of the cabinet front and the acoustic offset between the drivers. The network is solved into those impedances, so the woofer's rising impedance, the tweeter's resonance peak, the Zobel and the baffle-step network all change the response as they do on a real speaker.
+- "Fit the crossover to these drivers" adjusts every part (and the L-pads) so the acoustic slopes follow the chosen alignment and the sum stays flat through the crossover: the way VituixCAD / XSim users design, not textbook values. The parts list gives the fitted values and the nearest E24. Readouts add the lowest impedance the amplifier sees.
+- The Library fills the crossover's driver models (Fs, Qms, Qes, Re, Le, sensitivity) when you Use a woofer, mid or tweeter on the Crossover tab; the woofer can sit in the Sealed tab's box. "Use measured drivers" still overrides the model with your impedance and response files, which remains the most accurate route.
+
+## v3.41 — 2026-11-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Your roadmap ideas, batch 2. DXF on every cut list (Sealed, Ported, Open Baffle, Electrostatic, Planar, the TL, and the horns as before): each panel 1:1 in mm on its own layer, with the driver and port holes where the app knows them, labelled with name, quantity and thickness. Also in the larger cut-list windows.
+- Planar trace designer (Planar, Trace pattern): margin, square or round end turns and terminal pad length, alongside runs, trace width and thickness. The designer window shows the pattern at full size with its length and resistance, and saves it as a 1:1 SVG (prints at true size) or DXF (centre line with the trace width, plus the film outline and pads).
+- Field maps (Display, "Show the field map"): Electrostatic and Planar draw a cross-section standing above the panel (depth stretched to be readable), coloured blue (weak) to red (strong) like FEMM: the magnet array's field across the traces (scaled to your field setting), or the bias field between the diaphragm and the perforated stators (scaled to the peak field).
+- Room colour map (Display, "Show the bass map"): the bass level across the room at ear height for a chosen frequency, blue (quiet) to red (loud) relative to the listening seat, so the standing waves are visible; the reflection rays stay coloured green / red by the early-reflection check.
+
+## v3.40 — 2026-11-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Your roadmap ideas, batch 1. Every number in the left pane can be clicked and typed, and has ▲ ▼ arrows beside it: the number boxes and every slider's value, on every tab. A typed value outside the range is used at the nearest limit, and the field says so.
+- Electrostatic and Planar: bigger size ranges (ESL up to 1500 × 2800 mm, Planar up to 1200 × 2800 mm with up to 120 runs).
+- Roadmap: your own ideas can be edited (✎): change the title or the note, then Save.
+- Room: the listening chair moves sideways as well as forwards and back (Listener across, 0 = centre); the modes, reflections and seats all follow it, and the 3D view shows the chair.
+
+## v3.39 — 2026-11-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Cabinet is now Enclosure, and every Enclosure design reads in the same order: Material (Sheets or 3D Print) under the Undo row, then Shape and its settings, then the type (Sealed, Ported or TL), then everything else. On Sealed and Ported the box shape and proportions have their own Shape section; on the TL its Cabinet section (sizes, locks, lean) comes first. With 3D Print, the type sets the print: Sealed closes it, Ported adds a port, TL makes a line (in the wall, or the spiral shape).
+- Undo, Redo, Save, Load and Library sit directly under the app name on every tab, above the Enclosure and Panel selectors; the selector buttons and their text are 50% bigger.
+- The driver in use is shown at the right of the Driver heading; click it to open the Library. "Use on every tab" moved into the Library, beside Use.
+- Checks is always the last section in the left pane.
+- Every dropdown arrow (section headings, the app menu, the tabs menu, the graph toggle and drop-down lists) is the same size and scales together.
+
+## v3.38 — 2026-10-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Roadmap batch 4: Beginner mode (header menu). Every driver and box term (Fs, Qts, Vas, Xmax, Qtc, Vb, Fb…) gets a line in plain words under its setting, field tips show as text, and the expert-only settings (box losses, port ends, wiring, panel thickness, Zobel values…) are hidden until you switch back to Expert.
+- "Which box suits my driver?" (header menu, and a button in the Sealed and Ported checks): the current driver in a sealed box, a QB3 ported box, a transmission line tuned to its Fs and an open baffle, side by side (size, how low it goes, cone travel or EQ needed), with "Open with this driver" for each.
+- Graph cursor: point at any frequency graph to read the frequency and the level of each curve there.
+- "Start here" for first-time users: choose what to build (bookshelf, floor-stander, subwoofer, 3D-printed or open baffle) and Beginner or Expert; the app opens the right tab with a working design, opens its Checks and points at the next step. It opens by itself the first time, and from the header menu any time.
+
+## v3.37 — 2026-10-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Roadmap batch 3: a fix button on the checks of every tab. Sealed: "Set a reachable target", "Try it in Ported / Open Baffle" (opens that tab with the same driver). Ported: "Set the port to Ø X mm", "Make the slot X mm high", "Make a flared insert in 3D Print", "Switch to a slot port", "Use a smaller port", "Line the box", "Try it in Sealed".
+- Open Baffle: drivers past a shaped edge ("Widen to fit", "Move them down"), a grown baffle ("Set Height to X"), too much EQ ("Add a driver", "Widen", "Add wings"), and a new excursion check: Xmax and the loudness you want at 40 Hz give the cone travel the dipole EQ asks for, with "Aim for X dB".
+- Electrostatic: "Lower the bias to X kV", "Widen the gap to X mm", "Raise the tension", "Use a 1 : X transformer". Planar: "Use N runs" for about 6 Ω, "Use N runs" to fit the magnet gaps, "Use X µm traces" for a lighter diaphragm.
+- Crossover: "Invert / Un-invert the tweeter", "Widen the gap to 3 : 1", "Open Measurements". Library drivers can now be used on the Crossover tab (woofer: impedance, Re and Le; tweeter: impedance and its lowest safe crossover), with "Raise the crossover to X Hz" when it is too low. The box tabs' baffle-step values go to the Crossover tab with "Send to the Crossover tab" and appear in its parts list.
+- Room: "Add panels to reach the target", "Treat this point" / "Treat every failing reflection point", "Set the widest spacing that fits", "Move the speakers to stagger the distances", "Run the bass scan".
+- 3D Print: "Find the nearest size that works", "Nudge the clearance", "Choose a bigger bed", "Split into parts", "Turn on Auto size", "Resize to 15% of Sd", "Use 4 mm walls", "Size for Qtc 0.8", "Make it sealed"; Drive power and High-pass now work as on the box tabs, and the port speed follows them.
+- Ported: a Wall lining setting (bare / lined), which damps the port's pipe resonance and makes the air act about 5% bigger; ports are checked against the driver cut-out, the floor and the panel width, with "Use fewer, larger ports" or "Switch to a slot port".
+- Driver everywhere: "Use on every tab" beside the driver name sends it to Sealed, Ported, Open Baffle, 3D Print and the TL; fixes that open another tab take the driver with them. The Library fills gaps ("Work out Qts from Qes and Qms", "Estimate Sd from the size", "Work out Vas", "Work out Fs") and won't put a compression driver or tweeter in a bass box: it says which tab suits it.
+
+## v3.36 — 2026-10-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Roadmap batch 2: Transmission Line now has a Checks section like the box tabs: tuning against the driver's Fs, driver Qts, stretched lanes ("Use fewer folds"), a width held at the driver's size ("Unlock width"), stuffing ("Stuff the line at 40%"), and, for Library drivers with Xmax, the worst-case air speed in the mouth ("Widen the line end"). Each fix says what it changed and has Undo.
+- Multi Entry Horns: every ✓ / ! / ✗ check is gathered into one Checks section at the top, in Auto and Manual. Problems come with fixes: "Raise the HF high-pass to the compression driver's minimum", "Snap to optimum" for a band that is out of place or clashing, "Auto-align the delays", and "Let Auto place everything".
+- TL and Multi Entry Horns problems are counted on the header tab like the other tabs.
+- Fix: "Unlock X and lock this instead" on the TL now updates the lock buttons and size boxes too.
+
+## v3.35 — 2026-10-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Roadmap batch 1 (usability audit): every fix button now says what it changed, with an Undo right there; readouts are coloured green / yellow / red by status and a tap opens the matching check; the accuracy readout opens its explanation, with "Pick a real driver" when the driver data is generic; header tabs (and the Cabinet / Panel selectors) show a red count when a design has problems.
+- Starting designs pass their checks: Sealed starts at 30 W, Ported at 20 W with a 22 Hz high-pass, the Electrostatic film is tensioned so it can't stick; the electrostatic high-voltage warning is shown as a caution rather than a design fault. Each Checks list has "Reset to the starting design".
+- Tidier panels: display switches only where they do something (stuffing and box colour on the box tabs, panel numbers where there are panels), Library only on tabs that use a driver, the TL tab's second Library button and its not-yet-built resonator switch are hidden, and the Ported port is given in mm like the cut list. Room points no longer show "-0.00".
+- Settings that fight now say who wins: a sealed box set by its target Qtc says so and offers "Set the volume myself"; locking a third TL dimension offers "Unlock X and lock this instead" instead of just refusing; a typed number outside its range says what was used instead.
+- Saving: a banner appears if your changes stop being saved, with Retry and Download a backup; the Test window checks the real app database (create, read, update, delete a scratch record).
+- Phones: bigger slider handles, and + / − buttons beside number boxes.
+
+## v3.34 — 2026-10-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Streamlined header: five tabs instead of ten. Cabinet holds Sealed, Ported, Transmission Line and 3D Print; Panel holds Open Baffle, Electrostatic and Planar; Multi Entry Horns, Crossover and Room stay as they were. A selector at the top of the left pane picks the design inside Cabinet or Panel, and each one remembers which you used last. Your designs and settings are unchanged.
+
+## v3.33 — 2026-10-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Library, Load: find drivers on loudspeakerdatabase.com. Set a size range (and a minimum sensitivity if you like) and Open the search: it opens in your browser, filled in from the driver size on the tab you are on. Copy the driver's page, paste it back, check the values, and Use on this tab. Nothing is saved until you use or save it. (The site doesn't let the Claude app read its pages, so it opens in your own browser.)
+- Pasted pages from that site are read properly: fS, SD, QTS, xmax, SPL1W, Pmax, the size and type line ("8″ Woofer 8Ω"), with Bl/√RE no longer mistaken for Bl or Re. The driver keeps a link back to its page.
+- Library review screen: a Use on this tab button saves the checked driver and puts it straight into the current design.
+- Typing a loudspeakerdatabase.com address into "From a web page" now explains what to do instead of failing.
+
+## v3.32 — 2026-10-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Roadmap: 33 new ideas from a full usability audit of every tab, written from a first-time builder's point of view, on one rule: every problem the app reports gets a fix, and every clash between two settings gets a way to resolve it. They cover fix buttons for every remaining check (Sealed, Ported, Open Baffle, ESL, Planar, Crossover, Room, 3D Print), Checks with fixes on the TL and MEH tabs, safe starting designs, a beginner mode, a "which box suits my driver" helper, sharing one driver across tabs, and tidy-ups (display switches only where they apply, one set of units, visible save problems). Queue the ones you want from the Roadmap window.
+
+## v3.31 — 2026-10-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Checks can fix themselves: a check with a fix has a button. Too much excursion offers "Set power to N W" (the most this box takes without passing Xmax) and "Add a high-pass at N Hz" (the lowest filter that keeps the cone inside Xmax at your power), and says where the drive power setting is.
+- Sealed and Ported: a high-pass (subsonic) filter setting under Limits & graph: a 2nd-order, 12 dB/octave filter ahead of the amplifier, included in the response, excursion, maximum SPL and port air speed.
+- The box-size check is written plainly: "Box size" instead of "Air volume colour". Sealed gives the driver's Qts, what this box makes of it (Qtc and fc), what that means, and a button to resize the box for Qtc 0.707. Ported gives the box against the QB3 box for the driver, with a button to use it. The display switch is now "Colour the box by its size".
+
+## v3.30 — 2026-10-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Checks is now its own section in the left pane (folded away by default, like the others), with the count of each colour in its heading. Each check is written in red (a problem), yellow (worth a look) or green (fine / for information).
+- Header menu on phones: it now spans the screen width and scrolls, instead of squeezing into a narrow column with its descriptions spilling over the 3D view and the Test button cut off.
+- Sealed and Ported: the box shape settings are part of the box section, renamed Cabinet (Cabinet & port on the Ported tab), matching the TL tab; the 3D Print tab's Enclosure choice and the Multi Entry Horns enclosure panels and transparency are called Cabinet too.
+
+## v3.29 — 2026-10-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Transmission Line lean back: the driver holes and the mouth on the leaning front and back panels are now recut for each angle, so they stay truly round (and the mouth slot its real height) on the panel, bored square to the leaning face, instead of being stretched with the lean. The cut list says to measure hole heights along the panel.
+- The view cube now matches the model: it was turned the wrong way (looking down showed BOTTOM, turning left turned it right).
+- Every tab has big Maths and Guide buttons, plus Hornresp wherever Hornresp can model the design (TL, Sealed, Ported, Multi Entry Horns, 3D Print), all the same size as the Maths button. New: a TL guide, Hornresp values for the MEH horn (the compression-driver horn; the cone entries are noted), the Ported slot port's real area, and the number of drivers.
+
+## v3.28 — 2026-10-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Saving now really reaches the app database: the first save creates the database record (before, every save was silently refused because the record did not exist yet, so designs, the library and the tab order only lived in that window).
+- Header: tabs default to Sealed, Ported, Transmission Line, Open Baffle, Planar, Electrostatic, Multi Entry Horns, 3D Print, Crossover, Room, and Sealed opens first (your own dragged order still wins).
+- Library window: Save sits at the left of the top bar with New, Load and the rest, and stays greyed out until there is something to save (a changed value, or ticked import values).
+- Every design tab: the Library button is in the Undo / Redo / Save / Load row. The notes under it are now a tidy Checks strip with a count of problems (red), things to check (amber) and notes (grey); tap it to fold it away, drag its corner to resize it. Both are remembered.
+- Sealed and Ported: box shapes (Rect, Sloped back, Splayed, Rounded corners) with their own settings, and proportions (Golden, Tall, Wide, Cube or your own height and depth ratios). The net volume is kept; the model, cut list (with mitre angles), panel numbers, stuffing and air volume follow the shape.
+- Open Baffle: baffle shapes (Rect, Tapered, Rounded top, Arched), wing shapes (Straight, Tapered, Angled), a bottom plate that sits between the wings with its own depth, and a lean-back angle (the wings are cut to stand flat). Several drivers now always fit: the baffle grows to take them and the notes say by how much; drivers that run past a shaped edge are flagged. The edge paths are measured to the real outline.
+- Transmission Line: Lean back tilts the front, back and every lane divider by the same angle (the sides become parallelograms). The lanes keep their area and the cabinet is made a little lower so the line keeps its length and tuning; the cut list gives the longer panels and their bevels.
+
+## v3.27 — 2026-10-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Header: drag a tab to move it; the order is saved and follows you to your other devices. The Library button is now a single driver (no box).
+- Model accuracy readout (big, top left of every model window): an estimate of how closely that kind of model usually agrees with a measurement, lowered for each assumption the design leans on (generic driver data, estimated Qes, port compression, stuffing and so on). The reasons are listed in the notes. Green 80% and up, amber 65–80%, red below.
+- Every box tab now has the TL tab's display switches: panel numbers (matching numbered parts in the cut list), stuffing shown in light blue when the design has stuffing, and a see-through air-volume fill: green when the volume suits the driver, yellow when close, red when too small or too large (sealed boxes by Qtc, vented boxes against the QB3 volume, TL by the line's start area). The TL tab's stuffing is now light blue too.
+- Ported: Slot port option (along the floor, like the TL tab's slot mouth), with the length worked out from the same-area round port, plus a shelf (and side if not full width) in the cut list and the 3D model.
+- Sealed, Ported and Open Baffle: 1–4 drivers, stacked on the baffle. The box grows for the extra Vas, the output rises 10·log N per watt, and parallel or series wiring sets the impedance.
+- Fixed: the sealed and ported 3D boxes were built differently from the cut list (sides over the top and bottom); they now match it.
+
+## v3.26 — 2026-10-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- 3D Print: build plates are now Small (180 × 180 × 180), Medium (220 × 220 × 250), Large (300 × 300 × 300) or Custom. Earlier printer choices move to a bed that still fits (Ender-3 S1 → Medium; sizes that match no standard become Custom with their exact size).
+- 3D Print: new Port choices: Sealed, Round port, Slot port, Port in the wall or Transmission line in the wall, with a Front, Back or Bottom exit. Round and slot tubes are printed in one with the front, back or bottom panel (on round shapes they exit through a widened flat front). Wall channels open through the wall near the front, near the back or underneath. Lengths are worked out for the tuning; the graph models the port as a duct with the box.
+- 3D Print: Auto size (on by default when a port or line is chosen) makes the shape the smallest that holds the vented (QB3) volume the driver wants and fits the whole port or line, keeping the shape's proportions.
+- Library: brand + model is now the driver's name everywhere (list, Use, and the bold driver line on each tab).
+- Fixed: drivers added to the Library (and designs) were lost on reload where the browser blocks storage, as it can inside Claude. They are now also saved to the app's own database, which follows you to your other devices; the Library window says where your drivers are kept. API keys never leave the device.
+
+## v3.25 — 2026-10-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- 3D Print: new "Keep the driver mount in one piece" switch (on by default) when splitting. No cut passes through the front plate around the driver; the other cuts move to make room, every piece still fits the plate, and a note says if the mount is bigger than the plate.
+- 3D Print: ported enclosures. A channel is printed inside a thickened wall and coiled round the shape like a thread: "Port in wall" works out its length from your tuning, "Line in wall" winds a transmission line of the length you set. Works on the sphere, egg, teardrop, capsule, rounded and tapered boxes; it opens into the box at the back and out through the side near the front. The graph models the channel as a duct (exact matrix) with the box, and notes give the area, length, turns and air speed.
+- 3D Print: "Make as small as possible" button. Shrinks an enclosure to the smallest size that holds the air the driver needs (your target Qtc when sealed, the QB3 volume when vented, with QB3 tuning), keeps the proportions of a box, winds a spiral line's coil as tight as it prints, and can be undone.
+- Header: Driver library button next to the theme button.
+- Faster mesh checks and cut faces on big models (the closed-solid test and the straight-run filter), so splitting the new wall-port models stays quick.
+
+## v3.24 — 2026-10-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Fixed: opening the Test window before any check had run could freeze the app (the window's own checks reopened it and started a second run). New check test.reenter.
+- New AI assistant (header menu): explain the current design, suggest improvements or answer a question. Suggested setting changes are checked against each control's range and only applied when you tick them and press Apply (Undo works). Ideas for the app go to the Roadmap for your approval.
+- New Settings window: AI provider presets — Claude in the Claude app (default), Ollama or LM Studio on your computer, and OpenAI-compatible free tiers (Groq, OpenRouter, Google Gemini) with your own key, kept on this device only — each with a connection test.
+- The AI learns from use: your notes, and which suggestions you applied, rejected or sent to the Roadmap, go with every question. Inside Claude this memory is kept with the app's shared data (never API keys).
+- AI is used in the Library (an AI check that flags suspicious imported values without changing them), the Roadmap (Find new ideas, avoiding ideas you turned down) and the Test window (Ask AI about failing checks).
+- Every AI call goes through one guarded path: timeouts, a stop button, an hourly call budget, reply-format checking and a call log in Settings. "Run AI tests" checks that path end to end with a test stand-in, then makes one real call.
+
+## v3.23 — 2026-10-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- New Sheets window (cut list on TL, MEH, Sealed, Ported, Open Baffle): lays the panels out on sheets with saw kerf and edge trim (MaxRects), per thickness, with the number of sheets, the panel weight for the material, and the cost at your sheet price.
+- Printable build sheets: one page per panel drawn to scale with its sizes, thickness and notes (and the driver and port holes on Sealed and Ported baffles), saved as a page to print from any browser.
+- Share design (header menu): the current design as one text code; paste a code to open that design on its tab (with undo).
+- MEH: a polar map shows off-axis level against frequency for both planes, from the coverage and pattern-control model.
+- Room: Cardas, rule-of-thirds and 38% placement presets, each reporting the bass spread against the scan.
+- Room: several seats (a row of three or two rows) and "Optimise subs for all seats", which searches one to four subs in the corners and wall middles with delays for the most even bass across the seats (Welti).
+
+## v3.22 — 2026-10-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Sealed and Ported: a Graph switch shows the response, the maximum SPL (the lower of the thermal and excursion limits at each frequency) or the cone excursion at a drive power you choose, from a lumped driver model.
+- Ported: port air speed now comes from the vented-box circuit at the drive power (the old rule of thumb, which under-reads near tuning, stays in the maths for comparison), with the port diameter that keeps it under 17 m/s.
+- Sealed and Ported: the baffle step and front-edge diffraction are drawn on the response, with values for a compensation network (full 6 dB and in-room 3.5 dB).
+- New Measurements window (header menu): import FRD / ZMA text files from REW, ARTA or VituixCAD, show them on any graph (lined up with the curve or at their own level), and check a listening-position curve against the EBU Tech 3276 ±3 dB band (200 Hz – 4 kHz).
+- Crossover: "Use measured drivers" solves the filters into each driver's measured impedance and multiplies by its measured response.
+- Hornresp values window (TL, Sealed, Ported, 3D Print): the design in Hornresp's units, to copy into Hornresp for a full simulation.
+- Transmission Line: Undo, Redo, Save and Load like the other tabs, and the last design reopens next time.
+
+## v3.21 — 2026-10-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- New 3D Print tab: eleven acoustically motivated shapes (sphere, egg, teardrop, capsule, rounded-edge and tapered boxes, a coiled tapered transmission line, an OS waveguide, tractrix and exponential horns, and a flared port insert), each sized round the driver.
+- Each shape shows its internal volume, the estimated response against a sharp-edged box of the same volume (edge-diffraction model), horn throat loading (Webster equation) or port tuning and air speed.
+- Choose your printer: the shape is cut into the fewest pieces that fit the build plate, each a closed solid. Export STL or STEP (faceted solid for CAD), whole or as a zip of parts.
+- Library: import from a web address now tries the page directly first, then the Claude app's browser. A review screen shows every value with the words it was read from on the page; correct anything and tick "I've checked these values" before it is saved.
+- Library: values written as "label, SYMBOL: value" (for example SPL1W: 85.1 dB) are read correctly, "similar drivers" lists on a page are ignored, and full-range drivers are recognised.
+- Library: sort by brand, size, Fs, Qts, Vas, Sd, sensitivity, Xmax, Re or recently added, reverse the order, and filter by brand.
+- Roadmap: Build now and Build later buttons at the top, a Select all box, and built ideas moved to the bottom in grey.
+- Problems the app catches and handles quietly are now kept in a short log that the Test window includes when you copy results for Claude.
+
+## v3.20 — 2026-10-07
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Fixed a start-up error when the Roadmap switch "Re-run quick checks after every change" was on: the app stopped part-way through loading, so the header menu, the light / dark button and other controls did nothing (seen on Android).
+- New Test checks: start-up runs to the end, and the quick-check switch can be on from the first moment without an error.
+
+## v3.19 — 2026-10-07
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Every frequency graph has an up / down arrow at its top right that hides it to a thin bottom bar and brings it back (remembered between visits).
+- Fixed a pattern in the Library unit reader that older Safari / iPad browsers cannot read, which stopped the whole app script there (menus, theme button and more did nothing).
+- If anything in the app fails to start, a red bar now says what failed instead of buttons silently doing nothing.
+- Left panes no longer scroll sideways: hover bubbles near the edge open inwards.
+- Each design tab now keeps its own 3D view; switching tabs could leave a model out of view.
+- New Test checks: header menu and theme button respond to a real click and are not covered; panes never scroll sideways; the graph panel hides and returns.
+
+## v3.18 — 2026-10-07
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Fixes from the independent maths review.
+- Transmission Line: the cone area (Sd) is now separate from the driver size, so the line is no longer oversized; the tuning follows the path actually built when large drivers stretch the lanes (with a note saying how far it moved); stuffing shortens the line so it still tunes to the target; the mouth end correction is included; the height lock allows for the front-terminus manifold.
+- Library: units such as ft3, m3, in2 and cm³ convert correctly; size-to-cone-area estimates and the Vas consistency check were corrected.
+- Crossover: every band is now the real ladder into its load (the mid filters and L-pads load each other), with a warning when the mid peaks; the Zobel uses the woofer Re instead of the nominal impedance.
+- Electrostatic and Planar: the resonance now includes the air the film moves (much lower bass corner); the level is labelled as a ±5 dB estimate.
+- Multi Entry Horns: slot and trapezoid ports use the same end correction as round ports; the horn mass roll-off and the BW2 summing notes are worded correctly.
+- Room Acoustics: corrected absorption data (parquet, thin carpet, glass), mode decay per frequency, the Bonello check counted to 200 Hz, the decay-time warning at the EBU ±0.05 s tolerance, and labelled approximations.
+- Design tabs: F3 is interpolated instead of rounded to the graph grid.
+
+## v3.17 — 2026-10-07
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Roadmap rollout control: each switched-on idea has a Now / Next batch / Later choice, and every queued idea says exactly when it will be built (now on request, the date of its scheduled batch, or parked).
+- Rollout plan box: weekly or fortnightly batches or only when you ask, 1, 3 or 5 items per batch, a count of what is queued, and the size (S / M / L) of each idea so batches stay small and efficient.
+- The queue is shared with Claude through the page, so a scheduled build session can read it directly and mark items built; the build request now carries short one-pass build instructions.
+
+## v3.16 — 2026-10-03
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Phones and tablets: the readouts and the view buttons each sit in one thin scrolling strip at the top, so they no longer cover the 3D view.
+- New Test check "3D view stays clear of overlays": fails when readouts, buttons and the view cube cover more than 15% of the 3D view (the old phone layout covered 17–23%) or sit over the graph.
+- Click any frequency-response graph to open it full screen: scroll or pinch to zoom, drag to pan, double-click to reset, a cursor readout of every curve, curves you can switch off, and Copy data / CSV / SVG.
+- Every design tab now draws its model in the same grey, dark-edged style as the Transmission Line tab.
+
+## v3.15 — 2026-10-02
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Room tab renamed Room Acoustics and rebuilt from research (Acoustics Insider blog, checked against EBU Tech 3276, ITU-R BS.1116-3, Kuttruff, Bonello, Allison, Welti and Cox).
+- Decay time per octave from the room surfaces (Sabine and Eyring with published absorption data), compared with the EBU target for the room volume; or enter a measured RT60.
+- EBU / ITU room-ratio check (including ratios close to whole numbers), the full Bonello criterion, mode bandwidth and critical distance.
+- Early reflections from all six surfaces by the image-source method: delay, level, first comb dip and the exact reflection point, checked against the ITU / EBU (−10 dB in 15 ms) or LEDE (−20 dB) target and drawn in 3D.
+- Treatment: panel types with their working-depth limit, panels at the side-wall and ceiling reflection points, a rug at the floor point; speaker-boundary dips for the front wall, side wall and floor.
+- Bass from the speakers or 1, 2 or 4 subwoofers (Welti layouts), with the response at the seat and 0.6 m away; a scan button finds the smoothest seat and speaker positions instead of the fixed 38% rule.
+
+## v3.14 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Roadmap: a New idea box at the top of the window adds your own ideas (with optional details) to the Ideas list; press Enter or Add idea. Your ideas are listed first and can be deleted with the × button.
+
+## v3.13 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Seven new design tabs on one shared layout (undo / redo / save / load, collapsible sections, readouts, response graph, 3D model or schematic, cut or parts list, maths and guide windows, tests): Sealed Box, Ported Box, Open Baffle, Electrostatic, Planar Magnetic, Crossover and Room & Placement.
+- Sealed: Qtc / volume alignment, stuffing, F3, efficiency. Ported: Thiele / Small vented response with box losses, QB3 suggestion (Keele), port length with end correction, port air speed and pipe-resonance checks.
+- Open Baffle: dipole cancellation from all four edge paths, wings and driver offset, EQ needed. Electrostatic: drive pressure, capacitance and amplifier load, breakdown margin, membrane resonance, safety warnings. Planar: Re, BL, moving mass and sensitivity from the trace layout.
+- Crossover: Butterworth / Linkwitz-Riley 2nd-4th order values for 2 or 3 ways, L-pads, Zobel, polarity, summed response, schematic and nearest E24 parts. Room: modes, Schroeder frequency, Bonello check, front-wall dip and a modal response at the seat, with a placement suggestion.
+- Library USE works on the box and open-baffle tabs; tabs shorten and fold into a menu as the window narrows.
+
+## v3.12 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- App name is now the header menu: Library, Changelog, Roadmap, License and a blue Test button, each opening a window whose data follows your changes live.
+- Library: every built-in and saved driver in one searchable list with a spec-sheet view (T/S tables, derived EBP and Vd, sealed-box plot). NEW, LOAD (paste a datasheet, table, CSV or JSON, open a file, or read a web page through the Claude desktop app browser), REMOVE and USE (puts the driver into the current tab). Imported values are unit-converted, cross-checked and merged per driver across sources.
+- Test window: a battery of maths, structure, visual and function checks; failures are outlined on screen, history spots new and flaky failures, and a full JSON report can be downloaded or copied for Claude.
+- Layout scales from phones to 4K TVs: tabs shorten, then fold into a menu; the left pane slides over the 3D view on phones; big screens scale the controls up.
+- Undo / Redo / Save / Load and the Auto prompts pinned to the top of the MEH left pane; every left-pane section starts collapsed.
+- Cut lists moved into a Cut list section above Display (Copy, CSV, DXF, and Expand into a live window).
+- Grid on/off and a new grid transparency slider moved into Display on every tab; every tick box is now a switch; the theme switch is a sun / moon button.
+- Section view added to the MEH 3D view (cuts the model down its centre line; the floor grid stays whole).
+- Header divider lines up with the left pane; the tabs start after it.
+
+## v3.11 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Follow-up fixes to the 3.08 work (auto-design worker fallback, narrow-window layout, port placement checks).
+
+## v3.10 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Follow-up fixes to the 3.08 work.
+
+## v3.09 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Follow-up fixes to the 3.08 work.
+
+## v3.08 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Ports can no longer cross the inner edges of the horn faces (whole outline checked, in the maths and in 3D).
+- Undo / redo (100 steps), design kept in the browser, Save / Load as .json.
+- DXF export of every flat panel with port holes and driver marks, for CAD / CNC.
+- Auto design runs in a background worker so the page stays responsive (falls back safely if workers are blocked).
+- Coverage (H / V beamwidth) overlay on the MEH graph.
+
+## v3.07 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Fixed the MEH left pane showing only the Display section.
+
+## v3.06 — 2026-09-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Collapsible left-pane sections with an arrow.
+- Tangential isosceles trapezoid ports; any port type can sit in the horn corners.
+- Separate horn and enclosure material thickness with a lock.
+- Enclosure / horn transparency sliders.
+- Explanations moved into hover pop-ups.
+- 2 WAY / 3 WAY labels.
+
+## v3.05 — 2026-09-29
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Fewer, non-overlapping horn ports.
+- Drivers can no longer clash with the compression driver or each other.
+- Ports can be offset from the driver centre.
+- Slot and tapered (frustum) ports, researched from the Danley patent and builder reports.
+
+## v3.04 — 2026-09-29
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Butt-jointed horn corners (top/bottom inside the sides) with the cut angles to suit; panels sit flush on the CD plate.
+- Large AUTO / MANUAL switch beside Presets; Auto hides every manual control.
+- Manual position sliders (mm from throat) with the driver fronts going green at the optimum through yellow to red.
+- 2 / 3 way switching re-places everything at its optimum.
+
+## v3.03 — 2026-09-28
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Dark-grey 50% transparent floor grid.
+- Light-theme text fixed.
+- Woofer reflection null explained.
+- MEH guide added.
+
+## v3.02 — 2026-09-28
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Tab descriptors removed.
+- Grid and light / dark switches in the header.
+- Frequency windows 10% shorter.
+
+## v3.01 — 2026-09-28
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Renamed LOUDSPEAKER DESIGNER; the Transmission Line designer became its own tab.
+- New MULTI ENTRY HORNS tab built from Danley patent US8284976B2, the SynTripP build thread and Danley SH designs, simulated with representative drivers.
+
+## v1.22 — before 2026-09-28
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Transmission Line Builder: folded-lane TL sizing, stuffing model, dimension locks, cut list, maths panel and 3D view cube. (Earlier version history was not recorded in the app.)
