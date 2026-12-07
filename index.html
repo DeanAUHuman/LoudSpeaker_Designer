@@ -1168,7 +1168,7 @@ section.grp.roomgrp > h2 + section.grp.sub{border-top:1px solid var(--border);}
     <svg class="spl-spk" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="var(--panel)" stroke="var(--border)" stroke-width="2"/>
       <g class="spl-cone"><circle cx="48" cy="48" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><circle cx="48" cy="48" r="26" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".45"/><circle cx="48" cy="48" r="11" fill="var(--accent)"/></g>
       <circle cx="10" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="86" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="10" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="86" r="2.2" fill="var(--text-faint)"/></svg></div>
-  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v3.84</div>
+  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v3.85</div>
 </div>
 <script>document.documentElement.setAttribute('data-theme', 'dark');   /* v3.84 dark from the first frame (a saved light choice applies as the app loads) */
 setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s.dataset.done){ s.dataset.done = '1'; s.classList.add('out'); setTimeout(function(){ s.hidden = true; }, 450); } }, 12000);   /* v3.84 never left up if the app stalls */</script>
@@ -1178,7 +1178,7 @@ setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s
     <div class="hbrand">
       <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10v4h3l5 4V6L6 10H3z" fill="var(--accent)"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
-        <span class="brand-name"><span class="bn-full">LOUDSPEAKER DESIGNER v3.84</span><span class="bn-short">LSD v3.84</span></span>
+        <span class="brand-name"><span class="bn-full">LOUDSPEAKER DESIGNER v3.85</span><span class="bn-short">LSD v3.85</span></span>
         <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
       </button>
       <div class="hmenu" id="hm-menu" role="menu" hidden>
@@ -1814,7 +1814,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '3.84';
+const APP_VERSION = '3.85';
 const APP_KEY = 'lsd-app';
 const APP = { grid:true, gridOpacity:0.5, flags:{}, showNums:false, showStuff:true, showVol:true, showField:false, showMap:false, mapF:40, showDrv:true, units:'metric' };
 try{ const o = JSON.parse(lsdLS.getItem(APP_KEY)||'{}'); if(typeof o.grid==='boolean') APP.grid = o.grid; ['showNums','showStuff','showVol','chkMin'].forEach(k=>{ if(typeof o[k]==='boolean') APP[k] = o[k]; }); if(typeof o.chkH==='number' && o.chkH >= 0 && o.chkH < 3000) APP.chkH = o.chkH; if(typeof o.gridOpacity==='number' && o.gridOpacity>=0.05 && o.gridOpacity<=1) APP.gridOpacity = o.gridOpacity; if(o.flags && typeof o.flags==='object') Object.keys(o.flags).forEach(k=>{ if(typeof o.flags[k]==='boolean') APP.flags[k] = o.flags[k]; }); }catch(e){}
@@ -5943,6 +5943,9 @@ function toolBtn(tools, label, fn, cls){ const b = document.createElement('butto
 
 // ---------------- CHANGELOG (newest first; add an entry with every release) ----------------
 const CHANGELOG = [
+  { v:'3.85', date:'2026-12-08', req:WHO_REQ, by:WHO_BUILT, items:[
+    'The app no longer opens the Start here window by itself. It is still in the header menu.',
+    'Box chambers: a dome tweeter no longer gets a chamber of its own (its back is already sealed). It sits on the front of the chamber below it: the woofer\'s in a 2-way, the midrange\'s or upper mid\'s in a 3 or 4-way. If the box is too short for both, the tweeter gets a small space of its own on top, and a note says so. Tick "Tweeter in its own chamber" under Driver chambers for an open-back tweeter or ribbon.' ] },
   { v:'3.84', date:'2026-12-08', req:WHO_REQ, by:WHO_BUILT, items:[
     'The app now starts in dark mode. The sun / moon button in the header still switches to light, and your choice is remembered.',
     'A load animation: while the app starts, a speaker cone gently breathes in and out with sound rings rippling from it, over the app name and version. It fades away as soon as the app is ready, follows light and dark mode, and stays still if your device is set to reduce motion.' ] },
@@ -7295,7 +7298,7 @@ const flowTitles = id=> [...flowPane(id).children].filter(x=> x.matches('section
 tAdd('Function','flow.ways','Ways: a 1-way has no Crossover; 2-way adds the Tweeter (its own settings, v3.83) and Crossover; 3-way adds Midrange; 2.5-way adds a bass woofer; panels are 1-way and horns 2 or 3', ()=>{ const back = flowTestKeep(), msg = [];
   try{ setAppTab('sealed'); flowSetWays(1); let T = flowTitles('sealed'); if(T.some(x=> /Crossover|Tweeter|Midrange/.test(x))) msg.push('1-way shows ' + T.filter(x=> /Crossover|Tweeter|Midrange/.test(x)).join(', ')); if(!T.includes('Driver')) msg.push('1-way: no Driver section');
     flowSetWays(2); T = flowTitles('sealed'); const at = n=> T.indexOf(n);
-    if(!(at('Woofer')===1 && at('Tweeter')===2 && at('Box')===3 && at('Stuffing')===4 && at('Material')===5 && at('Shape')===6 && at('>Crossover') > at('Shape') && at('>Room') > at('>Crossover'))) msg.push('2-way order: ' + T.join(', '));
+    if(!(at('Woofer')===1 && at('Tweeter')===2 && at('Box')===3 && at('Stuffing')===4 && at('Driver chambers')===5 && at('Material')===6 && at('Shape')===7 && at('>Crossover') > at('Shape') && at('>Room') > at('>Crossover'))) msg.push('2-way order: ' + T.join(', '));
     if(GT.xo.s.ways!==2 || GT.xo.s.half) msg.push('2-way not sent to the crossover');
     flowSetWays(3); T = flowTitles('sealed'); if(!(T.indexOf('Midrange')===2 && T.indexOf('Tweeter')===3)) msg.push('3-way order: ' + T.slice(0, 5).join(', ')); if(GT.xo.s.ways!==3) msg.push('3-way not sent to the crossover');
     flowSetWays(2.5); T = flowTitles('sealed'); if(T.includes('Midrange') || T.includes('>Midrange')) msg.push('2.5-way shows a Midrange'); if(!GT.xo.s.half || GT.xo.s.ways!==2) msg.push('2.5-way not sent to the crossover'); else { const d = GT.xo.compute(GT.xo.s); if(!d.net.some(n=> n.half) || !d.w2) msg.push('no bass woofer in the 2.5-way network'); if(!GT.xo.cut(d, GT.xo.s).some(r=> /^Bass woofer L1/.test(r.part))) msg.push('no bass-woofer coil in the parts list'); }
@@ -8106,23 +8109,30 @@ tAdd('Function','v383.mehways','A multi-entry horn has whole ways only (v3.83): 
     det = 'horn: 1, 2, 3, 4, 5 (2 and 3 modelled); box: 1 to 4 with 2.5 and 3.5'; }
   finally{ back(); setAppTab(keep); }
   return res(!bad.length, bad.join('; ') || det, '.waysel'); });
-tAdd('Maths','v383.chambers','2, 3 and 4-way boxes (v3.83): every driver fits on the front, each one above the woofer has its own sealed chamber (at least its set volume), the woofer\'s chamber keeps the net volume, and the dividers are in the cut list and the model', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(); let det = '';
+tAdd('Maths','v383.chambers','2, 3 and 4-way boxes (v3.83, v3.85): every driver fits on the front; the midrange and upper mid each have their own sealed chamber (at least its set volume); the tweeter shares the front of the chamber below it unless "Tweeter in its own chamber" is on (or the box is too short for both); the woofer\'s chamber keeps the net volume; the dividers are in the cut list and the model', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(); let det = '';
   try{ if(FLOW.spk==='print') encMaterial('sheets');
-    [['sealed', 4, 'rect'], ['ported', 3, 'rect'], ['sealed', 4, 'round'], ['ported', 4, 'splay'], ['sealed', 3, 'slope']].forEach(([id, w, shape])=>{ flowType(id); flowSetWays(w); const t = GT[id]; t.s.shape = shape; t.s.brace = 'none'; gRefresh(t); clearTimeout(t.timer);
-      const d = t.d, b = d.box, tag = `${id} ${w}-way ${shape}`, L = mntBoxLayout(id, d, t.s), up = drvUp(id);
-      if(!b.ch || b.ch.length!==up.length){ bad.push(tag + ': ' + (b.ch ? b.ch.length : 0) + ' chambers for ' + up.length + ' drivers'); return; }
+    const run = (id, w, shape, own)=>{ flowType(id); flowSetWays(w); const t = GT[id]; t.s.shape = shape; t.s.brace = 'none'; t.s.tCh = own; gRefresh(t); clearTimeout(t.timer);
+      const d = t.d, b = d.box, tag = `${id} ${w}-way ${shape}${own ? ' (own tweeter chamber)' : ''}`, L = mntBoxLayout(id, d, t.s), P = chPlan(id, t.s, b.tAuto), up = drvUp(id), T = +t.s.t;
+      const nz = b.ch ? b.ch.length : 0; if(nz!==P.zones.length){ bad.push(`${tag}: ${nz} chambers, plan has ${P.zones.length}`); return; }
+      if(!own && !b.tAuto && up.includes('t') && P.zones.some(z=> z.length===1 && z[0]==='t')) bad.push(tag + ': the tweeter got a chamber of its own');
+      if(own && up.includes('t') && !P.zones.some(z=> z.length===1 && z[0]==='t')) bad.push(tag + ': no tweeter chamber when asked for');
       L.warn.filter(x=> /runs off|overlap/.test(x)).forEach(x=> bad.push(tag + ': ' + x));
-      b.ch.forEach(z=>{ const o = L.front.find(q=> q.who===z.who); if(!o){ bad.push(tag + ': no ' + z.who); return; } const R = o.R || o.od/2, y = o.y - t.s.t; if(y - R < z.y0 - 0.5 || y + R > z.y1 + 0.5) bad.push(`${tag}: the ${z.who.toLowerCase()} is not inside its chamber`);
-        if(z.r!=='t' && z.V < z.Vset*0.98) bad.push(`${tag}: ${z.who} chamber ${z.V.toFixed(2)} L, under the ${z.Vset.toFixed(2)} L set`); });
-      const wo = L.front.filter(q=> /^Woofer/.test(q.who)); wo.forEach(o=>{ if(o.y - t.s.t + (o.R || 0) > b.hW + 0.5) bad.push(tag + ': a woofer reaches into the chambers'); });
-      if(shape==='rect'){ const Vw = b.w*b.hW*b.d/1e6; if(Math.abs(Vw - d.Vb) > 0.02*d.Vb + 0.05) bad.push(`${tag}: woofer chamber ${Vw.toFixed(2)} L, not the ${d.Vb.toFixed(2)} L net`); }
-      const rows = t.cut(d, t.s).filter(r=> /^Chamber divider/.test(r.part)); if(rows.length!==b.ch.length) bad.push(tag + ': ' + rows.length + ' dividers in the cut list');
-      let n = 0; t.group.traverse(c=>{ if(c.userData && c.userData.chamber) n++; }); if(n!==b.ch.length) bad.push(tag + ': ' + n + ' dividers drawn');
-      if(!t.notes(d, t.s).some(x=> /own sealed chamber/.test(x[1]))) bad.push(tag + ': no note about the chambers'); });
-    { const t = GT.sealed; flowType('sealed'); flowSetWays(4); t.s.shape = 'rect'; t.s.mChV = 3; gRefresh(t); clearTimeout(t.timer); const z = t.d.box.ch.find(q=> q.r==='m'); if(!z || Math.abs(z.V - 3) > 0.1) bad.push('a 3 L midrange chamber came out ' + (z ? z.V.toFixed(2) : '—') + ' L'); }
-    flowSetWays(2); gRefresh(GT.sealed); clearTimeout(GT.sealed.timer); if(!GT.sealed.d.box.ch || GT.sealed.d.box.ch.length!==1) bad.push('a 2-way has no tweeter space of its own');
+      const ins = (o, y0, y1)=>{ const R = o.R || o.od/2, y = o.y - T; return y - R >= y0 - 0.5 && y + R <= y1 + 0.5; };
+      (b.ch || []).forEach(z=>{ z.roles.forEach(r=>{ const o = L.front.find(q=> q.who===DRV_ROLES[r]); if(!o) bad.push(tag + ': no ' + DRV_ROLES[r]); else if(!ins(o, z.y0, z.y1)) bad.push(`${tag}: the ${DRV_ROLES[r].toLowerCase()} is not inside its chamber`); });
+        if(z.Vset > 0 && z.V < z.Vset*0.98) bad.push(`${tag}: ${z.who} chamber ${z.V.toFixed(2)} L, under the ${z.Vset.toFixed(2)} L set`); });
+      const hW = b.hW || b.h; P.wRoles.forEach(r=>{ const o = L.front.find(q=> q.who===DRV_ROLES[r]); if(!o || !ins(o, 0, hW)) bad.push(`${tag}: the ${DRV_ROLES[r].toLowerCase()} is not on the woofer chamber's front`); });
+      L.front.filter(q=> /^Woofer/.test(q.who)).forEach(o=>{ if(!ins(o, 0, hW)) bad.push(tag + ': a woofer reaches into the chambers'); });
+      if(shape==='rect'){ const Vw = b.w*hW*b.d/1e6; if(Math.abs(Vw - d.Vb) > 0.02*d.Vb + 0.05) bad.push(`${tag}: woofer chamber ${Vw.toFixed(2)} L, not the ${d.Vb.toFixed(2)} L net`); }
+      const rows = t.cut(d, t.s).filter(r=> /^Chamber divider/.test(r.part)); if(rows.length!==nz) bad.push(tag + ': ' + rows.length + ' dividers in the cut list');
+      let n = 0; t.group.traverse(c=>{ if(c.userData && c.userData.chamber) n++; }); if(n!==nz) bad.push(tag + ': ' + n + ' dividers drawn');
+      if(nz && !t.notes(d, t.s).some(x=> /own sealed chamber/.test(x[1]))) bad.push(tag + ': no note about the chambers');
+      return b; };
+    [['sealed', 4, 'rect'], ['ported', 3, 'rect'], ['sealed', 4, 'round'], ['ported', 4, 'splay'], ['sealed', 3, 'slope'], ['sealed', 2, 'rect'], ['ported', 2, 'rect']].forEach(([id, w, sh])=>{ run(id, w, sh, false); run(id, w, sh, true); });
+    GT.sealed.s.Qtc = 0.707; let b = run('sealed', 2, 'rect', false); if(b && b.ch && !b.tAuto) bad.push('a 2-way grew chambers'); if(b && !b.tAuto && b.ch) bad.push('2-way tweeter not on the woofer chamber');
+    b = run('sealed', 2, 'rect', true); if(b && !(b.ch && b.ch.length===1)) bad.push('a 2-way with its own tweeter chamber has ' + (b.ch ? b.ch.length : 0));
+    { const t = GT.sealed; flowType('sealed'); flowSetWays(4); t.s.shape = 'rect'; t.s.tCh = false; t.s.mChV = 3; gRefresh(t); clearTimeout(t.timer); const z = t.d.box.ch.find(q=> q.roles.includes('m')); if(!z || z.V < 2.98 || z.V > 3.6) bad.push('a 3 L midrange chamber came out ' + (z ? z.V.toFixed(2) : '—') + ' L'); }
     flowSetWays(1); gRefresh(GT.sealed); clearTimeout(GT.sealed.timer); if(GT.sealed.d.box.ch) bad.push('a 1-way grew chambers');
-    det = 'rect, round, splayed and sloped boxes, 2 to 4 ways: all drivers on the front, in their own chambers'; }
+    det = 'rect, round, splayed and sloped boxes, 2 to 4 ways, tweeter sharing or in its own chamber: all drivers on the front, mids in their own chambers'; }
   finally{ back(); keepAll(); setAppTab(keep); }
   return res(!bad.length, bad.join('; ') || det, '#tab-sealed .g-vp'); });
 tAdd('Function','v383.order','Drivers, top to bottom (v3.83): under Speaker type the drivers above the woofer can be dragged or moved with their arrows, and the box, the open baffle and the line put them on the front in that order; the woofer stays at the bottom', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(), o0 = FLOW.order.slice(), ls = lsdLS.getItem('lsd-order'); let det = '';
@@ -8164,6 +8174,9 @@ tAdd('Function','v384.dark','Dark by default (v3.84): with no saved choice the a
   const sc = [...document.scripts].find(x=> /lsd-splash/.test(x.textContent) && !/tAdd/.test(x.textContent)); if(!sc || !/setAttribute\('data-theme', 'dark'\)/.test(sc.textContent)) bad.push('the first frame is not dark');
   const o = lsdDark; applyTheme(!o); const ok = document.documentElement.getAttribute('data-theme')===(!o ? 'dark' : 'light'); applyTheme(o); if(!ok) bad.push('the theme button does not switch');
   return res(!bad.length, bad.join('; ') || 'starts dark; switches; saved choice wins', '#btn-theme'); });
+tAdd('Function','v385.nostart','Start here does not open by itself when the app starts (v3.85); it is still in the header menu', ()=>{ const bad = [];
+  if(window.ovlCur==='start') bad.push('Start here is open'); const src = [...document.scripts].map(x=> x.textContent).join('\n'); if(/!ovlCur\) openOvl\('start'\)/.test(src)) bad.push('the app still opens it on start');
+  if(!document.querySelector('[data-ovl="start"], [data-open="start"]') && !/openOvl\('start'\)/.test(src)) bad.push('no way to open it'); return res(!bad.length, bad.join('; ') || 'not opened on start; still in the menu', '#hm-btn'); });
 tAdd('Function','v363.lib','Library: no "Driver library" left; a Drivers / Systems switch; Systems list our 2-way first, Open puts it in (ported 2-way, 18.3 L at 38 Hz, SB26 at 2.1 kHz), Save this design adds one, and the app opened on it', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, keepL = JSON.stringify(LIBU), bad = []; let det = '';
   try{ if(/driver library/i.test(document.body.innerText + ' ' + (OVL.library.title || ''))) bad.push('"Driver library" still shown');
     if(!window.lsdBootSys || window.lsdBootSys.id!=='sys-our-2way' || window.lsdBootSys.spk!=='ported' || window.lsdBootSys.ways!==2) bad.push('the app did not open on our 2-way: ' + JSON.stringify(window.lsdBootSys));
@@ -9176,9 +9189,10 @@ function mntWays(id){ try{ if(typeof FLOW==='undefined' || !FLOW || !FLOW.ready 
 // the layout on a box: x from the centre line, y up from the bottom of the box (outside); panel coordinates are added for the cut list
 function mntBoxLayout(id, d, s){ const b = d.box, t = s.t, W = mntDrv(mntBox(s), 'Woofer'), w = mntWays(id), out = [], warn = [], clr = s.clr || 0;
   const top = b.H - t - 12; let y = top;
-  if(b.ch) b.ch.forEach(z=> out.push(Object.assign(mntUpDrv(z.r), { x:0, y:t + (z.y0 + z.y1)/2 })));   // v3.83 each in its own chamber, in the order set under Speaker type
+  const CP = chPlan(id, s, b.tAuto);
+  if(b.ch) b.ch.forEach(z=>{ let yy = t + z.y1 - (z.y1 - z.y0 - (z.hd || 0))/2; (z.roles || [z.r]).forEach(r=>{ const D = mntUpDrv(r); yy -= D.od/2; out.push(Object.assign(D, { x:0, y:yy })); yy -= D.od/2 + 10; }); });   // v3.83 in their chambers, in the order set under Speaker type
   else if(!b.headPending) drvUp(id).forEach(r=>{ const D = mntUpDrv(r); y -= D.od/2; out.push(Object.assign(D, { x:0, y })); y -= D.od/2 + 10; });
-  if(b.ch) y = t + b.hW - 12;   // the woofers sit at the top of their own chamber
+  if(b.ch || b.headPending){ y = b.ch ? t + b.hW - 12 : top; CP.wRoles.forEach(r=>{ const D = mntUpDrv(r); y -= D.od/2; out.push(Object.assign(D, { x:0, y })); y -= D.od/2 + 10; }); }   // v3.85 a tweeter on the woofer chamber's front, above the woofers
   const nW = (d.N || 1)*(w.half ? 2 : 1);
   const ys = w.tw ? Array.from({ length:nW }, (_, i)=> y - W.od/2 - i*(W.od + 15)) : nW > 1 ? drvStack(nW, W.od, b.H, t, 0) : [b.H*0.66];
   ys.forEach((yy, i)=> out.push(Object.assign({}, W, { who:nW > 1 ? (w.half && i >= d.N ? 'Bass woofer' : 'Woofer ' + (i + 1)) : 'Woofer', x:0, y:yy })));
@@ -10245,7 +10259,8 @@ function braceLay(b, s, N, id){ const t = +s.t || 18, sheet = s.sheet || 'mdf', 
   ys.sort((p, q)=> p - q); const segs = [0].concat(ys, [h]), seg = Math.max(...segs.slice(1).map((v, i)=> v - segs[i])), pn = bracePanels(b, t, sheet, seg), f0 = bracePanels(b, t, sheet, h)[0].f;
   const V = ys.length*t*(b.w*b.d - (b.w - 2*e)*(b.d - 2*e))/1e6;
   return { n:ys.length, want:n, ys, e, t, V, f:pn[0].f, worst:pn[0], f0, target, sheet, warn }; }
-function boxBraced(Vb, s0, frameD, t, N, below, id){ const up = id ? drvUp(id).length : 0, Nf = N*(id && (mntWays(id) || {}).half ? 2 : 1), sh = V=>{ const b = boxShape(V, s0, frameD, t, Nf, below); if(up) b.headPending = true; return b; }, b0 = sh(Vb);   // v3.83 the woofers' chamber, then the others' above it
+function boxBraced(Vb, s0, frameD, t, N, below, id){ const up = id ? drvUp(id).length : 0, Nf = N*(id && (mntWays(id) || {}).half ? 2 : 1), P = id ? chPlan(id, s0) : { wRoles:[] }; let tAuto = false;
+  const sh = V=>{ const b = boxShape(V, s0, frameD, t, Nf, below); if(P.wRoles.length && b.h - (24 + Nf*(frameD || 0) + (Nf - 1)*15 + (below || 0)) < chNeed(P.wRoles, s0.clr || 0) + 10) tAuto = true; if(tAuto) b.tAuto = true; if(up) b.headPending = true; return b; }, b0 = sh(Vb);   // v3.85 the tweeter sits on the woofer chamber's front if there is room, else in a small space of its own on top   // v3.83 the woofers' chamber, then the others' above it
   if(!s0.brace || s0.brace==='none') return boxHead(b0, s0, t, id);
   if(b0.shape!=='rect'){ b0.br = { skip:true }; return boxHead(b0, s0, t, id); }
   const l0 = braceLay(b0, s0, N, id); if(!(l0.V > 0)){ b0.br = l0; return boxHead(b0, s0, t, id); } const b = sh(Vb + l0.V); b.br = braceLay(b, s0, N, id); return boxHead(b, s0, t, id); }
@@ -10292,11 +10307,16 @@ function boxOuter(b, t){ if(!b.shape || b.shape==='rect'){ Object.assign(b, { W:
 function boxAreaAt(b, h0, dT0, y){ if(b.shape==='round') return b.w*b.d - (4 - Math.PI)*b.r*b.r; if(b.shape==='splay') return b.d*(b.w + b.wF)/2;
   if(b.shape==='slope') return b.w*Math.max(0, b.d - (b.d - dT0)*y/h0); return b.w*b.d; }
 // the woofer's chamber stays as it was (its net volume and tuning do not change); the other drivers' chambers stack above it, each behind a divider
-function boxHead(b, s, t, id){ delete b.headPending; const up = id ? drvUp(id) : []; if(!up.length) return b;
+// v3.85 which drivers share which chamber: a mid or upper mid has its own; a sealed-back tweeter sits on the front of the chamber below it (the woofer's if nothing else is below), unless it is given its own
+function chPlan(id, s, auto){ const U = id ? drvUp(id) : [], own = !!(s && s.tCh) || !!auto, zones = []; let tw = false;
+  U.forEach(r=>{ if(r==='t' && !own){ tw = true; return; } zones.push(tw ? ['t', r] : [r]); tw = false; });
+  return { zones, wRoles:tw ? ['t'] : [] }; }
+function chNeed(roles, clr){ return roles.reduce((a, r, i)=>{ const D = mntUpDrv(r); return a + Math.max(D.cut || 0, (D.od || 0) + clr) + (i ? 10 : 0); }, 0); }
+function boxHead(b, s, t, id){ delete b.headPending; const P = chPlan(id, s, b.tAuto); if(!P.zones.length) return b;
   const h0 = b.h, dT0 = b.dT || b.d, A = y=> boxAreaAt(b, h0, dT0, y), clr = s.clr || 0, zones = []; let y = h0, short = false;
-  up.slice().reverse().forEach(r=>{ const D = mntUpDrv(r), need = Math.max(D.cut || 0, (D.od || 0) + clr) + 20, V = chVol(s, r, D.od)*1e6; y += t; const y0 = y; let h = 0, acc = 0;
+  P.zones.slice().reverse().forEach(roles=>{ const main = roles.find(r=> r!=='t') || 't', hd = chNeed(roles, clr), need = hd + 20, Vs = roles.reduce((a, r)=> a + chVol(s, r, mntUpDrv(r).od), 0), V = Vs*1e6; y += t; const y0 = y; let h = 0, acc = 0;
     if(V > 0) while(acc < V && h < 4000){ const a = A(y0 + h + 0.5); if(!(a > 1000)){ short = true; break; } acc += a; h++; }
-    h = Math.max(h, need); zones.unshift({ r, who:DRV_ROLES[r], y0, y1:y0 + h, Vset:chVol(s, r, D.od), auto:!(+s[r + 'ChV'] > 0) }); y = y0 + h; });
+    h = Math.max(h, need); zones.unshift({ r:main, roles, hd, who:roles.map(q=> DRV_ROLES[q]).join(' + '), y0, y1:y0 + h, Vset:Vs, auto:roles.filter(q=> q!=='t').every(q=> !(+s[q + 'ChV'] > 0)) }); y = y0 + h; });
   zones.forEach(z=>{ let v = 0; for(let yy = z.y0; yy < z.y1; yy++) v += A(yy + 0.5); z.V = v/1e6; });
   b.hW = h0; b.h = y; b.ch = zones; if(b.shape==='slope'){ b.dT = Math.max(1, b.d - (b.d - dT0)*y/h0); b.k = b.dT/b.d; if(b.dT < 60) short = true; }
   if(short) b.chWarn = 'The sloped back leaves too little depth at the top for the other drivers\' chambers: use less slope (a larger top depth), or a rectangular box.';
@@ -10315,13 +10335,15 @@ function chDivDims(b, yd){ const r = Math.round; if(b.shape==='round') return { 
   return { a:b.w, b:b.d, note:'' }; }
 function chRows(d, s){ const b = d && d.box; if(!b || !b.ch || !b.ch.length) return []; const r = Math.round, t = +s.t || 18;
   return b.ch.map(z=>{ const q = chDivDims(b, z.y0 - t/2); return { part:'Chamber divider (under the ' + z.who.toLowerCase() + ')', qty:1, a:r(q.a), b:r(q.b), thk:t, note:`glue to all four walls, its top ${r(z.y0)} mm above the inside floor; seal every edge so no air passes between chambers` + q.note }; }); }
-function chSay(z){ return z.r==='t' ? `${z.who} ${Math.round(z.y1 - z.y0)} mm high (its back is sealed)` : `${z.who} ${gFix(z.V, 1)} L${z.auto ? ' (auto)' : ''}`; }
+function chSay(z){ return z.r==='t' ? `${z.who} ${Math.round(z.y1 - z.y0)} mm high (a sealed space of its own)` : `${z.who} ${gFix(z.V, 1)} L${z.auto ? ' (auto)' : ''}`; }
 function chNotes(id, d, s, n){ const b = d && d.box; if(!b || !b.ch || !b.ch.length) return; const t = +s.t || 18;
-  n.push(['', `Each driver above the woofer sits in its own sealed chamber, so it does not feel the woofer's air: ${b.ch.map(chSay).join(', ')}. The woofer's ${gFix(d.Vb, 1)} L stays below them, so its tuning is unchanged; the box is ${Math.round(b.h - b.hW + 0)} mm taller for them. Change the order under Speaker type.`]);
+  if(b.tAuto && !s.tCh) n.push(['', 'This box is too short to fit the tweeter above the woofer, so the tweeter sits in a small sealed space of its own on top. Make the box taller (Shape) to put it on the front of the woofer chamber instead.']);
+  const P = chPlan(id, s, b.tAuto), tws = P.wRoles.length ? ' The tweeter\'s back is sealed, so it sits on the woofer chamber\'s front.' : (b.ch.some(z=> z.roles && z.roles.length > 1) ? ' The tweeter\'s back is sealed, so it shares a chamber\'s front.' : '');
+  n.push(['', `${b.ch.some(z=> z.r!=='t') ? 'The midrange and upper mid each sit in their own sealed chamber, so they do not feel the woofer\'s air' : 'The tweeter sits in its own sealed chamber on top'}: ${b.ch.map(chSay).join(', ')}.${tws} The woofer's ${gFix(d.Vb, 1)} L stays below them, so its tuning is unchanged; the box is ${Math.round(b.h - b.hW + 0)} mm taller for them. Change the order under Speaker type.`]);
   b.ch.forEach(z=>{ if(z.r!=='t' && z.V > z.Vset*1.5 + 0.2) n.push(['', `The ${z.who.toLowerCase()} chamber is ${gFix(z.V, 1)} L, more than the ${gFix(z.Vset, 1)} L set, because the driver needs that much height on the front. Fill it loosely with fibre if the mid sounds boomy.`]); });
   if(b.chWarn) n.push(['warn', b.chWarn]); }
 function chMaths(d, s){ const b = d && d.box; if(!b || !b.ch || !b.ch.length) return ''; const r = Math.round;
-  return `<div class="mth"><h4>Driver chambers</h4><div class="formula">woofer chamber: ${gFix(d.Vb, 1)} L net, ${r(b.hW)} mm of the inside height (unchanged)\n${b.ch.map(z=> `${z.who}: ${r(z.y1 - z.y0)} mm high = ${gFix(z.V, 2)} L` + (z.r==='t' ? '' : `  (set ${gFix(z.Vset, 2)} L${z.auto ? ', auto' : ''})`)).join('\n')}\nauto volume ≈ 1.4 L × (frame Ø / 130 mm)³, at least the height the driver needs + 20 mm</div><p>A midrange shares no air with the woofer: the woofer's pressure would push its cone about. Each chamber is the box's inside section times its height, a divider (one board thick) under it. The auto size is a rule of thumb that puts a typical midrange's sealed resonance well below its crossover; for a particular driver use the maker's recommended volume (Driver chambers). A dome tweeter's back is already sealed, so its chamber only gives it room.</p></div>`; }
+  return `<div class="mth"><h4>Driver chambers</h4><div class="formula">woofer chamber: ${gFix(d.Vb, 1)} L net, ${r(b.hW)} mm of the inside height (unchanged)\n${b.ch.map(z=> `${z.who}: ${r(z.y1 - z.y0)} mm high = ${gFix(z.V, 2)} L` + (z.r==='t' ? '' : `  (set ${gFix(z.Vset, 2)} L${z.auto ? ', auto' : ''})`)).join('\n')}\nauto volume ≈ 1.4 L × (frame Ø / 130 mm)³, at least the height the driver needs + 20 mm</div><p>A midrange shares no air with the woofer: the woofer's pressure would push its cone about. Each chamber is the box's inside section times its height, a divider (one board thick) under it. The auto size is a rule of thumb that puts a typical midrange's sealed resonance well below its crossover; for a particular driver use the maker's recommended volume (Driver chambers). A dome tweeter's back is already sealed, so it needs no chamber: it sits on the front of the chamber below it, unless Tweeter in its own chamber is ticked (for an open-back tweeter or a ribbon).</p></div>`; }
 ['sealed','ported'].forEach(id=>{ const T = GT[id], c0 = T.cut, n0 = T.notes, m0 = T.maths, d0 = T.draw;
   T.cut = (d, s)=> c0(d, s).concat(chRows(d, s));
   T.notes = (d, s)=>{ const n = n0(d, s); try{ chNotes(id, d, s, n); }catch(e){} return n; };
@@ -12752,7 +12774,7 @@ var UI_LAYOUT = {
   sealed:[ { keep:'Driver' },
     { h:'Box', from:'Enclosure', tip:'How big the box is: set from the bass shape you want (Qtc) or a volume you choose.', f:['vbMode','Qtc','Vb'] },
     { h:'Stuffing', tip:'Fibre fill inside the box: it makes the box act bigger and soaks up sound inside it.', f:['fill','fibre'] },
-    { keep:'Shape', add:[{ k:'t', l:'Board thickness' }] }, { keep:'Bracing' }, { h:'Driver chambers', show:()=> !!(mntWays('sealed') || {}).mid, tip:'The midrange and upper midrange each sit in their own sealed chamber above the woofer\'s, so the woofer\'s air does not push their cones. 0 sizes it automatically; for a particular driver use the maker\'s recommended volume.', f:[{ k:'mChV', t:'num', l:'Midrange chamber (0 = auto)', u:'L', min:0, max:20, step:0.1, tip:'Auto is about 1.4 L for a 130 mm frame, growing with the cube of the size. The chamber is never smaller than the height the driver needs on the front.' }, { k:'uChV', t:'num', l:'Upper mid chamber (0 = auto)', u:'L', min:0, max:20, step:0.1, show:()=> !!(mntWays('sealed') || {}).up }] },
+    { keep:'Shape', add:[{ k:'t', l:'Board thickness' }] }, { keep:'Bracing' }, { h:'Driver chambers', show:()=> !!(mntWays('sealed') || {}).tw, tip:'The midrange and upper midrange each sit in their own sealed chamber above the woofer\'s, so the woofer\'s air does not push their cones. 0 sizes it automatically; for a particular driver use the maker\'s recommended volume.', f:[{ k:'mChV', t:'num', show:()=> !!(mntWays(FLOW.spk) || {}).mid, l:'Midrange chamber (0 = auto)', u:'L', min:0, max:20, step:0.1, tip:'Auto is about 1.4 L for a 130 mm frame, growing with the cube of the size. The chamber is never smaller than the height the driver needs on the front.' }, { k:'uChV', t:'num', l:'Upper mid chamber (0 = auto)', u:'L', min:0, max:20, step:0.1, show:()=> !!(mntWays('sealed') || {}).up }, { k:'tCh', t:'check', l:'Tweeter in its own chamber', tip:'Off (usual): a dome tweeter\'s back is sealed, so it sits on the front of the chamber below it. On: it gets a small chamber of its own, for an open-back tweeter or a ribbon.' }] },
     { h:'Cut-outs', tip:UI_CUT_TIP, f:['#Woofer','frameD','cutD','mount','flT','bcd','nH','hD','clr','#Terminals','term','postD','termD'] },
     { h:'Driver positions', tip:UI_POS_TIP, f:['posMode','wPX','wPY','bPX','bPY','mPX','mPY','uPX','uPY','tPX','tPY','#Which panel','wFace','bFace','mFace','uFace','tFace'] },
     { keep:'Limits & graph', split:['view','|'] } ],
@@ -12760,7 +12782,7 @@ var UI_LAYOUT = {
     { h:'Box', from:'Enclosure &amp; port', tip:'The air space inside the box and how much it leaks.', f:['Vb','Ql'] },
     { h:'Port', tip:'The port tunes the box: the air in it bounces on the air in the box at the tuning frequency, where the port takes over from the cone.', f:['Fb','|','pType','Dp','Np','sH','sW','|','ends','pFlare','@PR'] },
     { h:'Lining', tip:'What lines the inside walls: it soaks up the midrange inside the box and the port\'s pipe resonance, and fibre also makes the box act bigger.', f:UI_LIN_FIELDS },
-    { keep:'Shape', add:[{ k:'t', l:'Board thickness' }] }, { keep:'Bracing' }, { h:'Driver chambers', show:()=> !!(mntWays('ported') || {}).mid, tip:'The midrange and upper midrange each sit in their own sealed chamber above the woofer\'s, so the woofer\'s air does not push their cones. 0 sizes it automatically; for a particular driver use the maker\'s recommended volume.', f:[{ k:'mChV', t:'num', l:'Midrange chamber (0 = auto)', u:'L', min:0, max:20, step:0.1, tip:'Auto is about 1.4 L for a 130 mm frame, growing with the cube of the size. The chamber is never smaller than the height the driver needs on the front.' }, { k:'uChV', t:'num', l:'Upper mid chamber (0 = auto)', u:'L', min:0, max:20, step:0.1, show:()=> !!(mntWays('ported') || {}).up }] },
+    { keep:'Shape', add:[{ k:'t', l:'Board thickness' }] }, { keep:'Bracing' }, { h:'Driver chambers', show:()=> !!(mntWays('ported') || {}).tw, tip:'The midrange and upper midrange each sit in their own sealed chamber above the woofer\'s, so the woofer\'s air does not push their cones. 0 sizes it automatically; for a particular driver use the maker\'s recommended volume.', f:[{ k:'mChV', t:'num', show:()=> !!(mntWays(FLOW.spk) || {}).mid, l:'Midrange chamber (0 = auto)', u:'L', min:0, max:20, step:0.1, tip:'Auto is about 1.4 L for a 130 mm frame, growing with the cube of the size. The chamber is never smaller than the height the driver needs on the front.' }, { k:'uChV', t:'num', l:'Upper mid chamber (0 = auto)', u:'L', min:0, max:20, step:0.1, show:()=> !!(mntWays('ported') || {}).up }, { k:'tCh', t:'check', l:'Tweeter in its own chamber', tip:'Off (usual): a dome tweeter\'s back is sealed, so it sits on the front of the chamber below it. On: it gets a small chamber of its own, for an open-back tweeter or a ribbon.' }] },
     { h:'Cut-outs', tip:UI_CUT_TIP, f:['#Woofer','frameD','cutD','mount','flT','bcd','nH','hD','clr','#Terminals','term','postD','termD','#Port tube','pWall','pFlD','pFlT'] },
     { h:'Driver positions', tip:UI_POS_TIP, f:['posMode','wPX','wPY','bPX','bPY','mPX','mPY','uPX','uPY','tPX','tPY','#Which panel','wFace','bFace','mFace','uFace','tFace'] },
     { keep:'Limits & graph', split:['view','|'] } ],
@@ -12797,7 +12819,7 @@ function uiRegroup(t){ const L = UI_LAYOUT[t.id]; if(!L) return; const old = t.s
   if(left.length && out.length){ const last = out[out.length - 1]; last.f = last.f.concat(left); }
   t.uiLeft = left.map(f=> f.k); t.sections = out;
   if(t.id==='ported') Object.assign(t.defaults, { linMat:'none', linT:25, linC:'bs' });
-  if(t.id==='sealed' || t.id==='ported') Object.assign(t.defaults, { mChV:0, uChV:0 }); }   // v3.83
+  if(t.id==='sealed' || t.id==='ported') Object.assign(t.defaults, { mChV:0, uChV:0, tCh:false }); }   // v3.83
 // ---- v3.80 wall lining: material, thickness and the walls covered → how much bigger the air acts and how much the box soaks up
 var LIN_MAT = { felt:{ n:'felt', g:0.15, a:1.0 }, foam:{ n:'foam', g:0.10, a:0.8 }, dacron:{ n:'Dacron', g:0.35, a:1.0 }, denim:{ n:'denim', g:0.30, a:1.1 }, wool:{ n:'wool', g:0.40, a:1.2 } };
 function linModel(s){ let mat = s.linMat && s.linMat!=='none' ? s.linMat : (s.lining==='lined' ? 'felt' : 'none'); const M = LIN_MAT[mat];
@@ -14019,7 +14041,7 @@ lsdSpin(document); document.querySelectorAll('.sidepane').forEach(p=> new Mutati
 gPlainDecorate(); levelSet('expert');   // v3.80 every setting always shows
 $('hm-level').addEventListener('click', ()=>{ levelSet(APP.level==='beginner' ? 'expert' : 'beginner', true); });
 (function(){ let n = 0; const iv = setInterval(()=>{ if(!lsdLS.ready && ++n < 40) return; clearInterval(iv); levelSet('expert'); if(!SYS_TOUCHED && !navigator.webdriver) try{ sysBoot(); }catch(e){}
-  if(lsdLS.getItem('lsd-started')===null && lsdLS.getItem('lsd-tl')===null && lsdLS.getItem('lsd-meh-design-v1')===null && !navigator.webdriver && !ovlCur) openOvl('start'); }, 250); })();
+  /* v3.85 Start here no longer opens by itself (it is in the header menu) */ }, 250); })();
 fitTabs();
 window.lsdBooted = true;
 if(APP.flags.testWatch) try{ testWatchKick(); }catch(e){}

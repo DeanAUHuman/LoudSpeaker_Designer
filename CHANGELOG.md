@@ -2,6 +2,13 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v3.85 — 2026-12-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- The app no longer opens the Start here window by itself. It is still in the header menu.
+- Box chambers: a dome tweeter no longer gets a chamber of its own (its back is already sealed). It sits on the front of the chamber below it: the woofer's in a 2-way, the midrange's or upper mid's in a 3 or 4-way. If the box is too short for both, the tweeter gets a small space of its own on top, and a note says so. Tick "Tweeter in its own chamber" under Driver chambers for an open-back tweeter or ribbon.
+
 ## v3.84 — 2026-12-08
 
 Requested by Dean Hawes · built by Claude (Anthropic)
