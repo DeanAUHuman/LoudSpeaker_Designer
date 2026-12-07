@@ -2,6 +2,13 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v3.84 — 2026-12-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- The app now starts in dark mode. The sun / moon button in the header still switches to light, and your choice is remembered.
+- A load animation: while the app starts, a speaker cone gently breathes in and out with sound rings rippling from it, over the app name and version. It fades away as soon as the app is ready, follows light and dark mode, and stays still if your device is set to reduce motion.
+
 ## v3.83 — 2026-12-08
 
 Requested by Dean Hawes · built by Claude (Anthropic)

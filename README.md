@@ -2,7 +2,7 @@
 
 A single-page browser app for designing loudspeakers, from the first idea to the cut list. One HTML file, no build step, no install.
 
-**Live app:** https://deanauhuman.github.io/loudspeaker-designer/ (after the first Pages deploy, see below)
+**Live app:** https://deanauhuman.github.io/LoudSpeaker_Designer/ (once GitHub Pages is switched on, see below)
 
 ## What it designs
 
@@ -28,7 +28,7 @@ It loads three.js (jsDelivr) and the IBM Plex fonts (Google Fonts) from the inte
 
 ## Deploy on GitHub Pages
 
-1. Create a repository (for example `loudspeaker-designer`) and push these files to the `main` branch.
+1. Push these files to the `main` branch (this repository: `LoudSpeaker_Designer`, so the site is `https://deanauhuman.github.io/LoudSpeaker_Designer/`).
 2. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Every push to `main` runs `.github/workflows/pages.yml`, which publishes `index.html`. The address is shown in **Actions** and under **Settings → Pages**.
 

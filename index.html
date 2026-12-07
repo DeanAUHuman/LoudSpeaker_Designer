@@ -963,6 +963,20 @@ body:not(.ws) .sidepane .ui-find{display:none;}
 .sidepane label.ui-scrub:hover{text-decoration:underline dotted var(--text-faint);text-underline-offset:3px;}
 body.ui-scrubbing, body.ui-scrubbing *{cursor:ew-resize !important;user-select:none !important;}
 .sidepane section.grp.grp.sub > h2{font-size:13px;min-height:40px;margin:0 !important;}
+/* ---- v3.84 load animation: a breathing cone with rings rippling from it */
+#lsd-splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--text);transition:opacity .4s ease, visibility .4s;}
+#lsd-splash.out{opacity:0;visibility:hidden;pointer-events:none;}
+#lsd-splash[hidden]{display:none !important;}
+.spl-stage{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center;}
+.spl-ring{position:absolute;inset:18px;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:spl-ring 2.4s ease-out infinite;}
+.spl-ring.r2{animation-delay:1.2s;}
+.spl-spk{width:96px;height:96px;position:relative;z-index:1;}
+.spl-cone{transform-origin:48px 48px;animation:spl-breathe 1.2s ease-in-out infinite;}
+.spl-name{font:700 13px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;}
+.spl-ver{font:500 11.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--text-faint);margin-top:-12px;}
+@keyframes spl-breathe{0%,100%{transform:scale(1);}50%{transform:scale(.9);}}
+@keyframes spl-ring{0%{transform:scale(.7);opacity:.55;}100%{transform:scale(1.55);opacity:0;}}
+@media (prefers-reduced-motion: reduce){ .spl-cone, .spl-ring{animation:none;} .spl-ring.r1{opacity:.35;transform:scale(1.1);} #lsd-splash{transition:none;} }
 /* ---- v3.83 Drivers, top to bottom (under Speaker type) */
 .drv-order{margin-top:12px;} .drv-order[hidden]{display:none !important;}
 .waysel button[hidden]{display:none !important;}
@@ -1149,13 +1163,22 @@ section.grp.roomgrp > h2 + section.grp.sub{border-top:1px solid var(--border);}
 .opt-cap{font-size:11px;color:var(--text-dim);line-height:1.45;margin-top:8px;min-height:16px;} .opt-cap .btn{flex:none;display:inline-block;padding:2px 9px;font-size:11px;margin-left:6px;}
 </style>
 
+<div id="lsd-splash" role="status" aria-live="polite" aria-label="Loudspeaker Designer is loading">
+  <div class="spl-stage" aria-hidden="true"><span class="spl-ring r1"></span><span class="spl-ring r2"></span>
+    <svg class="spl-spk" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="var(--panel)" stroke="var(--border)" stroke-width="2"/>
+      <g class="spl-cone"><circle cx="48" cy="48" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><circle cx="48" cy="48" r="26" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".45"/><circle cx="48" cy="48" r="11" fill="var(--accent)"/></g>
+      <circle cx="10" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="86" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="10" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="86" r="2.2" fill="var(--text-faint)"/></svg></div>
+  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v3.84</div>
+</div>
+<script>document.documentElement.setAttribute('data-theme', 'dark');   /* v3.84 dark from the first frame (a saved light choice applies as the app loads) */
+setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s.dataset.done){ s.dataset.done = '1'; s.classList.add('out'); setTimeout(function(){ s.hidden = true; }, 450); } }, 12000);   /* v3.84 never left up if the app stalls */</script>
 <div id="app">
   <header>
     <button class="roundbtn" id="side-toggle" title="Show / hide the controls" aria-label="Show or hide the controls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="8" cy="17" r="2" fill="var(--panel)"/></svg></button>
     <div class="hbrand">
       <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10v4h3l5 4V6L6 10H3z" fill="var(--accent)"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
-        <span class="brand-name"><span class="bn-full">LOUDSPEAKER DESIGNER v3.83</span><span class="bn-short">LSD v3.83</span></span>
+        <span class="brand-name"><span class="bn-full">LOUDSPEAKER DESIGNER v3.84</span><span class="bn-short">LSD v3.84</span></span>
         <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
       </button>
       <div class="hmenu" id="hm-menu" role="menu" hidden>
@@ -1791,7 +1814,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '3.83';
+const APP_VERSION = '3.84';
 const APP_KEY = 'lsd-app';
 const APP = { grid:true, gridOpacity:0.5, flags:{}, showNums:false, showStuff:true, showVol:true, showField:false, showMap:false, mapF:40, showDrv:true, units:'metric' };
 try{ const o = JSON.parse(lsdLS.getItem(APP_KEY)||'{}'); if(typeof o.grid==='boolean') APP.grid = o.grid; ['showNums','showStuff','showVol','chkMin'].forEach(k=>{ if(typeof o[k]==='boolean') APP[k] = o[k]; }); if(typeof o.chkH==='number' && o.chkH >= 0 && o.chkH < 3000) APP.chkH = o.chkH; if(typeof o.gridOpacity==='number' && o.gridOpacity>=0.05 && o.gridOpacity<=1) APP.gridOpacity = o.gridOpacity; if(o.flags && typeof o.flags==='object') Object.keys(o.flags).forEach(k=>{ if(typeof o.flags[k]==='boolean') APP.flags[k] = o.flags[k]; }); }catch(e){}
@@ -5781,7 +5804,8 @@ function applyTheme(dark){
   // the TL scene paints its own background colour -- re-read it from the page
   if(typeof scene!=='undefined' && scene) scene.background = new THREE.Color(getComputedStyle(document.body).getPropertyValue('background-color')||'#f3f5f7');
 }
-let lsdDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+const THEME_DEFAULT = 'dark';   // v3.84 the app starts dark; the sun / moon button still switches, and the choice is remembered
+let lsdDark = THEME_DEFAULT==='dark';
 try{ const v = lsdLS.getItem('lsd-theme'); if(v) lsdDark = v==='dark'; }catch(e){}
 applyTheme(lsdDark);
 $('btn-theme').addEventListener('click', ()=>{ lsdDark = !lsdDark; applyTheme(lsdDark); try{ lsdLS.setItem('lsd-theme', lsdDark?'dark':'light'); }catch(err){} });
@@ -5919,6 +5943,9 @@ function toolBtn(tools, label, fn, cls){ const b = document.createElement('butto
 
 // ---------------- CHANGELOG (newest first; add an entry with every release) ----------------
 const CHANGELOG = [
+  { v:'3.84', date:'2026-12-08', req:WHO_REQ, by:WHO_BUILT, items:[
+    'The app now starts in dark mode. The sun / moon button in the header still switches to light, and your choice is remembered.',
+    'A load animation: while the app starts, a speaker cone gently breathes in and out with sound rings rippling from it, over the app name and version. It fades away as soon as the app is ready, follows light and dark mode, and stays still if your device is set to reduce motion.' ] },
   { v:'3.83', date:'2026-12-08', req:WHO_REQ, by:WHO_BUILT, items:[
     'Drivers step: the midrange, upper midrange and tweeter settings now open right there. Opening the tweeter no longer jumps to the crossover (they are the crossover\'s settings, lent to the speaker, and go back when the Crossover tab opens).',
     'Multi-entry horn: Ways shows whole numbers only (1 to 5); 2.5 and 3.5-way are gone. 2-way and 3-way are modelled; 1, 4 and 5-way are shown greyed out for now.',
@@ -8123,6 +8150,20 @@ tAdd('Function','v383.tl','Transmission line 2, 3 and 4-way (v3.83): choosing th
     det = '2, 3 and 4-way drivers drawn on the line, inside the top'; }
   finally{ back(); keepAll(); setAppTab(keep); }
   return res(!bad.length, bad.join('; ') || det, '#tab-tl'); });
+tAdd('Visual','v384.splash','Load animation (v3.84): shown while the app starts, then faded away and hidden so it never covers the app; it names the current version, is announced to screen readers, and stays still when the device asks for reduced motion', ()=>{ const bad = [], s = document.getElementById('lsd-splash');
+  if(!s) return res(false, 'no load animation', 'body');
+  if(!s.hidden || getComputedStyle(s).display!=='none') bad.push('still showing after the app loaded');
+  const v = s.querySelector('#spl-ver'); if(!v || v.textContent.trim()!=='v' + APP_VERSION) bad.push('shows ' + (v ? v.textContent : 'no version') + ', app is v' + APP_VERSION);
+  if(s.getAttribute('role')!=='status' || !s.getAttribute('aria-label')) bad.push('not announced to screen readers');
+  if(!s.querySelector('.spl-cone') || s.querySelectorAll('.spl-ring').length!==2) bad.push('cone or rings missing');
+  let rm = false; try{ [...document.styleSheets].forEach(sh=>{ try{ [...sh.cssRules].forEach(c=>{ if(c.media && /reduce/.test(c.media.mediaText)) [...c.cssRules].forEach(k=>{ if(/\.spl-cone/.test(k.selectorText || '') && k.style.animationName==='none') rm = true; }); }); }catch(e){} }); }catch(e){}
+  if(!rm) bad.push('keeps moving with reduced motion');
+  return res(!bad.length, bad.join('; ') || 'faded and hidden; v' + APP_VERSION + '; still with reduced motion', '#lsd-splash'); });
+tAdd('Function','v384.dark','Dark by default (v3.84): with no saved choice the app starts dark, from the first frame; the theme button still switches and the saved choice wins', ()=>{ const bad = [];
+  if(THEME_DEFAULT!=='dark') bad.push('default is ' + THEME_DEFAULT);
+  const sc = [...document.scripts].find(x=> /lsd-splash/.test(x.textContent) && !/tAdd/.test(x.textContent)); if(!sc || !/setAttribute\('data-theme', 'dark'\)/.test(sc.textContent)) bad.push('the first frame is not dark');
+  const o = lsdDark; applyTheme(!o); const ok = document.documentElement.getAttribute('data-theme')===(!o ? 'dark' : 'light'); applyTheme(o); if(!ok) bad.push('the theme button does not switch');
+  return res(!bad.length, bad.join('; ') || 'starts dark; switches; saved choice wins', '#btn-theme'); });
 tAdd('Function','v363.lib','Library: no "Driver library" left; a Drivers / Systems switch; Systems list our 2-way first, Open puts it in (ported 2-way, 18.3 L at 38 Hz, SB26 at 2.1 kHz), Save this design adds one, and the app opened on it', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, keepL = JSON.stringify(LIBU), bad = []; let det = '';
   try{ if(/driver library/i.test(document.body.innerText + ' ' + (OVL.library.title || ''))) bad.push('"Driver library" still shown');
     if(!window.lsdBootSys || window.lsdBootSys.id!=='sys-our-2way' || window.lsdBootSys.spk!=='ported' || window.lsdBootSys.ways!==2) bad.push('the app did not open on our 2-way: ' + JSON.stringify(window.lsdBootSys));
@@ -14013,6 +14054,9 @@ lsdLS.start();
     if(a==='retry'){ e.target.textContent = 'Saving…'; await lsdLS.retry(); show(); }
     if(a==='backup') lsdSave('loudspeaker-designer-backup.json', JSON.stringify({ app:'Loudspeaker Designer', version:APP_VERSION, saved:new Date().toISOString(), data:lsdLS.dump() }, null, 1), e.target); });
   const iv = setInterval(show, 3000); window.lsdSaveBanner = show; })();
+// ---- v3.84 the load animation fades once the app is built (and its saved design is read)
+function splashDone(){ const s = document.getElementById('lsd-splash'); if(!s || s.dataset.done) return; s.dataset.done = '1'; s.classList.add('out'); setTimeout(()=>{ s.hidden = true; }, 450); }
+(function(){ let n = 0; const go = ()=>{ if(typeof lsdLS!=='undefined' && !lsdLS.ready && ++n < 30) return void setTimeout(go, 100); requestAnimationFrame(()=> requestAnimationFrame(splashDone)); }; go(); })();
 </script>
 
 </body></html>
