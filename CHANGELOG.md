@@ -2,6 +2,13 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v3.82 — 2026-12-07
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Fixed: after opening Room (or Crossover) from the step bar, tapping Type or Drivers stayed on the room view (Drivers even said "none on this design") and Cut list was greyed out. Type, Drivers, Cut list and Enclosure now take you back to the speaker; Display and Checks still show that tab's own.
+- Phones and small tablets: the separate show / hide controls button in the header is gone. The step bar along the bottom already opens a step's panel, tapping the lit step again closes it, and tapping the model behind closes it too.
+
 ## v3.81 — 2026-12-07
 
 Requested by Dean Hawes · built by Claude (Anthropic)
