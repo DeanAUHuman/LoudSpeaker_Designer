@@ -2,6 +2,16 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v3.83 — 2026-12-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Drivers step: the midrange, upper midrange and tweeter settings now open right there. Opening the tweeter no longer jumps to the crossover (they are the crossover's settings, lent to the speaker, and go back when the Crossover tab opens).
+- Multi-entry horn: Ways shows whole numbers only (1 to 5); 2.5 and 3.5-way are gone. 2-way and 3-way are modelled; 1, 4 and 5-way are shown greyed out for now.
+- Sealed and ported 2, 3 and 4-way: the box now grows so every driver fits on the front (a 4-way ran off the bottom). The woofer keeps its chamber and net volume at the bottom; the midrange, upper midrange and tweeter each get their own sealed chamber above it, with dividers in the model and the cut list. Their sizes are under Driver chambers (0 = auto).
+- Transmission line: choosing 2, 3 or 4-way now rebuilds the model with the tweeter and mids on the front (it only showed the woofer). They stack down from the top, and a note says how far to lower the woofer if they do not fit.
+- Speaker type: a new Drivers, top to bottom list. Drag a driver by its handle (or use its arrows) to change the order on the front; the model, cut-outs and crossover baffle maths follow. Tap a driver to open its settings; the woofer stays at the bottom.
+
 ## v3.82 — 2026-12-07
 
 Requested by Dean Hawes · built by Claude (Anthropic)
