@@ -2,6 +2,12 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v3.86 — 2026-12-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Type and Drivers are one step now. The Type step (titled Type & drivers) holds the speaker type, the ways, the Drivers, top to bottom list and every driver's settings under it, in the order they sit on the front (tweeter at the top, woofer at the bottom). The separate Drivers step is gone from the step bar, and folding Speaker type no longer folds the drivers.
+
 ## v3.85 — 2026-12-08
 
 Requested by Dean Hawes · built by Claude (Anthropic)
@@ -20,7 +26,7 @@ Requested by Dean Hawes · built by Claude (Anthropic)
 
 Requested by Dean Hawes · built by Claude (Anthropic)
 
-- Drivers step: the midrange, upper midrange and tweeter settings now open right there. Opening the tweeter no longer jumps to the crossover (they are the crossover's settings, lent to the speaker, and go back when the Crossover tab opens).
+- Drivers step (now part of Type): the midrange, upper midrange and tweeter settings now open right there. Opening the tweeter no longer jumps to the crossover (they are the crossover's settings, lent to the speaker, and go back when the Crossover tab opens).
 - Multi-entry horn: Ways shows whole numbers only (1 to 5); 2.5 and 3.5-way are gone. 2-way and 3-way are modelled; 1, 4 and 5-way are shown greyed out for now.
 - Sealed and ported 2, 3 and 4-way: the box now grows so every driver fits on the front (a 4-way ran off the bottom). The woofer keeps its chamber and net volume at the bottom; the midrange, upper midrange and tweeter each get their own sealed chamber above it, with dividers in the model and the cut list. Their sizes are under Driver chambers (0 = auto).
 - Transmission line: choosing 2, 3 or 4-way now rebuilds the model with the tweeter and mids on the front (it only showed the woofer). They stack down from the top, and a note says how far to lower the woofer if they do not fit.
