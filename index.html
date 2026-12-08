@@ -977,6 +977,13 @@ body.ui-scrubbing, body.ui-scrubbing *{cursor:ew-resize !important;user-select:n
 @keyframes spl-breathe{0%,100%{transform:scale(1);}50%{transform:scale(.9);}}
 @keyframes spl-ring{0%{transform:scale(.7);opacity:.55;}100%{transform:scale(1.55);opacity:0;}}
 @media (prefers-reduced-motion: reduce){ .spl-cone, .spl-ring{animation:none;} .spl-ring.r1{opacity:.35;transform:scale(1.1);} #lsd-splash{transition:none;} }
+/* ---- v3.87 the six-dot handle on each driver row, and the note of the drivers picked to match */
+.sidepane section.grp > h2 > .drh{order:-1;flex:none;width:22px;margin-left:-6px;margin-right:-2px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1;color:var(--text-dim);cursor:grab;touch-action:none;user-select:none;border-radius:6px;}
+.sidepane section.grp > h2 > .drh:hover, .sidepane section.grp > h2 > .drh:focus-visible{color:var(--accent);background:var(--sp-field);outline:none;}
+.sidepane section.grp > h2 > .drh[hidden]{display:none !important;}
+.sidepane > section.grp.drh-drag{box-shadow:0 0 0 2px var(--accent) inset;z-index:2;} .sidepane > section.grp.drh-drag > h2 > .drh{cursor:grabbing;}
+.drv-auto{font-size:11.5px;line-height:1.45;color:var(--text);background:var(--sp-in);border-left:3px solid var(--accent);border-radius:10px;padding:8px 30px 8px 10px;position:relative;}
+.drv-auto-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;background:none;color:var(--text-dim);font-size:16px;cursor:pointer;border-radius:50%;} .drv-auto-x:hover{background:var(--sp-field);}
 /* ---- v3.83 Drivers, top to bottom (under Speaker type) */
 .drv-order{margin-top:12px;} .drv-order[hidden]{display:none !important;}
 .waysel button[hidden]{display:none !important;}
@@ -1168,7 +1175,7 @@ section.grp.roomgrp > h2 + section.grp.sub{border-top:1px solid var(--border);}
     <svg class="spl-spk" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="var(--panel)" stroke="var(--border)" stroke-width="2"/>
       <g class="spl-cone"><circle cx="48" cy="48" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><circle cx="48" cy="48" r="26" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".45"/><circle cx="48" cy="48" r="11" fill="var(--accent)"/></g>
       <circle cx="10" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="86" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="10" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="86" r="2.2" fill="var(--text-faint)"/></svg></div>
-  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v3.86</div>
+  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v3.87</div>
 </div>
 <script>document.documentElement.setAttribute('data-theme', 'dark');   /* v3.84 dark from the first frame (a saved light choice applies as the app loads) */
 setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s.dataset.done){ s.dataset.done = '1'; s.classList.add('out'); setTimeout(function(){ s.hidden = true; }, 450); } }, 12000);   /* v3.84 never left up if the app stalls */</script>
@@ -1178,7 +1185,7 @@ setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s
     <div class="hbrand">
       <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10v4h3l5 4V6L6 10H3z" fill="var(--accent)"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
-        <span class="brand-name"><span class="bn-full">LOUDSPEAKER DESIGNER v3.86</span><span class="bn-short">LSD v3.86</span></span>
+        <span class="brand-name"><span class="bn-full">LOUDSPEAKER DESIGNER v3.87</span><span class="bn-short">LSD v3.87</span></span>
         <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
       </button>
       <div class="hmenu" id="hm-menu" role="menu" hidden>
@@ -1814,7 +1821,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '3.86';
+const APP_VERSION = '3.87';
 const APP_KEY = 'lsd-app';
 const APP = { grid:true, gridOpacity:0.5, flags:{}, showNums:false, showStuff:true, showVol:true, showField:false, showMap:false, mapF:40, showDrv:true, units:'metric' };
 try{ const o = JSON.parse(lsdLS.getItem(APP_KEY)||'{}'); if(typeof o.grid==='boolean') APP.grid = o.grid; ['showNums','showStuff','showVol','chkMin'].forEach(k=>{ if(typeof o[k]==='boolean') APP[k] = o[k]; }); if(typeof o.chkH==='number' && o.chkH >= 0 && o.chkH < 3000) APP.chkH = o.chkH; if(typeof o.gridOpacity==='number' && o.gridOpacity>=0.05 && o.gridOpacity<=1) APP.gridOpacity = o.gridOpacity; if(o.flags && typeof o.flags==='object') Object.keys(o.flags).forEach(k=>{ if(typeof o.flags[k]==='boolean') APP.flags[k] = o.flags[k]; }); }catch(e){}
@@ -5943,6 +5950,11 @@ function toolBtn(tools, label, fn, cls){ const b = document.createElement('butto
 
 // ---------------- CHANGELOG (newest first; add an entry with every release) ----------------
 const CHANGELOG = [
+  { v:'3.87', date:'2026-12-08', req:WHO_REQ, by:WHO_BUILT, items:[
+    'Type & drivers: the separate Drivers, top to bottom list is gone. Each driver row now has a six-dot handle on its left: drag it up or down (or focus it and use the arrow keys) to change the order on the front.',
+    'Any driver can go anywhere, the woofer included: woofer on top, tweeter at the bottom, or anything between. Boxes move the woofer chamber (with its port, slot, braces and stuffing) up or down and stack the other chambers above and below it; the line and the open baffle make room for drivers above and below the woofer.',
+    'Transmission line and open baffle 3 and 4-way: the drivers no longer overlap. The line lowers or raises the woofer just enough to fit the others, and the open baffle grows if it must; a note says if the front is simply too short.',
+    'Choosing 3-way or 4-way now fills an empty midrange (and upper mid) with a driver that suits the woofer: sensitivity close to it and a size that fits the band, from a small built-in set (SB Acoustics SB12NRX25-4, SB12MNRX25-4, SB15NRXC30-8 and SB65WBAC25-4; Dayton RS100-4, from the makers\' data sheets) plus your Library mids. A driver you already chose is kept. A note under Speaker type says what was picked.' ] },
   { v:'3.86', date:'2026-12-08', req:WHO_REQ, by:WHO_BUILT, items:[
     'Type and Drivers are one step now. The Type step (titled Type & drivers) holds the speaker type, the ways, the Drivers, top to bottom list and every driver\'s settings under it, in the order they sit on the front (tweeter at the top, woofer at the bottom). The separate Drivers step is gone from the step bar, and folding Speaker type no longer folds the drivers.' ] },
   { v:'3.85', date:'2026-12-08', req:WHO_REQ, by:WHO_BUILT, items:[
@@ -8115,15 +8127,15 @@ tAdd('Maths','v383.chambers','2, 3 and 4-way boxes (v3.83, v3.85): every driver 
   try{ if(FLOW.spk==='print') encMaterial('sheets');
     const run = (id, w, shape, own)=>{ flowType(id); flowSetWays(w); const t = GT[id]; t.s.shape = shape; t.s.brace = 'none'; t.s.tCh = own; gRefresh(t); clearTimeout(t.timer);
       const d = t.d, b = d.box, tag = `${id} ${w}-way ${shape}${own ? ' (own tweeter chamber)' : ''}`, L = mntBoxLayout(id, d, t.s), P = chPlan(id, t.s, b.tAuto), up = drvUp(id), T = +t.s.t;
-      const nz = b.ch ? b.ch.length : 0; if(nz!==P.zones.length){ bad.push(`${tag}: ${nz} chambers, plan has ${P.zones.length}`); return; }
+      const nz = b.ch ? b.ch.length : 0; if(nz!==P.zones.length + P.lower.length){ bad.push(`${tag}: ${nz} chambers, plan has ${P.zones.length + P.lower.length}`); return; }
       if(!own && !b.tAuto && up.includes('t') && P.zones.some(z=> z.length===1 && z[0]==='t')) bad.push(tag + ': the tweeter got a chamber of its own');
       if(own && up.includes('t') && !P.zones.some(z=> z.length===1 && z[0]==='t')) bad.push(tag + ': no tweeter chamber when asked for');
       L.warn.filter(x=> /runs off|overlap/.test(x)).forEach(x=> bad.push(tag + ': ' + x));
       const ins = (o, y0, y1)=>{ const R = o.R || o.od/2, y = o.y - T; return y - R >= y0 - 0.5 && y + R <= y1 + 0.5; };
       (b.ch || []).forEach(z=>{ z.roles.forEach(r=>{ const o = L.front.find(q=> q.who===DRV_ROLES[r]); if(!o) bad.push(tag + ': no ' + DRV_ROLES[r]); else if(!ins(o, z.y0, z.y1)) bad.push(`${tag}: the ${DRV_ROLES[r].toLowerCase()} is not inside its chamber`); });
         if(z.Vset > 0 && z.V < z.Vset*0.98) bad.push(`${tag}: ${z.who} chamber ${z.V.toFixed(2)} L, under the ${z.Vset.toFixed(2)} L set`); });
-      const hW = b.hW || b.h; P.wRoles.forEach(r=>{ const o = L.front.find(q=> q.who===DRV_ROLES[r]); if(!o || !ins(o, 0, hW)) bad.push(`${tag}: the ${DRV_ROLES[r].toLowerCase()} is not on the woofer chamber's front`); });
-      L.front.filter(q=> /^Woofer/.test(q.who)).forEach(o=>{ if(!ins(o, 0, hW)) bad.push(tag + ': a woofer reaches into the chambers'); });
+      const hW = b.hW || b.h, w0 = b.wY0 || 0; P.wRoles.concat(P.wBelow).forEach(r=>{ const o = L.front.find(q=> q.who===DRV_ROLES[r]); if(!o || !ins(o, w0, w0 + hW)) bad.push(`${tag}: the ${DRV_ROLES[r].toLowerCase()} is not on the woofer chamber's front`); });
+      L.front.filter(q=> /^Woofer/.test(q.who)).forEach(o=>{ if(!ins(o, w0, w0 + hW)) bad.push(tag + ': a woofer reaches into the chambers'); });
       if(shape==='rect'){ const Vw = b.w*hW*b.d/1e6; if(Math.abs(Vw - d.Vb) > 0.02*d.Vb + 0.05) bad.push(`${tag}: woofer chamber ${Vw.toFixed(2)} L, not the ${d.Vb.toFixed(2)} L net`); }
       const rows = t.cut(d, t.s).filter(r=> /^Chamber divider/.test(r.part)); if(rows.length!==nz) bad.push(tag + ': ' + rows.length + ' dividers in the cut list');
       let n = 0; t.group.traverse(c=>{ if(c.userData && c.userData.chamber) n++; }); if(n!==nz) bad.push(tag + ': ' + n + ' dividers drawn');
@@ -8137,30 +8149,35 @@ tAdd('Maths','v383.chambers','2, 3 and 4-way boxes (v3.83, v3.85): every driver 
     det = 'rect, round, splayed and sloped boxes, 2 to 4 ways, tweeter sharing or in its own chamber: all drivers on the front, mids in their own chambers'; }
   finally{ back(); keepAll(); setAppTab(keep); }
   return res(!bad.length, bad.join('; ') || det, '#tab-sealed .g-vp'); });
-tAdd('Function','v383.order','Drivers, top to bottom (v3.83): under Speaker type the drivers above the woofer can be dragged or moved with their arrows, and the box, the open baffle and the line put them on the front in that order; the woofer stays at the bottom', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(), o0 = FLOW.order.slice(), ls = lsdLS.getItem('lsd-order'); let det = '';
-  try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('sealed'); flowSetWays(3); drvOrderSet(['t','u','m']);
-    const box = flowPane('sealed').querySelector('section[data-flow="type"] .drv-order'); if(!box || box.hidden) bad.push('no driver order under Speaker type'); else {
-      const rows = ()=> [...box.querySelectorAll('.dro-row')].map(r=> r.dataset.r).join(''); if(rows()!=='tmw') bad.push('rows ' + rows());
-      if(!box.querySelector('.dro-row[data-r="w"].dro-lock') || box.querySelector('.dro-row[data-r="w"] .dro-mv')) bad.push('the woofer can be moved');
-      box.querySelector('.dro-row[data-r="t"] .dro-mv[data-d="1"]').click(); if(rows()!=='mtw') bad.push('the down arrow gave ' + rows()); }
+tAdd('Function','v383.order','Driver order (v3.83, v3.87): every driver row under Type & drivers has a six-dot handle; moving one (arrow keys on the handle, or drag) changes the order, the woofer included, and the box, the open baffle and the line put the drivers on the front in that order', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(), o0 = FLOW.order.slice(), ls = lsdLS.getItem('lsd-order'); let det = '';
+  try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('sealed'); flowSetWays(3); drvOrderSet(['t','m','w']); drvOrderPaint();
+    const sp = flowPane('sealed'), rows = ()=> [...sp.querySelectorAll(':scope > section.grp')].map(flowDrvRole).filter(r=> r && r!=='b').join(''), hd = R=> { const x = [...sp.querySelectorAll(':scope > section.grp')].find(q=> flowDrvRole(q)===R); return x && x.querySelector(':scope > h2 > .drh'); }, key = (R, k)=> hd(R).dispatchEvent(new KeyboardEvent('keydown', { key:k, bubbles:true }));
+    if(sp.querySelector('section[data-flow="type"] .drv-order .dro-row')) bad.push('the old top-to-bottom list is still there');
+    ['t','m','w'].forEach(R=>{ const k = hd(R); if(!k || k.hidden) bad.push('no handle on ' + DRV_ROLES[R]); });
+    if(rows()!=='tmw') bad.push('rows ' + rows());
+    const sec = hd('m').closest('section.grp'), was = sec.classList.contains('collapsed'); hd('m').click(); if(sec.classList.contains('collapsed')!==was) bad.push('the handle folded its row');
+    key('t', 'ArrowDown'); if(rows()!=='mtw') bad.push('ArrowDown gave ' + rows());
     const yOf = (L, who)=>{ const o = L.front.find(q=> q.who===who); return o ? o.y : NaN; };
     let L = mntBoxLayout('sealed', GT.sealed.d, GT.sealed.s); if(!(yOf(L, 'Midrange') > yOf(L, 'Tweeter'))) bad.push('sealed: the midrange is not above the tweeter');
-    flowType('ob'); flowSetWays(3); L = mntObLayout(GT.ob.s, GT.ob.d); if(!(yOf(L, 'Midrange') > yOf(L, 'Tweeter') && yOf(L, 'Tweeter') > yOf(L, 'Woofer'))) bad.push('open baffle: not midrange, tweeter, woofer');
-    flowType('tl'); flowSetWays(3); L = mntTlLayout(computeDesign(state)); if(!(yOf(L, 'Midrange') > yOf(L, 'Tweeter'))) bad.push('line: the midrange is not above the tweeter');
-    drvOrderSet(['t','m']); flowType('sealed'); L = mntBoxLayout('sealed', GT.sealed.d, GT.sealed.s); if(!(yOf(L, 'Tweeter') > yOf(L, 'Midrange'))) bad.push('moving it back did not restack');
-    flowSetWays(1); if(box && !box.hidden) bad.push('order shown on a 1-way');
-    det = 'arrows reorder; box, open baffle and line follow; the woofer stays at the bottom'; }
+    key('w', 'ArrowUp'); key('w', 'ArrowUp'); if(rows()!=='wmt') bad.push('the woofer did not move to the top: ' + rows());
+    L = mntBoxLayout('sealed', GT.sealed.d, GT.sealed.s); if(!(yOf(L, 'Woofer') > yOf(L, 'Midrange') && yOf(L, 'Midrange') > yOf(L, 'Tweeter'))) bad.push('sealed: not woofer, midrange, tweeter from the top');
+    flowType('ob'); flowSetWays(3); L = mntObLayout(GT.ob.s, GT.ob.d); if(!(yOf(L, 'Woofer') > yOf(L, 'Midrange') && yOf(L, 'Midrange') > yOf(L, 'Tweeter'))) bad.push('open baffle: not woofer, midrange, tweeter');
+    flowType('tl'); flowSetWays(3); L = mntTlLayout(computeDesign(state)); if(!(yOf(L, 'Woofer') > yOf(L, 'Midrange') && yOf(L, 'Midrange') > yOf(L, 'Tweeter'))) bad.push('line: not woofer, midrange, tweeter');
+    drvOrderSet(['t','m','w']); flowType('sealed'); L = mntBoxLayout('sealed', GT.sealed.d, GT.sealed.s); if(!(yOf(L, 'Tweeter') > yOf(L, 'Midrange') && yOf(L, 'Midrange') > yOf(L, 'Woofer'))) bad.push('moving them back did not restack');
+    flowSetWays(1); drvOrderPaint(); const k1 = hd('w'); if(k1 && !k1.hidden) bad.push('a handle on a 1-way');
+    det = 'handles on every driver row; keys move them, the woofer too; box, open baffle and line follow'; }
   finally{ FLOW.order = o0; try{ if(ls===null) lsdLS.removeItem('lsd-order'); else lsdLS.setItem('lsd-order', ls); }catch(e){} back(); keepAll(); setAppTab(keep); }
-  return res(!bad.length, bad.join('; ') || det, 'section[data-flow="type"] .drv-order'); });
-tAdd('Function','v383.tl','Transmission line 2, 3 and 4-way (v3.83): choosing the ways rebuilds the line\'s model with every driver on the front, stacked from the top, and says when the woofer must go lower to make room', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(); let det = '';
+  return res(!bad.length, bad.join('; ') || det, '.sidepane .drh'); });
+tAdd('Function','v383.tl','Transmission line 2, 3 and 4-way (v3.83, v3.87): choosing the ways rebuilds the model with every driver on the front; no two drivers overlap, none runs off the front, the woofer moves just enough to make room, and it holds with the woofer at the top or in the middle too', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(), o0 = FLOW.order.slice(), ls = lsdLS.getItem('lsd-order'); let det = '';
   try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('tl'); const drawn = ()=>{ const w = new Set(); group.traverse(c=>{ if(c.userData && c.userData.drvDrag) w.add(c.userData.drvDrag.who); }); return w; };
-    [[2, ['Tweeter']], [3, ['Tweeter','Midrange']], [4, ['Tweeter','Upper mid','Midrange']]].forEach(([w, need])=>{ flowSetWays(w); const got = drawn(); need.forEach(n=>{ if(!got.has(n)) bad.push(`${w}-way: no ${n.toLowerCase()} in the model`); });
-      const L = mntTlLayout(computeDesign(state)), d = computeDesign(state); L.front.filter(o=> need.includes(o.who)).forEach(o=>{ if(o.y + o.R > d.hext - d.t + 0.5) bad.push(`${w}-way: the ${o.who.toLowerCase()} runs off the top`); });
-      const lo = Math.min(...L.front.filter(o=> need.includes(o.who)).map(o=> o.y - o.R)), wt = Math.max(...L.front.filter(o=> /^Woofer/.test(o.who)).map(o=> o.y + o.R));
-      if(lo < wt && !L.warn.some(x=> /more room above the woofer/.test(x))) bad.push(`${w}-way: drivers overlap the woofer with no warning`); });
+    const over = (L, d, tag)=>{ const f = L.front.filter(o=> o.kind==='drv'); f.forEach((a, i)=> f.slice(i + 1).forEach(b=>{ if(Math.abs(a.y - b.y) < a.R + b.R - 0.5 && Math.abs(a.x - b.x) < a.R + b.R) bad.push(`${tag}: the ${a.who.toLowerCase()} and ${b.who.toLowerCase()} overlap`); }));
+      f.forEach(o=>{ if(o.y + o.R > d.hext - d.t + 0.5) bad.push(`${tag}: the ${o.who.toLowerCase()} runs off the top`); }); };
+    [['t','u','m','w'], ['w','t','u','m'], ['t','w','m','u']].forEach(ord=>{ drvOrderSet(ord);
+      [[2, ['Tweeter']], [3, ['Tweeter','Midrange']], [4, ['Tweeter','Upper mid','Midrange']]].forEach(([w, need])=>{ flowSetWays(w); const got = drawn(); need.forEach(n=>{ if(!got.has(n)) bad.push(`${w}-way: no ${n.toLowerCase()} in the model`); });
+        const d = computeDesign(state), L = mntTlLayout(d); over(L, d, `${w}-way ${ord.join('')}`); if(L.warn.some(x=> /too short for all/.test(x))) bad.push(`${w}-way ${ord.join('')}: the default line is called too short`); }); });
     flowSetWays(1); if(drawn().has('Tweeter')) bad.push('1-way still shows a tweeter');
-    det = '2, 3 and 4-way drivers drawn on the line, inside the top'; }
-  finally{ back(); keepAll(); setAppTab(keep); }
+    det = '2, 3 and 4-way, woofer at the bottom, top or middle: every driver on the front, none overlapping'; }
+  finally{ FLOW.order = o0; try{ if(ls===null) lsdLS.removeItem('lsd-order'); else lsdLS.setItem('lsd-order', ls); }catch(e){} back(); keepAll(); setAppTab(keep); }
   return res(!bad.length, bad.join('; ') || det, '#tab-tl'); });
 tAdd('Visual','v384.splash','Load animation (v3.84): shown while the app starts, then faded away and hidden so it never covers the app; it names the current version, is announced to screen readers, and stays still when the device asks for reduced motion', ()=>{ const bad = [], s = document.getElementById('lsd-splash');
   if(!s) return res(false, 'no load animation', 'body');
@@ -8189,6 +8206,31 @@ tAdd('Function','v386.typedrv','Type & drivers (v3.86): one step holds the speak
     det = 'one step, drivers in the order they sit on the front'; }
   finally{ FLOW.order = o0; try{ if(ls===null) lsdLS.removeItem('lsd-order'); else lsdLS.setItem('lsd-order', ls); }catch(e){} back(); keepAll(); setAppTab(keepTab); WS.step = keepStep; try{ wsApply(false); }catch(e){} }
   return res(!bad.length, bad.join('; ') || det, '#ws-rail'); });
+tAdd('Maths','v387.anyorder','Any order in a box (v3.87): with the woofer at the top or in the middle, its chamber keeps its net volume and moves up, the other chambers sit above and below it with a divider each, the port and slot stay in the woofer chamber, every driver is inside its chamber and none overlap', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(), o0 = FLOW.order.slice(), ls = lsdLS.getItem('lsd-order'); let det = '';
+  try{ if(FLOW.spk==='print') encMaterial('sheets');
+    [['sealed', 4, ['w','t','u','m']], ['sealed', 3, ['m','w','t']], ['ported', 3, ['w','m','t']], ['ported', 4, ['t','u','w','m']], ['sealed', 2, ['w','t']]].forEach(([id, w, ord])=>{ flowType(id); flowSetWays(w); drvOrderSet(ord); const t = GT[id]; t.s.shape = 'rect'; t.s.brace = 'none'; t.s.tCh = false; gRefresh(t); clearTimeout(t.timer);
+      const d = t.d, b = d.box, T = +t.s.t, tag = `${id} ${w}-way ${ord.join('')}`, L = mntBoxLayout(id, d, t.s), w0 = b.wY0 || 0, hW = b.hW || b.h;
+      L.warn.filter(x=> /runs off|overlap/.test(x)).forEach(x=> bad.push(tag + ': ' + x));
+      const Vw = b.w*hW*b.d/1e6; if(Math.abs(Vw - d.Vb) > 0.02*d.Vb + 0.05) bad.push(`${tag}: woofer chamber ${Vw.toFixed(2)} L, not ${d.Vb.toFixed(2)}`);
+      const ins = (o, y0, y1)=>{ const R = o.R || o.od/2, y = o.y - T; return y - R >= y0 - 0.5 && y + R <= y1 + 0.5; };
+      L.front.filter(o=> /^Woofer/.test(o.who) || o.kind==='port' || o.kind==='slot').forEach(o=>{ const R = o.kind==='slot' ? o.h/2 : (o.R || o.od/2), y = o.y - T; if(y - R < w0 - 0.5 || y + R > w0 + hW + 0.5) bad.push(`${tag}: the ${o.who.toLowerCase()} is outside the woofer chamber`); });
+      (b.ch || []).forEach(z=> z.roles.forEach(r=>{ const o = L.front.find(q=> q.who===DRV_ROLES[r]); if(!o || !ins(o, z.y0, z.y1)) bad.push(`${tag}: the ${DRV_ROLES[r].toLowerCase()} is not inside its chamber`); }));
+      const ys = ord.map(r=> r==='w' ? Math.max(...L.front.filter(o=> /^Woofer/.test(o.who)).map(o=> o.y)) : (L.front.find(o=> o.who===DRV_ROLES[r]) || {}).y); if(!ys.every((y, i)=> !i || y < ys[i - 1])) bad.push(`${tag}: not in that order on the front (${ys.map(Math.round).join(', ')})`);
+      if(ord[0]==='w' && ord.length > 2 && !(w0 > 0)) bad.push(tag + ': the woofer chamber did not move up');
+      const rows = t.cut(d, t.s).filter(r=> /^Chamber divider/.test(r.part)); if(rows.length!==(b.ch || []).length) bad.push(tag + ': ' + rows.length + ' dividers in the cut list'); });
+    det = 'woofer at the top, middle and bottom, sealed and ported: volumes kept, all in order, port in the woofer chamber'; }
+  finally{ FLOW.order = o0; try{ if(ls===null) lsdLS.removeItem('lsd-order'); else lsdLS.setItem('lsd-order', ls); }catch(e){} back(); keepAll(); setAppTab(keep); }
+  return res(!bad.length, bad.join('; ') || det, '#tab-sealed .g-vp'); });
+tAdd('Maths','v387.match','Matched drivers (v3.87): choosing 3-way fills an empty midrange, and 4-way an empty upper mid too, with drivers within a few dB of the woofer whose sizes fit their bands; a midrange already chosen is kept, and a note says what was picked', ()=>{ const bad = [], back = flowTestKeep(), X = GT.xo, xs = JSON.parse(JSON.stringify(X.s)), m0 = FLOW.autoMsg; let det = '';
+  try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('sealed'); flowSetWays(2); X.s.mName = ''; X.s.uName = ''; flowSetWays(3); const msg = drvAutoMatch(2);
+    if(!X.s.mName) bad.push('3-way: no midrange picked'); const ws = +X.s.wSens; if(Math.abs(X.s.mSens - ws) > 3) bad.push(`3-way midrange ${X.s.mSens} dB vs the woofer's ${ws}`); if(!/Picked to match/.test(msg)) bad.push('no note');
+    const mPick = X.s.mName; flowSetWays(4); drvAutoMatch(3); if(X.s.mName!==mPick) bad.push('4-way replaced the chosen midrange'); if(!X.s.uName) bad.push('4-way: no upper mid picked'); if(X.s.uName===X.s.mName) bad.push('the same driver twice');
+    if(Math.abs(X.s.uSens - ws) > 4) bad.push(`upper mid ${X.s.uSens} dB vs the woofer's ${ws}`); const u = DRV_MATCH.find(r=> r.name===X.s.uName), m = DRV_MATCH.find(r=> r.name===X.s.mName); if(u && m && !(u.Sd < m.Sd)) bad.push('the upper mid is not smaller than the midrange');
+    X.s.mName = 'Probe mid'; X.s.uName = 'Probe upper'; flowSetWays(2); flowSetWays(4); drvAutoMatch(2); if(X.s.mName!=='Probe mid' || X.s.uName!=='Probe upper') bad.push('a chosen driver was replaced');
+    DRV_MATCH.forEach(r=>{ if(!/^https:\/\//.test(r.src || '')) bad.push(r.name + ' has no source'); });
+    det = `3-way: ${mPick}; 4-way upper: ${u ? u.name : X.s.uName}`; }
+  finally{ Object.keys(X.s).forEach(k=> delete X.s[k]); Object.assign(X.s, xs); FLOW.autoMsg = m0; back(); gRefresh(X); clearTimeout(X.timer); drvOrderPaint(); }
+  return res(!bad.length, bad.join('; ') || det, 'section[data-flow="type"]'); });
 tAdd('Function','v363.lib','Library: no "Driver library" left; a Drivers / Systems switch; Systems list our 2-way first, Open puts it in (ported 2-way, 18.3 L at 38 Hz, SB26 at 2.1 kHz), Save this design adds one, and the app opened on it', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, keepL = JSON.stringify(LIBU), bad = []; let det = '';
   try{ if(/driver library/i.test(document.body.innerText + ' ' + (OVL.library.title || ''))) bad.push('"Driver library" still shown');
     if(!window.lsdBootSys || window.lsdBootSys.id!=='sys-our-2way' || window.lsdBootSys.spk!=='ported' || window.lsdBootSys.ways!==2) bad.push('the app did not open on our 2-way: ' + JSON.stringify(window.lsdBootSys));
@@ -9101,12 +9143,12 @@ function gBoxShaped(g, b, t, dDia, ports, o){
   let num = b.shape==='round' && b.r > 0.5 ? 8 : 7; const py = o.portY || b.H*0.22;
   (ports||[]).forEach(p=>{ if(pen){ gLabel(g, num++, p.x, py + p.d/2 + 26, hd + 4); return; } const tube = new THREE.Mesh(new THREE.CylinderGeometry(p.d/2+3, p.d/2+3, p.l, 32, 1, true), new THREE.MeshStandardMaterial({ color:0x55595f, roughness:0.7, side:THREE.DoubleSide })); tube.rotation.x = Math.PI/2; tube.position.set(p.x, py, hd - p.l/2 + 2); g.add(tube); gLabel(g, num++, p.x, py + p.d/2 + 26, hd + 4); });
   if(o.slot){ const sl = o.slot, wIn = b.wF || b.w, w = Math.min(sl.w, wIn), Ls = Math.min(sl.L, b.d - 10), zc = b.d/2 - Ls/2, x0 = -wIn/2 + w/2;
-    gPanelBox(g, w, t, Ls, x0, t + sl.h + t/2, zc, mat); gLabel(g, num++, x0, t + sl.h + t + 20, zc);
-    if(w < wIn - 1){ gPanelBox(g, t, sl.h, Ls, x0 + w/2 + t/2, t + sl.h/2, zc, mat); gLabel(g, num++, x0 + w/2 + t + 20, t + sl.h/2, zc); } }
-  const inside = (x, y, z)=> !(b.hW && y > t + b.hW) && (pr.axis==='x' ? Math.abs(x) < L/2 && polyIn(P, z, y - t) : y > t && y < t + L && polyIn(P, x, z));
+    gPanelBox(g, w, t, Ls, x0, t + (b.wY0 || 0) + sl.h + t/2, zc, mat); gLabel(g, num++, x0, t + (b.wY0 || 0) + sl.h + t + 20, zc);
+    if(w < wIn - 1){ gPanelBox(g, t, sl.h, Ls, x0 + w/2 + t/2, t + (b.wY0 || 0) + sl.h/2, zc, mat); gLabel(g, num++, x0 + w/2 + t + 20, t + (b.wY0 || 0) + sl.h/2, zc); } }
+  const inside = (x, y, z)=> !(b.hW && (y > t + (b.wY0 || 0) + b.hW || y < t + (b.wY0 || 0))) && (pr.axis==='x' ? Math.abs(x) < L/2 && polyIn(P, z, y - t) : y > t && y < t + L && polyIn(P, x, z));
   const lo = [-b.W/2, 0, -hd], hi = [b.W/2, b.H, hd];
-  if(o.fill) gStuff(g, lo, hi, o.fill, (x, y, z)=> inside(x, y, z) && !(o.slot && y < t + o.slot.h + 2*t + 4 && z > b.d/2 - o.slot.L - 4));
-  if(o.vol) gVolume(g, b.hW ? (pr.axis==='x' ? gPrismGeo(polyClipV(P, null, b.hW), l0, l1, map) : gPrismGeo(P, l0, Math.min(l1, b.hW), map)) : gPrismGeo(P, l0, l1, map), o.vol); }
+  if(o.fill) gStuff(g, lo, hi, o.fill, (x, y, z)=> inside(x, y, z) && !(o.slot && y < t + (b.wY0 || 0) + o.slot.h + 2*t + 4 && z > b.d/2 - o.slot.L - 4));
+  if(o.vol) gVolume(g, b.hW ? (pr.axis==='x' ? gPrismGeo(polyClipV(P, null, b.hW), l0, l1, map) : gPrismGeo(P, b.wY0 || 0, (b.wY0 || 0) + b.hW, map)) : gPrismGeo(P, l0, l1, map), o.vol); }
 // cut list for a shaped box: outer (long-point) sizes and the mitre angle at each end
 function boxCutShaped(b, t, N){ if(!b.shape || b.shape==='rect') return boxCut(b, t, N);
   const pr = boxProfile(b), P = pr.pts, Q = polyOffset(P, t), n = P.length, L = pr.len, rows = [], r0 = x=> Math.round(x);
@@ -9200,26 +9242,26 @@ function mntXo(p){ const x = GT.xo ? GT.xo.s : MNT_XO_DEF; return { od:x[p+'OD']
 function mntWays(id){ try{ if(typeof FLOW==='undefined' || !FLOW || !FLOW.ready || FLOW.spk!==id || !flowHasXo()) return { tw:false, mid:false, half:false }; return { tw:true, mid:FLOW.ways >= 3, up:FLOW.ways==4, half:FLOW.ways==2.5 || FLOW.ways==3.5 }; }catch(e){ return { tw:false, mid:false, half:false }; } }
 // the layout on a box: x from the centre line, y up from the bottom of the box (outside); panel coordinates are added for the cut list
 function mntBoxLayout(id, d, s){ const b = d.box, t = s.t, W = mntDrv(mntBox(s), 'Woofer'), w = mntWays(id), out = [], warn = [], clr = s.clr || 0;
-  const top = b.H - t - 12; let y = top;
-  const CP = chPlan(id, s, b.tAuto);
+  const top = b.H - t - 12, w0 = b.wY0 || 0, CP = chPlan(id, s, b.tAuto);
   if(b.ch) b.ch.forEach(z=>{ let yy = t + z.y1 - (z.y1 - z.y0 - (z.hd || 0))/2; (z.roles || [z.r]).forEach(r=>{ const D = mntUpDrv(r); yy -= D.od/2; out.push(Object.assign(D, { x:0, y:yy })); yy -= D.od/2 + 10; }); });   // v3.83 in their chambers, in the order set under Speaker type
-  else if(!b.headPending) drvUp(id).forEach(r=>{ const D = mntUpDrv(r); y -= D.od/2; out.push(Object.assign(D, { x:0, y })); y -= D.od/2 + 10; });
-  if(b.ch || b.headPending){ y = b.ch ? t + b.hW - 12 : top; CP.wRoles.forEach(r=>{ const D = mntUpDrv(r); y -= D.od/2; out.push(Object.assign(D, { x:0, y })); y -= D.od/2 + 10; }); }   // v3.85 a tweeter on the woofer chamber's front, above the woofers
+  let y = b.ch ? t + w0 + b.hW - 12 : top;   // v3.87 the woofer chamber can sit anywhere in the stack
+  CP.wRoles.forEach(r=>{ const D = mntUpDrv(r); y -= D.od/2; out.push(Object.assign(D, { x:0, y })); y -= D.od/2 + 10; });   // v3.85 a tweeter on the woofer chamber's front, above the woofers
   const nW = (d.N || 1)*(w.half ? 2 : 1);
   const ys = w.tw ? Array.from({ length:nW }, (_, i)=> y - W.od/2 - i*(W.od + 15)) : nW > 1 ? drvStack(nW, W.od, b.H, t, 0) : [b.H*0.66];
   ys.forEach((yy, i)=> out.push(Object.assign({}, W, { who:nW > 1 ? (w.half && i >= d.N ? 'Bass woofer' : 'Woofer ' + (i + 1)) : 'Woofer', x:0, y:yy })));
+  if(w.tw && CP.wBelow.length){ let yb = Math.min(...ys) - W.od/2 - 10; CP.wBelow.forEach(r=>{ const D = mntUpDrv(r); yb -= D.od/2; out.push(Object.assign(D, { x:0, y:yb, wb:true })); yb -= D.od/2 + 10; }); }   // v3.87 or below them
   mntFaces(out, s, b, t);   // v3.63 drivers placed by hand stay inside their panel; v3.64 front, a side or the back
-  const low = Math.min(...out.filter(o=> o.kind==='drv' && !o.tw && /Woofer/.test(o.who)).map(o=> o.y)) - W.od/2;
-  if(id==='ported' && !d.slot && !d.pr){ const pd = s.Dp*10, hole = pd + 2*(s.pWall==null ? 3 : s.pWall), fl = s.pFlD > 0 ? s.pFlD : 0, big = Math.max(hole, fl), py = Math.max(t + big/2 + 5, Math.min(b.H*0.22, low - big/2 - 12));
+  const low = Math.min(...out.filter(o=> o.kind==='drv' && ((!o.tw && /Woofer/.test(o.who)) || o.wb)).map(o=> o.y - (o.wb ? o.od : W.od)/2)), wch = b.hW ? b.hW + 2*t : b.H;
+  if(id==='ported' && !d.slot && !d.pr){ const pd = s.Dp*10, hole = pd + 2*(s.pWall==null ? 3 : s.pWall), fl = s.pFlD > 0 ? s.pFlD : 0, big = Math.max(hole, fl), py = Math.max(t + w0 + big/2 + 5, Math.min(w0 + wch*0.22, low - big/2 - 12));
     for(let i=0;i<s.Np;i++) out.push({ kind:'port', who:s.Np > 1 ? 'Port ' + (i + 1) : 'Port', x:(i - (s.Np - 1)/2)*(Math.max(pd, big) + 30), y:py, cut:hole, od:fl, depth:fl > 0 ? (s.pFlT || 0) : 0, nH:0, est:[], pd }); }
   if(id==='ported' && d.pr){ const n = Math.max(1, Math.round(+s.prN || 1)), od = +s.prFrameD || 176, cut = +s.prCut || od*0.82, rect = !(b.shape && b.shape!=='rect'), face = s.prFace || 'front', side = face==='left' || face==='right';   // v3.64 passive radiators
-    const py = face==='front' ? Math.max(t + od/2 + 5, Math.min(b.H*0.22, low - od/2 - 12)) : b.H*0.42, gap = od + 20;
+    const py = face==='front' ? Math.max(t + w0 + od/2 + 5, Math.min(w0 + wch*0.22, low - od/2 - 12)) : w0 + wch*0.42, gap = od + 20;
     for(let i=0;i<n;i++) out.push({ kind:'pr', who:n > 1 ? 'Passive radiator ' + (i + 1) : 'Passive radiator', x:(i - (n - 1)/2)*gap*(side && n > 2 ? 0 : 1), y:side && n > 2 ? py + (i - (n - 1)/2)*gap : py, cut, od, depth:0, nH:+s.prNH || 0, hD:+s.prHD || 0, bcd:+s.prBcd || 0, est:[], face });
     if(!rect && face!=='front'){ const sf = shpFace(b, t, face), sp = sf && polySpan(sf.poly, py); if(sp) out.forEach(o=>{ if(o.kind==='pr') o.x += (sp[0] + sp[1])/2; }); } }   // v3.68 centred on a shaped panel
-  if(id==='ported' && d.slot){ const wIn = b.wF || b.w, sw = Math.min(d.slotW, wIn); out.push({ kind:'slot', who:'Slot port mouth', rect:true, x:-wIn/2 + sw/2, y:t + s.sH/2, w:sw, h:s.sH, est:[] }); }
+  if(id==='ported' && d.slot){ const wIn = b.wF || b.w, sw = Math.min(d.slotW, wIn); out.push({ kind:'slot', who:'Slot port mouth', rect:true, x:-wIn/2 + sw/2, y:t + w0 + s.sH/2, w:sw, h:s.sH, est:[] }); }
   const backs = [];
-  if(s.term==='posts') [-9.5, 9.5].forEach((x, i)=> backs.push({ kind:'term', who:'Binding post ' + (i + 1), x, y:(b.hW ? b.hW + 2*t : b.H)*0.25, cut:s.postD || 8, od:0, depth:0, nH:0, est:[] }));
-  else if(s.term==='cup') backs.push({ kind:'term', who:'Terminal cup', x:0, y:(b.hW ? b.hW + 2*t : b.H)*0.25, cut:s.termD || 75, od:0, depth:0, nH:0, est:[] });
+  if(s.term==='posts') [-9.5, 9.5].forEach((x, i)=> backs.push({ kind:'term', who:'Binding post ' + (i + 1), x, y:w0 + wch*0.25, cut:s.postD || 8, od:0, depth:0, nH:0, est:[] }));
+  else if(s.term==='cup') backs.push({ kind:'term', who:'Terminal cup', x:0, y:w0 + wch*0.25, cut:s.termD || 75, od:0, depth:0, nH:0, est:[] });
   const SP = mntSplit(out, backs, warn, b, t, clr);   // v3.64 drivers and PRs on the sides and back
   // panel coordinates: the front baffle runs between the top and bottom panels, so its bottom edge is one panel thickness up
   const pw = b.wF || b.w, ph = b.h, R = o=> o.rect ? null : Math.max(o.cut, o.od > 0 ? o.od + clr : 0)/2;
@@ -9277,6 +9319,8 @@ function mntObLayout(s, d){ const W = mntDrv(mntBox(s), 'Woofer'), w = mntWays('
   let yTop = Math.max(...ys) + W.od/2 + 10;
   drvUp('ob').slice().reverse().forEach(r=>{ const D = mntUpDrv(r); if(r==='t' && s.twWg){ const m = wgModel(s); Object.assign(D, { wg:true, rect:true, w:m.hole[0], h:m.hole[1], cut:Math.max(m.hole[0], m.hole[1]), od:0, depth:0, nH:0 }); }   // v3.71 the waveguide pod's opening
     const hh = D.wg ? D.h : D.od; out.unshift(Object.assign(D, { x:d.xC, y:yTop + hh/2 })); yTop += hh + 10; });   // v3.83 in the order set under Speaker type
+  let yBot = Math.min(...ys) - W.od/2 - 10; drvDown('ob').forEach(r=>{ const D = mntUpDrv(r); if(r==='t' && s.twWg){ const m = wgModel(s); Object.assign(D, { wg:true, rect:true, w:m.hole[0], h:m.hole[1], cut:Math.max(m.hole[0], m.hole[1]), od:0, depth:0, nH:0 }); }
+    const hh = D.wg ? D.h : D.od; out.push(Object.assign(D, { x:d.xC, y:yBot - hh/2 })); yBot -= hh + 10; });   // v3.87 and below them
   mntPlace(out, s, { x0:-s.W/2 + POS_MARGIN, x1:s.W/2 - POS_MARGIN, y0:POS_MARGIN, y1:d.H - POS_MARGIN });   // v3.63
   out.forEach(o=>{ if(o.kind==='drv' && s[posRole(o.who) + 'Face']==='back'){ o.rear = true; o.face = 'back'; warn.push(obRearNote(o)); } });   // v3.68 mounted from behind
   out.forEach(o=>{ o.px = o.x + s.W/2; o.py = o.y; o.R = Math.max(o.cut, o.od > 0 ? o.od + c : 0)/2; if(o.py + o.R > d.H - 3 || o.py - o.R < 3) warn.push(`The ${o.who.toLowerCase()} (Ø${gFix(o.R*2, 0)} mm with its flange) runs off the baffle.`); });
@@ -9297,13 +9341,16 @@ function tlMntS(){ const o = {}; Object.keys(tlMntMap()).forEach(k=> o[k] = stat
 function tlDriverHoles(d){ const t = d.t, driverDia = state.dia, driverY = d.hext*state.driverHeightPct, hLo = t + (d.needsManifold ? d.manifoldH + d.it : 0), hHi = d.hext - t;
   const driverN = Math.max(1, Math.round(state.driverCount || 1)), driverMargin = Math.max(0, state.driverMargin ?? 10), zoneSpan = Math.max(0, hHi - hLo), desiredSpacing = driverDia*1.15;
   let usableLo, usableHi; if(driverDia + 2*driverMargin <= zoneSpan){ usableLo = hLo + driverMargin + driverDia/2; usableHi = hHi - driverMargin - driverDia/2; } else if(driverDia <= zoneSpan){ usableLo = hLo + driverDia/2; usableHi = hHi - driverDia/2; } else usableLo = usableHi = (hLo + hHi)/2;
+  try{ const U = drvUp('tl'), D = drvDown('tl'); if(U.length || D.length){ const Wod = mntDrv(mntBox(tlMntS()), 'Woofer').od || driverDia, need = L=> L.reduce((a, r)=> a + mntUpDrv(r).od + 10, 0);   // v3.87 room for the other drivers above and below the woofer
+    if(U.length) usableHi = Math.min(usableHi, hHi - 12 - need(U) - Wod/2); if(D.length) usableLo = Math.max(usableLo, hLo + 12 + need(D) + Wod/2); if(usableLo > usableHi) usableLo = usableHi = (usableLo + usableHi)/2; } }catch(e){}
   const maxSpan = Math.max(0, usableHi - usableLo), spacing = driverN > 1 ? Math.min(desiredSpacing, maxSpan/(driverN - 1)) : 0, spanH = (driverN - 1)*spacing, c = Math.max(usableLo + spanH/2, Math.min(usableHi - spanH/2, driverY)), out = [];
   for(let i=0;i<driverN;i++) out.push({ x:0, y:c - spanH/2 + i*spacing, r:driverDia/2 }); return out; }
 function mntTlLayout(d){ const st = tlMntS(), W = mntDrv(mntBox(st), 'Woofer'), w = mntWays('tl'), c = st.clr || 0, t = d.t, cT = Math.cos(d.tiltR || 0) || 1, out = [], back = [], warn = [];
   W.chk = !!st.chk; const hs = tlDriverHoles(d); hs.forEach((h, i)=> out.push(Object.assign({}, W, { who:hs.length > 1 ? 'Woofer ' + (i + 1) : 'Woofer', x:h.x, y:h.y })));
   const wTop = Math.max(...hs.map(h=> h.y)) + W.od/2, UL = []; let yU = d.hext - t - 12;   // v3.83 stacked down from the top, in the order set under Speaker type
   drvUp('tl').forEach(r=>{ const D = mntUpDrv(r); yU -= D.od/2; UL.push(Object.assign(D, { x:0, y:yU })); yU -= D.od/2 + 10; }); out.unshift(...UL);
-  if(UL.length && yU < wTop){ const sh = wTop - yU, pct = Math.max(0.05, (d.hext*state.driverHeightPct - sh)/d.hext); warn.push(`The ${UL.map(o=> o.who.toLowerCase()).join(', ')} need ${Math.ceil(sh)} mm more room above the woofer: lower the woofer (Driver height about ${pct.toFixed(2)}) or make the line taller.`); }
+  const DL = []; let yB = Math.min(...hs.map(h=> h.y)) - W.od/2 - 10; drvDown('tl').forEach(r=>{ const D = mntUpDrv(r); yB -= D.od/2; DL.push(Object.assign(D, { x:0, y:yB })); yB -= D.od/2 + 10; }); out.push(...DL);   // v3.87 drivers below the woofer
+  const hLoF = t + (d.needsManifold ? d.manifoldH + d.it : 0); if((UL.length && yU + 10 < wTop) || (DL.length && yB + 10 < hLoF - 0.5)) warn.push(`The line's front is too short for all ${UL.length + DL.length + hs.length} drivers: make the line taller (more folds or a longer line), or use smaller drivers.`);
   const m = d.mouth, mouthAt = (y, list)=> list.push(m.type==='round' ? { kind:'port', who:'Line mouth', x:0, y, cut:m.r*2, od:0, depth:0, nH:0, est:[] } : { kind:'slot', who:'Line mouth', rect:true, x:0, y, w:m.w, h:m.h, est:[] });
   if(state.ventloc==='front') mouthAt(t + d.manifoldH/2, out); else if(state.ventloc==='rear') mouthAt(t + (m.type==='round' ? m.r : m.h/2) + 6, back);
   const ty = state.ventloc==='rear' ? d.hext*0.5 : d.hext*0.25;
@@ -9755,7 +9802,8 @@ function prUse(r){ const t = GT.ported; if(!t) return 'No Ported tab.'; const s 
 var FLOW_DRV_T = /^(Driver|Woofer|Bass woofer|Midrange|Upper midrange|Tweeter)$/, FLOW_ENC_SUB = ['Shape','Material','Stuffing','Bracing'];   // v3.75 the box shape first
 function flowSecT(x){ return !x || !x.matches || !x.matches('section.grp') ? '' : x.classList.contains('flow-link') ? x.dataset.title : x.dataset.flow==='mat' ? 'Material' : flowTitle(x); }
 // v3.86 the drivers' settings follow the Drivers, top to bottom list (the woofers last)
-function flowDrvRank(x){ const T = flowSecT(x), R = { 'Tweeter':'t', 'Upper midrange':'u', 'Midrange':'m' }[T], o = drvOrderGet(); return R ? o.indexOf(R) : T==='Bass woofer' ? 11 : 10; }
+function flowDrvRole(x){ const T = flowSecT(x), R = { 'Tweeter':'t', 'Upper midrange':'u', 'Midrange':'m' }[T]; return R || (T==='Bass woofer' ? 'b' : flowIsDrv(x) ? 'w' : ''); }
+function flowDrvRank(x){ const R = flowDrvRole(x), o = drvOrderGet(); return R==='b' ? o.indexOf('w') + 0.5 : R ? o.indexOf(R) : 10; }
 function flowNest(all, shown){ const out = all.slice(), live = new Set(shown || all);
   out.forEach(x=>{ if(x && x.classList){ x.classList.remove('flow-sub'); delete x.dataset.par; delete x.dataset.pid; } });
   const type = out.find(x=> x && x.dataset && x.dataset.flow==='type');
@@ -10273,8 +10321,8 @@ function braceLay(b, s, N, id){ const t = +s.t || 18, sheet = s.sheet || 'mdf', 
   ys.sort((p, q)=> p - q); const segs = [0].concat(ys, [h]), seg = Math.max(...segs.slice(1).map((v, i)=> v - segs[i])), pn = bracePanels(b, t, sheet, seg), f0 = bracePanels(b, t, sheet, h)[0].f;
   const V = ys.length*t*(b.w*b.d - (b.w - 2*e)*(b.d - 2*e))/1e6;
   return { n:ys.length, want:n, ys, e, t, V, f:pn[0].f, worst:pn[0], f0, target, sheet, warn }; }
-function boxBraced(Vb, s0, frameD, t, N, below, id){ const up = id ? drvUp(id).length : 0, Nf = N*(id && (mntWays(id) || {}).half ? 2 : 1), P = id ? chPlan(id, s0) : { wRoles:[] }; let tAuto = false;
-  const sh = V=>{ const b = boxShape(V, s0, frameD, t, Nf, below); if(P.wRoles.length && b.h - (24 + Nf*(frameD || 0) + (Nf - 1)*15 + (below || 0)) < chNeed(P.wRoles, s0.clr || 0) + 10) tAuto = true; if(tAuto) b.tAuto = true; if(up) b.headPending = true; return b; }, b0 = sh(Vb);   // v3.85 the tweeter sits on the woofer chamber's front if there is room, else in a small space of its own on top   // v3.83 the woofers' chamber, then the others' above it
+function boxBraced(Vb, s0, frameD, t, N, below, id){ const up = id ? drvSeq(id).length - 1 : 0, Nf = N*(id && (mntWays(id) || {}).half ? 2 : 1), P = id ? chPlan(id, s0) : { wRoles:[] }; let tAuto = false;
+  const wr = P.wRoles.concat(P.wBelow || []), sh = V=>{ const b = boxShape(V, s0, frameD, t, Nf, below); if(wr.length && b.h - (24 + Nf*(frameD || 0) + (Nf - 1)*15 + (below || 0)) < chNeed(wr, s0.clr || 0) + 10*wr.length) tAuto = true; if(tAuto) b.tAuto = true; if(up) b.headPending = true; return b; }, b0 = sh(Vb);   // v3.85 the tweeter sits on the woofer chamber's front if there is room, else in a small space of its own on top   // v3.83 the woofers' chamber, then the others' above it
   if(!s0.brace || s0.brace==='none') return boxHead(b0, s0, t, id);
   if(b0.shape!=='rect'){ b0.br = { skip:true }; return boxHead(b0, s0, t, id); }
   const l0 = braceLay(b0, s0, N, id); if(!(l0.V > 0)){ b0.br = l0; return boxHead(b0, s0, t, id); } const b = sh(Vb + l0.V); b.br = braceLay(b, s0, N, id); return boxHead(b, s0, t, id); }
@@ -10283,17 +10331,17 @@ function braceRows(d, s){ const B = d.box && d.box.br; if(!B || B.skip || !B.n) 
 function braceNotes(id, d, s, n){ const B = d.box && d.box.br, b = d.box; if(!b) return;
   if(!B){ if(b.shape==='rect' && (!s.brace || s.brace==='none')){ const f0 = bracePanels(b, +s.t || 18, s.sheet || 'mdf', b.hW || b.h)[0]; if(f0.f < 300) n.push(['warn', `The ${f0.nm} panels (${Math.round(f0.a)} × ${Math.round(f0.b)} mm) ring at about ${Math.round(f0.f)} Hz, inside the woofer's range: brace them.`, ['Brace it (Auto)', o=>{ o.brace = 'auto'; }]]); } return; }
   if(B.skip){ n.push(['warn', 'Bracing is worked out for a rectangular box only: brace a shaped box by hand (a shelf brace at mid-height is a good start).']); return; }
-  n.push([B.f < B.target ? 'warn' : '', (B.n ? `${B.n} window brace${B.n > 1 ? 's' : ''} at ${B.ys.map(y=> Math.round(y)).join(', ')} mm above the inside floor: the largest free panel (${B.worst.nm}, ${Math.round(B.worst.a)} × ${Math.round(B.worst.b)} mm) now rings at about ${Math.round(B.f)} Hz (${Math.round(B.f0)} Hz unbraced). They take ${gFix(B.V, 2)} L, so the box has grown by that much to keep the net volume.` : `No brace needed: the largest panel already rings at about ${Math.round(B.f)} Hz.`) + (B.f < B.target ? ` Still below the ${B.target} Hz target: use thicker or stiffer sheet, or add a brace front to back.` : '')]);
+  n.push([B.f < B.target ? 'warn' : '', (B.n ? `${B.n} window brace${B.n > 1 ? 's' : ''} at ${B.ys.map(y=> Math.round(y + (b.wY0 || 0))).join(', ')} mm above the inside floor: the largest free panel (${B.worst.nm}, ${Math.round(B.worst.a)} × ${Math.round(B.worst.b)} mm) now rings at about ${Math.round(B.f)} Hz (${Math.round(B.f0)} Hz unbraced). They take ${gFix(B.V, 2)} L, so the box has grown by that much to keep the net volume.` : `No brace needed: the largest panel already rings at about ${Math.round(B.f)} Hz.`) + (B.f < B.target ? ` Still below the ${B.target} Hz target: use thicker or stiffer sheet, or add a brace front to back.` : '')]);
   B.warn.forEach(w=> n.push(['warn', 'Bracing: ' + w + '.'])); }
 function braceMaths(d, s){ const B = d.box && d.box.br; if(!B || B.skip) return ''; const m = BRACE_SHEETS[B.sheet] || BRACE_SHEETS.mdf;
   return `<div class="mth"><h4>Panel resonance and bracing</h4><div class="formula">f₁₁ = (π/2) · t · √(E / (12 ρ (1 − ν²))) · (1/a² + 1/b²)\n${m[0]}: E = ${gFix(m[1]/1e9, 1)} GPa, ρ = ${m[2]} kg/m³, ν = 0.25, t = ${B.t} mm\nunbraced: ${Math.round(B.f0)} Hz;  with ${B.n} brace${B.n===1 ? '' : 's'} (largest free span ${Math.round(B.worst.b)} mm): ${Math.round(B.f)} Hz\nbrace volume = n · t · (w·d − (w − 2e)(d − 2e)) = ${gFix(B.V, 2)} L,  e = ${Math.round(B.e)} mm</div><p>Simply supported edges (a glued panel is stiffer, so this errs low). Each window brace ties all four walls together at its height, splitting the front, back and side spans; Auto adds braces until the lowest panel clears the target, keeping them off the drivers and ports.</p></div>`; }
 // the braces and the mode planes in the model (rectangular boxes)
 function boxExtras(t){ if(!t || !['sealed','ported'].includes(t.id) || !t.d || !t.d.box || t.d.box.shape!=='rect') return; const b0 = t.d.box, b = b0.hW ? Object.assign({}, b0, { h:b0.hW }) : b0, T = +t.s.t || 18, g = t.group, B = b.br;
-  if(B && !B.skip && B.n){ const mat = gMat(0xd9c9a6, Math.max(0.6, APP.panelOp)), e = B.e; B.ys.forEach(yi=>{ const y = T + yi; gPanelBox(g, b.w, T, e, 0, y, b.d/2 - e/2, mat); gPanelBox(g, b.w, T, e, 0, y, -(b.d/2 - e/2), mat); gPanelBox(g, e, T, b.d - 2*e, -(b.w/2 - e/2), y, 0, mat); gPanelBox(g, e, T, b.d - 2*e, b.w/2 - e/2, y, 0, mat); }); }
+  if(B && !B.skip && B.n){ const mat = gMat(0xd9c9a6, Math.max(0.6, APP.panelOp)), e = B.e; B.ys.forEach(yi=>{ const y = T + (b.wY0 || 0) + yi; gPanelBox(g, b.w, T, e, 0, y, b.d/2 - e/2, mat); gPanelBox(g, b.w, T, e, 0, y, -(b.d/2 - e/2), mat); gPanelBox(g, e, T, b.d - 2*e, -(b.w/2 - e/2), y, 0, mat); gPanelBox(g, e, T, b.d - 2*e, b.w/2 - e/2, y, 0, mat); }); }
   if(t.s.view==='modes'){ const M = boxModes(t.d, t.s, t.id); if(!M) return; const mat = new THREE.MeshBasicMaterial({ color:0xb5702f, transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false });
     M.list.filter(m=> m.inBand).slice(0, 6).forEach(m=>{ for(let k = 1; k <= m.n; k++){ const at = m.L*(2*k - 1)/(2*m.n);
       const pl = m.a==='y' ? new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.d), mat) : m.a==='x' ? new THREE.Mesh(new THREE.PlaneGeometry(b.d, b.h), mat) : new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.h), mat);
-      if(m.a==='y'){ pl.rotation.x = -Math.PI/2; pl.position.set(0, T + at, 0); } else if(m.a==='x'){ pl.rotation.y = Math.PI/2; pl.position.set(-b.w/2 + at, T + b.h/2, 0); } else pl.position.set(0, T + b.h/2, -b.d/2 + at);
+      if(m.a==='y'){ pl.rotation.x = -Math.PI/2; pl.position.set(0, T + (b.wY0 || 0) + at, 0); } else if(m.a==='x'){ pl.rotation.y = Math.PI/2; pl.position.set(-b.w/2 + at, T + (b.wY0 || 0) + b.h/2, 0); } else pl.position.set(0, T + (b.wY0 || 0) + b.h/2, -b.d/2 + at);
       pl.userData.modePlane = m.k; g.add(pl); } }); } }
 ['sealed','ported'].forEach(id=>{ const T = GT[id], c0 = T.cut, n0 = T.notes, m0 = T.maths;
   T.cut = (d, s)=> c0(d, s).concat(braceRows(d, s));
@@ -10302,8 +10350,11 @@ function boxExtras(t){ if(!t || !['sealed','ported'].includes(t.id) || !t.d || !
   T.guide += `<ul><li><b>Graph → Group delay</b>: how late each frequency arrives (ms); a ported box delays the bass round its tuning more than a sealed one. The faint line is one period (1/f), a common rule of thumb for when bass starts to sound late. <b>Step</b>: the box's answer to a sudden step, as a % of the mid-band level: a fast fall and little ringing below zero is a tight bass. <b>Inside modes</b>: the standing waves between the walls, with the planes where the air moves most (where the fill works best) drawn in the model.</li><li><b>Bracing</b> (under the Enclosure): Auto adds window braces across the height until the largest free panel rings above the target (400 Hz by default), placing them clear of the drivers and ports; the box grows by the volume they take, and they go in the cut list and the model. Rectangular boxes only.</li></ul>`; });
 // ---- v3.83 the drivers above the woofer: their order on the front (top first, set under Speaker type) and, in a box, a sealed chamber for each
 var DRV_ROLES = { t:'Tweeter', u:'Upper mid', m:'Midrange', w:'Woofer' }, DRV_TITLES = { t:'Tweeter', u:'Upper midrange', m:'Midrange', w:'Woofer' };
-function drvOrderGet(){ const o = (typeof FLOW!=='undefined' && FLOW && Array.isArray(FLOW.order) ? FLOW.order : []).filter((r, i, a)=> 'tum'.includes(r) && a.indexOf(r)===i); ['t','u','m'].forEach(r=>{ if(!o.includes(r)) o.push(r); }); return o; }
-function drvUp(id){ const w = mntWays(id) || {}, on = { t:!!w.tw, u:!!w.up, m:!!w.mid }; return drvOrderGet().filter(r=> on[r]); }   // the drivers above the woofer, top first
+// v3.87 the order of every driver on the front, the woofer included (top first)
+function drvOrderGet(){ const o = (typeof FLOW!=='undefined' && FLOW && Array.isArray(FLOW.order) ? FLOW.order : []).filter((r, i, a)=> 'tumw'.includes(r) && a.indexOf(r)===i); ['t','u','m','w'].forEach(r=>{ if(!o.includes(r)) o.push(r); }); return o; }
+function drvSeq(id){ const w = mntWays(id) || {}, on = { t:!!w.tw, u:!!w.up, m:!!w.mid, w:true }; return drvOrderGet().filter(r=> on[r]); }   // the drivers in use, top first
+function drvDown(id){ const q = drvSeq(id); return q.slice(q.indexOf('w') + 1); }   // the drivers below the woofer, top first
+function drvUp(id){ const q = drvSeq(id); return q.slice(0, q.indexOf('w')); }   // the drivers above the woofer, top first
 function mntUpDrv(r){ const D = mntDrv(mntXo(r), DRV_ROLES[r]); if(r==='t'){ D.tw = true; D.dome = GT.xo ? GT.xo.s.tDome : 26; } return D; }
 // a new order for the drivers that are in use; the ones not in use keep their places
 function drvOrderMerge(act){ const full = drvOrderGet(), q = act.slice(); return full.map(r=> act.includes(r) ? q.shift() : r); }
@@ -10322,17 +10373,24 @@ function boxAreaAt(b, h0, dT0, y){ if(b.shape==='round') return b.w*b.d - (4 - M
   if(b.shape==='slope') return b.w*Math.max(0, b.d - (b.d - dT0)*y/h0); return b.w*b.d; }
 // the woofer's chamber stays as it was (its net volume and tuning do not change); the other drivers' chambers stack above it, each behind a divider
 // v3.85 which drivers share which chamber: a mid or upper mid has its own; a sealed-back tweeter sits on the front of the chamber below it (the woofer's if nothing else is below), unless it is given its own
-function chPlan(id, s, auto){ const U = id ? drvUp(id) : [], own = !!(s && s.tCh) || !!auto, zones = []; let tw = false;
-  U.forEach(r=>{ if(r==='t' && !own){ tw = true; return; } zones.push(tw ? ['t', r] : [r]); tw = false; });
-  return { zones, wRoles:tw ? ['t'] : [] }; }
+// which drivers share which chamber: each mid, upper mid and the woofers have their own; a sealed-back tweeter sits on the front of the chamber below it (above it if it is the lowest), unless it is given its own
+function chPlan(id, s, auto){ const Q = id ? drvSeq(id) : ['w'], own = !!(s && s.tCh) || !!auto, G = []; let tw = false;
+  Q.forEach(r=>{ if(r==='t' && !own){ tw = true; return; } G.push(tw ? ['t', r] : [r]); tw = false; });
+  if(tw){ if(G.length) G[G.length - 1].push('t'); else G.push(['t']); }
+  const wi = G.findIndex(g=> g.includes('w')), wg = wi >= 0 ? G[wi] : ['w'], at = wg.indexOf('w');
+  return { zones:wi >= 0 ? G.slice(0, wi) : G, lower:wi >= 0 ? G.slice(wi + 1) : [], wRoles:wg.slice(0, at), wBelow:wg.slice(at + 1) }; }
 function chNeed(roles, clr){ return roles.reduce((a, r, i)=>{ const D = mntUpDrv(r); return a + Math.max(D.cut || 0, (D.od || 0) + clr) + (i ? 10 : 0); }, 0); }
-function boxHead(b, s, t, id){ delete b.headPending; const P = chPlan(id, s, b.tAuto); if(!P.zones.length) return b;
-  const h0 = b.h, dT0 = b.dT || b.d, A = y=> boxAreaAt(b, h0, dT0, y), clr = s.clr || 0, zones = []; let y = h0, short = false;
-  P.zones.slice().reverse().forEach(roles=>{ const main = roles.find(r=> r!=='t') || 't', hd = chNeed(roles, clr), need = hd + 20, Vs = roles.reduce((a, r)=> a + chVol(s, r, mntUpDrv(r).od), 0), V = Vs*1e6; y += t; const y0 = y; let h = 0, acc = 0;
+// the woofer's chamber keeps its shape and net volume; the other drivers' chambers stack above and below it (v3.87), each behind a divider
+function boxHead(b, s, t, id){ delete b.headPending; const P = chPlan(id, s, b.tAuto); let Z = P.zones, Lw = P.lower; if(b.shape==='slope' && Lw.length){ Z = Z.concat(Lw); Lw = []; b.chSlope = true; } if(!Z.length && !Lw.length) return b;
+  const h0 = b.h, dT0 = b.dT || b.d, clr = s.clr || 0; let short = false;
+  const mk = (roles, y0, A)=>{ const main = roles.find(r=> r!=='t') || 't', hd = chNeed(roles, clr), need = hd + 20, Vs = roles.reduce((a, r)=> a + chVol(s, r, mntUpDrv(r).od), 0), V = Vs*1e6; let h = 0, acc = 0;
     if(V > 0) while(acc < V && h < 4000){ const a = A(y0 + h + 0.5); if(!(a > 1000)){ short = true; break; } acc += a; h++; }
-    h = Math.max(h, need); zones.unshift({ r:main, roles, hd, who:roles.map(q=> DRV_ROLES[q]).join(' + '), y0, y1:y0 + h, Vset:Vs, auto:roles.filter(q=> q!=='t').every(q=> !(+s[q + 'ChV'] > 0)) }); y = y0 + h; });
-  zones.forEach(z=>{ let v = 0; for(let yy = z.y0; yy < z.y1; yy++) v += A(yy + 0.5); z.V = v/1e6; });
-  b.hW = h0; b.h = y; b.ch = zones; if(b.shape==='slope'){ b.dT = Math.max(1, b.d - (b.d - dT0)*y/h0); b.k = b.dT/b.d; if(b.dT < 60) short = true; }
+    h = Math.max(h, need); return { r:main, roles, hd, who:roles.map(q=> DRV_ROLES[q]).join(' + '), y0, y1:y0 + h, Vset:Vs, auto:roles.filter(q=> q!=='t').every(q=> !(+s[q + 'ChV'] > 0)) }; };
+  const lower = []; let y = 0; Lw.slice().reverse().forEach(roles=>{ const z = mk(roles, y, ()=> boxAreaAt(b, h0, dT0, 0)); z.lower = true; lower.unshift(z); y = z.y1 + t; });
+  const w0 = y, A = yy=> boxAreaAt(b, h0, dT0, yy - w0), upper = []; y = w0 + h0;
+  Z.slice().reverse().forEach(roles=>{ y += t; const z = mk(roles, y, A); upper.unshift(z); y = z.y1; });
+  const zones = upper.concat(lower); zones.forEach(z=>{ let v = 0; for(let yy = z.y0; yy < z.y1; yy++) v += A(yy + 0.5); z.V = v/1e6; });
+  b.hW = h0; b.wY0 = w0; b.h = y; b.ch = zones; if(b.shape==='slope'){ b.dT = Math.max(1, b.d - (b.d - dT0)*y/h0); b.k = b.dT/b.d; if(b.dT < 60) short = true; }
   if(short) b.chWarn = 'The sloped back leaves too little depth at the top for the other drivers\' chambers: use less slope (a larger top depth), or a rectangular box.';
   return boxOuter(b, t); }
 // keep the part of a polygon (u, v) between two heights
@@ -10341,19 +10399,20 @@ function polyClipV(P, v0, v1){ const cut = (Q, keep, at)=>{ const o = []; for(le
   let Q = P; if(v0!=null) Q = cut(Q, v=> v >= v0, v0); if(v1!=null && Q.length) Q = cut(Q, v=> v <= v1, v1); return Q; }
 // the dividers in the model: a panel the shape of the inside, under each chamber
 function chDraw(g, d, s){ const b = d && d.box; if(!b || !b.ch || !b.ch.length) return; const t = +s.t || 18, pr = boxProfile(b), map = boxMap(pr, t), mat = gMat(0xd9c9a6, Math.max(0.6, APP.panelOp)), L = pr.len, l0 = pr.axis==='x' ? -L/2 : 0;
-  b.ch.forEach(z=>{ let geo = null; if(pr.axis==='y') geo = gPrismGeo(pr.pts, z.y0 - t, z.y0, map); else { const Q = polyClipV(pr.pts, z.y0 - t, z.y0); if(Q.length >= 3) geo = gPrismGeo(Q, l0, l0 + L, map); }
+  b.ch.forEach(z=>{ const d0 = z.lower ? z.y1 : z.y0 - t, d1 = d0 + t; let geo = null; if(pr.axis==='y') geo = gPrismGeo(pr.pts, d0, d1, map); else { const Q = polyClipV(pr.pts, d0, d1); if(Q.length >= 3) geo = gPrismGeo(Q, l0, l0 + L, map); }
     if(!geo) return; const m = new THREE.Mesh(geo, mat); m.userData.chamber = z.r; g.add(m); gEdges(m, g); }); }
 function chDivDims(b, yd){ const r = Math.round; if(b.shape==='round') return { a:b.w, b:b.d, note:`; round its four corners to R${r(b.r)} mm to match the walls` };
   if(b.shape==='splay') return { a:b.w, b:b.d, note:`; a trapezium: ${r(b.w)} mm along the back, ${r(b.wF)} along the front` };
   if(b.shape==='slope'){ const pr = boxProfile(b), Q = polyClipV(pr.pts, yd - 0.5, yd + 0.5), us = Q.map(q=> q[0]); return { a:b.w, b:Math.max(...us) - Math.min(...us), note:'; bevel the back edge to the slope' }; }
   return { a:b.w, b:b.d, note:'' }; }
 function chRows(d, s){ const b = d && d.box; if(!b || !b.ch || !b.ch.length) return []; const r = Math.round, t = +s.t || 18;
-  return b.ch.map(z=>{ const q = chDivDims(b, z.y0 - t/2); return { part:'Chamber divider (under the ' + z.who.toLowerCase() + ')', qty:1, a:r(q.a), b:r(q.b), thk:t, note:`glue to all four walls, its top ${r(z.y0)} mm above the inside floor; seal every edge so no air passes between chambers` + q.note }; }); }
+  return b.ch.map(z=>{ const top = z.lower ? z.y1 + t : z.y0, q = chDivDims(b, top - t/2); return { part:'Chamber divider (' + (z.lower ? 'above' : 'under') + ' the ' + z.who.toLowerCase() + ')', qty:1, a:r(q.a), b:r(q.b), thk:t, note:`glue to all four walls, its top ${r(top)} mm above the inside floor; seal every edge so no air passes between chambers` + q.note }; }); }
 function chSay(z){ return z.r==='t' ? `${z.who} ${Math.round(z.y1 - z.y0)} mm high (a sealed space of its own)` : `${z.who} ${gFix(z.V, 1)} L${z.auto ? ' (auto)' : ''}`; }
 function chNotes(id, d, s, n){ const b = d && d.box; if(!b || !b.ch || !b.ch.length) return; const t = +s.t || 18;
   if(b.tAuto && !s.tCh) n.push(['', 'This box is too short to fit the tweeter above the woofer, so the tweeter sits in a small sealed space of its own on top. Make the box taller (Shape) to put it on the front of the woofer chamber instead.']);
   const P = chPlan(id, s, b.tAuto), tws = P.wRoles.length ? ' The tweeter\'s back is sealed, so it sits on the woofer chamber\'s front.' : (b.ch.some(z=> z.roles && z.roles.length > 1) ? ' The tweeter\'s back is sealed, so it shares a chamber\'s front.' : '');
-  n.push(['', `${b.ch.some(z=> z.r!=='t') ? 'The midrange and upper mid each sit in their own sealed chamber, so they do not feel the woofer\'s air' : 'The tweeter sits in its own sealed chamber on top'}: ${b.ch.map(chSay).join(', ')}.${tws} The woofer's ${gFix(d.Vb, 1)} L stays below them, so its tuning is unchanged; the box is ${Math.round(b.h - b.hW + 0)} mm taller for them. Change the order under Speaker type.`]);
+  n.push(['', `${b.ch.some(z=> z.r!=='t') ? 'The midrange and upper mid each sit in their own sealed chamber, so they do not feel the woofer\'s air' : 'The tweeter sits in its own sealed chamber on top'}: ${b.ch.map(chSay).join(', ')}.${tws} The woofer's ${gFix(d.Vb, 1)} L chamber keeps its size, so its tuning is unchanged; the box is ${Math.round(b.h - b.hW + 0)} mm taller for them. Drag a driver row by its handle to change the order.`]);
+  if(b.chSlope) n.push(['', 'A sloped box keeps the woofer chamber at the bottom, so the drivers set below the woofer sit in chambers above it.']);
   b.ch.forEach(z=>{ if(z.r!=='t' && z.V > z.Vset*1.5 + 0.2) n.push(['', `The ${z.who.toLowerCase()} chamber is ${gFix(z.V, 1)} L, more than the ${gFix(z.Vset, 1)} L set, because the driver needs that much height on the front. Fill it loosely with fibre if the mid sounds boomy.`]); });
   if(b.chWarn) n.push(['warn', b.chWarn]); }
 function chMaths(d, s){ const b = d && d.box; if(!b || !b.ch || !b.ch.length) return ''; const r = Math.round;
@@ -10363,15 +10422,12 @@ function chMaths(d, s){ const b = d && d.box; if(!b || !b.ch || !b.ch.length) re
   T.notes = (d, s)=>{ const n = n0(d, s); try{ chNotes(id, d, s, n); }catch(e){} return n; };
   T.maths = (d, s)=> m0(d, s) + chMaths(d, s);
   T.draw = (g, d, s)=>{ d0(g, d, s); try{ chDraw(g, d, s); }catch(e){ if(window.lsdLog) lsdLog('chambers', e); } };
-  T.guide += `<ul><li><b>2, 3 and 4-way boxes</b> (v3.83): the box grows so every driver fits on the front. The woofer keeps its chamber (and its net volume) at the bottom; the midrange, upper midrange and tweeter each get their own sealed chamber above it, behind a divider that is drawn in the model and listed in the cut list. Their sizes are under <b>Driver chambers</b> (0 = auto). Change which driver is on top under <b>Speaker type → Drivers, top to bottom</b>: drag a driver by its handle, or use its arrows.</li></ul>`; });
+  T.guide += `<ul><li><b>2, 3 and 4-way boxes</b> (v3.83): the box grows so every driver fits on the front. The woofer keeps its chamber (and its net volume) at the bottom; the midrange, upper midrange and tweeter each get their own sealed chamber above it, behind a divider that is drawn in the model and listed in the cut list. Their sizes are under <b>Driver chambers</b> (0 = auto). Change the order with the six-dot handle on each driver row under Type & drivers (drag it, or focus it and use the arrow keys). Since v3.87 the woofer can go anywhere too: its chamber, port, slot and braces move with it and the other chambers sit above and below it.</li></ul>`; });
 // ---- the Drivers, top to bottom list under Speaker type
-function drvOrderPaint(){ if(typeof FLOW==='undefined' || !FLOW || !FLOW.ready) return; const spk = FLOW.spk, on = FLOW_XO.includes(spk) && spk!=='print' && flowHasXo(), up = on ? drvUp(spk) : [];
-  const nm = r=>{ try{ const x = flowSum(r==='w' ? spk : 'xo', DRV_TITLES[r]); return x && x.txt ? x.txt : ''; }catch(e){ return ''; } };
-  const rows = up.map(r=> ({ r, n:DRV_ROLES[r], d:nm(r) })).concat(on ? [{ r:'w', n:(mntWays(spk) || {}).half ? 'Woofers' : 'Woofer', d:nm('w') }] : []), sig = JSON.stringify(rows);
-  document.querySelectorAll('.drv-order').forEach(el=>{ el.hidden = !on; if(el._sig===sig) return; el._sig = sig;
-    el.innerHTML = `<div class="dro-hd">Drivers, top to bottom <span class="tip" tabindex="0" data-tip="The order the drivers sit on the front. Drag one by its handle, or use its arrows; the model, the cut-outs and the crossover's baffle maths follow. The woofer stays at the bottom, in the bass chamber with the port or line. Tap a driver to open its settings.">i</span></div>` +
-      rows.map((o, i)=> `<div class="dro-row${o.r==='w' ? ' dro-lock' : ''}" data-r="${o.r}"><span class="dro-h" ${o.r==='w' ? 'title="The woofer stays at the bottom"' : 'title="Drag to move" role="button" aria-label="Drag ' + escH(o.n) + ' up or down"'}>${o.r==='w' ? '&#9632;' : '&#10303;'}</span><button type="button" class="dro-n" title="Open the ${escH(o.n.toLowerCase())}'s settings">${escH(o.n)}<span class="dro-d">${escH(o.d)}</span></button>` +
-        (o.r==='w' ? '<span class="dro-sp"></span><span class="dro-sp"></span>' : `<button type="button" class="dro-mv" data-d="-1" aria-label="Move ${escH(o.n)} up"${i===0 ? ' disabled' : ''}>&#9650;</button><button type="button" class="dro-mv" data-d="1" aria-label="Move ${escH(o.n)} down"${i===up.length - 1 ? ' disabled' : ''}>&#9660;</button>`) + '</div>').join(''); }); }
+// v3.87 the order is set on the driver rows themselves (their six-dot handles); this spot now says which drivers were picked to match
+function drvOrderPaint(){ if(typeof FLOW==='undefined' || !FLOW || !FLOW.ready) return; const msg = FLOW.autoMsg || '', sig = msg;
+  document.querySelectorAll('.drv-order').forEach(el=>{ el.hidden = !msg; if(el._sig===sig) return; el._sig = sig; el.innerHTML = msg ? `<div class="drv-auto">${escH(msg)} <button type="button" class="drv-auto-x" aria-label="Dismiss">&times;</button></div>` : ''; });
+  try{ drvHandles(); }catch(e){} }
 function drvOrderOpen(r){ const ti = DRV_TITLES[r] === 'Woofer' ? null : DRV_TITLES[r], sp = flowPane(window.appTab); if(!sp) return; if(typeof wsGo==='function' && wsOn && wsOn()) wsGo('drivers');
   const sec = [...sp.querySelectorAll(':scope > section.grp')].find(x=> ti ? flowSecT(x)===ti : flowIsDrv(x)); if(!sec) return; if(sec.classList.contains('collapsed')){ const h = sec.querySelector(':scope > h2'); if(h) h.click(); } try{ sec.scrollIntoView({ block:'nearest' }); }catch(e){} }
 document.addEventListener('click', e=>{ const el = e.target.closest && e.target.closest('.drv-order button'); if(!el) return; const row = el.closest('.dro-row'), r = row && row.dataset.r; if(!r) return;
@@ -10394,6 +10450,44 @@ function flowGiveBack(x){ const h = flowPane('xo'); delete x.dataset.borrow; if(
 function flowBorrowInit(){ const p = GT.xo && GT.xo.pane; if(!p || p._lend) return; p._lend = 1; const q1 = Element.prototype.querySelector, qa = Element.prototype.querySelectorAll;
   p.querySelector = function(sel){ const r = q1.call(this, sel); if(r || /:scope/.test(sel)) return r; for(const x of (FLOW.borrowed || [])){ if(x.matches(sel)) return x; const y = q1.call(x, sel); if(y) return y; } return null; };
   p.querySelectorAll = function(sel){ const a = qa.call(this, sel); if(/:scope/.test(sel) || !(FLOW.borrowed || []).length) return a; const o = [...a]; FLOW.borrowed.forEach(x=>{ if(x.matches(sel)) o.push(x); o.push(...qa.call(x, sel)); }); return o; }; }
+// ---- v3.87 move a driver by the six-dot handle on its own row (drag, or the arrow keys); the woofer can go anywhere too
+function drvHandles(){ if(typeof FLOW==='undefined' || !FLOW || !FLOW.ready) return; const on = FLOW_XO.includes(FLOW.spk) && FLOW.spk!=='print' && flowHasXo();
+  document.querySelectorAll('.sidepane > section.grp').forEach(x=>{ const h = x.querySelector(':scope > h2'); if(!h) return; const R = flowDrvRole(x), want = on && !!R && R!=='b' && !x.classList.contains('flow-link'); let k = h.querySelector(':scope > .drh');
+    if(want && !k){ k = document.createElement('span'); k.className = 'drh'; k.setAttribute('role', 'button'); k.tabIndex = 0; k.innerHTML = '&#10303;'; h.insertBefore(k, h.firstChild); }
+    if(k){ if(k.hidden===want) k.hidden = !want; const nm = (DRV_ROLES[R] || 'driver').toLowerCase(), lab = `Move the ${nm}: drag up or down, or use the arrow keys`; if(k.getAttribute('aria-label')!==lab){ k.setAttribute('aria-label', lab); k.title = 'Drag to move'; } } }); }
+function drvMove(R, dir){ const q = drvSeq(FLOW.spk), i = q.indexOf(R), j = i + dir; if(i < 0 || j < 0 || j >= q.length) return false; [q[i], q[j]] = [q[j], q[i]]; drvOrderSet(q); return true; }
+function drvRefocus(R){ requestAnimationFrame(()=>{ const sec = [...flowPane(FLOW.spk).querySelectorAll(':scope > section.grp')].find(x=> flowDrvRole(x)===R), k = sec && sec.querySelector(':scope > h2 > .drh'); if(k) k.focus(); }); }
+document.addEventListener('keydown', e=>{ const k = e.target.closest && e.target.closest('.drh'); if(!k || !/^Arrow(Up|Down)$/.test(e.key)) return; e.preventDefault(); const R = flowDrvRole(k.closest('section.grp')); if(drvMove(R, e.key==='ArrowUp' ? -1 : 1)) drvRefocus(R); });
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.drh')){ e.stopPropagation(); e.preventDefault(); } if(e.target.closest && e.target.closest('.drv-auto-x')){ FLOW.autoMsg = ''; drvOrderPaint(); } }, true);   // a handle never folds its row
+var DRH = null;
+document.addEventListener('pointerdown', e=>{ const k = e.target.closest && e.target.closest('.drh'); if(!k) return; const sec = k.closest('section.grp'); e.preventDefault(); e.stopPropagation();
+  DRH = { sec, sp:sec.parentElement, id:e.pointerId, moved:false }; sec.classList.add('drh-drag'); try{ k.setPointerCapture(e.pointerId); }catch(x){} }, true);
+document.addEventListener('pointermove', e=>{ if(!DRH || e.pointerId!==DRH.id) return; const rows = [...DRH.sp.querySelectorAll(':scope > section.grp')].filter(x=> x.querySelector(':scope > h2 > .drh:not([hidden])'));
+  for(const o of rows){ if(o===DRH.sec) continue; const rc = o.getBoundingClientRect(), mid = rc.top + Math.min(rc.height, 50)/2;
+    if(e.clientY < mid && o.compareDocumentPosition(DRH.sec) & Node.DOCUMENT_POSITION_FOLLOWING){ o.before(DRH.sec); DRH.moved = true; break; }
+    if(e.clientY > mid && o.compareDocumentPosition(DRH.sec) & Node.DOCUMENT_POSITION_PRECEDING){ o.after(DRH.sec); DRH.moved = true; break; } } });
+['pointerup','pointercancel'].forEach(ev=> document.addEventListener(ev, e=>{ if(!DRH || e.pointerId!==DRH.id) return; const d = DRH; DRH = null; d.sec.classList.remove('drh-drag'); if(!d.moved) return;
+  const order = [...d.sp.querySelectorAll(':scope > section.grp')].map(flowDrvRole).filter(r=> r && r!=='b'); drvOrderSet(order); }));
+// the open baffle: room kept above and below the woofers for the other drivers (the baffle grows if it must)
+function obStackH(L, s){ return L.reduce((a, r)=>{ const D = mntUpDrv(r); return a + (r==='t' && s.twWg ? wgModel(s).hole[1] : D.od) + 10; }, 0); }
+// ---- v3.87 when a 3 or 4-way is chosen, the empty midrange and upper mid slots get drivers that suit the woofer (sensitivity close to it, sizes that fit the bands); a driver already chosen is kept
+var DRV_MATCH = [
+  { id:'m-sb12nrx25-4', kind:'mid', brand:'SB Acoustics', model:'SB12NRX25-4', name:'SB Acoustics SB12NRX25-4', sizeIn:4, Fs:55, Re:3.1, Le:0.14, Qms:3.2, Qes:0.46, Qts:0.40, Vas:5.6, Sd:50, SPL:87.5, Znom:4, frameD:123, cutout:112, flangeT:6.5, mntConf:'mid', src:'https://cdn.shopify.com/s/files/1/0809/2387/files/4in-SB12NRX25-4.pdf' },
+  { id:'m-sb12mnrx25-4', kind:'mid', brand:'SB Acoustics', model:'SB12MNRX25-4', name:'SB Acoustics SB12MNRX25-4', sizeIn:4, Fs:58, Re:3.2, Le:0.14, Qms:3.6, Qes:0.42, Qts:0.37, Vas:5.5, Sd:50, SPL:88.5, Znom:4, frameD:123, cutout:112, flangeT:6.5, mntConf:'mid', src:'https://www.falconacoustics.co.uk/downloads/SBA/SB12MNRX25-4.pdf' },
+  { id:'m-sb15nrxc30-8', kind:'mid', brand:'SB Acoustics', model:'SB15NRXC30-8', name:'SB Acoustics SB15NRXC30-8', sizeIn:5, Fs:38, Re:5.7, Le:0.14, Qms:4.8, Qes:0.35, Qts:0.33, Vas:20.7, Sd:82, SPL:88, Znom:8, frameD:150, cutout:138, flangeT:6.5, mntConf:'mid', src:'https://sbacoustics.com/wp-content/uploads/2020/11/5in-SB15NRXC30-8-OEM-only.pdf' },
+  { id:'u-rs100-4', kind:'mid', brand:'Dayton Audio', model:'RS100-4', name:'Dayton Audio RS100-4', sizeIn:4, Fs:84.8, Re:3.0, Le:0.28, Qms:2.55, Qes:0.66, Qts:0.53, Vas:1.45, Sd:35.3, SPL:87.5, Znom:4, src:'https://www.wagneronline.com.au/attachments/Audio-Speakers-PA/dayton/RS100.pdf' },
+  { id:'u-sb65wbac25-4', kind:'mid', brand:'SB Acoustics', model:'SB65WBAC25-4', name:'SB Acoustics SB65WBAC25-4', sizeIn:2.5, Fs:115, Re:3.6, Le:0.15, Qms:6.0, Qes:0.77, Qts:0.68, Vas:0.43, Sd:20, SPL:83.5, Znom:4, frameD:80, cutout:72, flangeT:3, mntConf:'mid', src:'https://sbacoustics.com/product/2-5in-sb65wbac25-4/' } ];
+function drvSens8(r){ const z = r.Znom > 0 ? +r.Znom : r.Re > 0 ? r.Re*1.25 : 8; return r.SPL > 0 ? r.SPL + 10*Math.log10(8/z) : NaN; }
+function drvMatchPick(slot, ws, ways, notSd){ const lib = (typeof libAll==='function' ? libAll() : []).filter(r=> r.kind==='mid'), C = DRV_MATCH.concat(lib).filter(r=> r.Fs > 0 && (r.Re > 0 || r.Znom > 0) && r.SPL > 0);
+  const fit = r=>{ const sz = r.sizeIn > 0 ? +r.sizeIn : r.Sd > 0 ? Math.sqrt(r.Sd/Math.PI)*2/2.54/0.8 : 0; return slot==='u' ? (sz ? sz <= 4.2 : r.Fs >= 70) && !(notSd > 0 && r.Sd >= notSd) : (sz ? sz >= 3.5 && sz <= 6.5 : r.Fs < 120); };
+  const sc = r=>{ const d = drvSens8(r) - ws; return Math.abs(d) + (d < -1 ? 2*(-1 - d) : 0) + (slot==='m' && r.Fs > 100 ? (r.Fs - 100)/20 : 0) + (slot==='u' && r.Fs > 200 ? (r.Fs - 200)/40 : 0) + (slot==='m' && ways >= 4 && r.sizeIn > 0 && r.sizeIn < 5 ? 1 : 0); };
+  return C.filter(fit).sort((a, b)=> sc(a) - sc(b))[0] || null; }
+function drvAutoMatch(prev){ try{ if(!FLOW.ready || !GT.xo) return ''; const X = GT.xo, s = X.s, w = FLOW.ways; if(!(w >= 3) || Math.floor(w)===Math.floor(prev || 0)) return ''; const ws = +s.wSens || 90, got = [];
+    if(!s.mName){ const r = drvMatchPick('m', ws, w); if(r && !X.useDriver(r, s, 'm')) got.push(['Midrange', r]); }
+    if(w >= 4 && !s.uName){ const mr = DRV_MATCH.concat(typeof libAll==='function' ? libAll() : []).find(r=> (libLabel(r) || r.name)===s.mName), r = drvMatchPick('u', ws, w, mr && mr.Sd); if(r && !X.useDriver(r, s, 'u')) got.push(['Upper midrange', r]); }
+    if(!got.length) return ''; X.lastFix = null; gChanged(X); try{ mntSync(); }catch(e){} flowBuild();
+    FLOW.autoMsg = 'Picked to match the woofer: ' + got.map(([k, r])=> `${k} ${r.name} (${gFix(drvSens8(r), 1)} dB vs the woofer's ${gFix(ws, 1)} dB)`).join('; ') + '. Change them in their rows below; the sizes are from the makers\' data, check them before cutting.'; drvOrderPaint(); return FLOW.autoMsg; }
+  catch(e){ if(window.lsdLog) lsdLog('auto match', e); return ''; } }
 // ---- v3.77 TL fill that changes along the line: heavier at the driver, lighter toward the mouth (linear), solved section by section
 var TL_FILL_K = 8;
 function tlFillProfile(st){ const g0 = Math.max(0, +st.stuffingDensity || 0), m = Math.max(0, Math.min(100, st.stuffMouth==null ? 100 : +st.stuffMouth))/100, out = [];
@@ -10451,10 +10545,10 @@ GT.ob = { title:'Open Baffle', short:'OB', credit:'dipole response after Linkwit
     { h:'Tweeter waveguide', tip:'A symmetrical front + back waveguide for an open-back (dipole) tweeter, 3D printed in two identical halves. Turn it on, check the tweeter sizes, set the coverage and depth, then Export STL and print two.', f:WG_FIELDS, btn:[['wgstl','Export STL: one half (print 2)']] } ],
   compute(s){
     // drivers are stacked as one block (pitch = frame + 15 mm), kept 10 mm inside the baffle; if they need more height the baffle grows
-    const N = drvN(s), fd = s.frameD, m = 10, pitch = fd + 15, span = (N-1)*pitch + fd;
+    const N = drvN(s), fd = s.frameD, m = 10, pitch = fd + 15, rU = obStackH(drvUp('ob'), s), rD = obStackH(drvDown('ob'), s), span = (N-1)*pitch + fd + rU + rD;   // v3.87 the other drivers above and below
     const H = Math.max(s.H, span + 2*m), grown = H - s.H, O = obOutline(s, H);
     const xC = Math.min(Math.max(s.x, -s.W/2 + fd/2), s.W/2 - fd/2);
-    const half = (N-1)*pitch/2, lo = fd/2 + m + half, hi = Math.max(lo, H - fd/2 - m - half), yC = Math.min(Math.max(s.y, lo), hi);
+    const half = (N-1)*pitch/2, lo = fd/2 + m + half + rD, hi = Math.max(lo, H - fd/2 - m - half - rU), yC = Math.min(Math.max(s.y, lo), hi);
     const ys = []; for(let i=0;i<N;i++) ys.push(yC + (i - (N-1)/2)*pitch);
     const out = ys.filter(y=> [0,1,2,3,4,5,6,7].some(k=>{ const a = k*Math.PI/4; return polyRay(O.pts, xC, y, Math.cos(a), Math.sin(a)) < fd/2 + 2; }));   // past a shaped edge
     const bot = s.bot ? Math.max(0, s.botD||0) : 0;
@@ -10740,8 +10834,8 @@ GT.xo = { title:'Crossover', short:'XO', credit:'passive network solved into Thi
     mode:'ts', wFs:30, wQms:4.3, wQes:0.31, wRe:3.1, wLe:0.13, wSens:90, wBox:'free', mFs:70, mQms:3, mQes:0.5, mRe:5.6, mLe:0.4, mSens:89, tFs:680, tQms:2.7, tQes:1.88, tRe:3.2, tLe:0.04, tSens:90, Wb:200, zOff:20, adj:null, half:false, f5:400, auto:true, fitSig:'', wCone:'hard', wBrk:5500, wBrkDb:12, notch:false, nL:0.12, nC:7.0, nR:10, tName:'SB Acoustics SB26ADC-C000-4', mName:'', wName:'', tChk:true, mChk:false, coil:'air16', caps:'film', tolBand:true, bafW:0, bafH:0, wX:0, wY:0, tX:0, tY:0, mX:0, mY:0, edgeR:0, tOD:100, tCut:71, tMount:'flush', tFlT:3, tBcd:88.5, tNH:4, tHD:4, tDome:26, tODest:false, mOD:120, mCut:0, mMount:'flush', mFlT:0, mBcd:0, mNH:4, mHD:4, mODest:true, f3:250, Ru:8, padU:0, invU:false, uFs:140, uQms:2.5, uQes:0.6, uRe:3.4, uLe:0.08, uSens:91, uName:'', uChk:false, uX:0, uY:0, uOD:85, uCut:0, uMount:'flush', uFlT:0, uBcd:0, uNH:4, uHD:4, uODest:true },
   action(a, s){ if(a==='fit') xoFit(s); },
   // Library drivers: a tweeter (or compression driver) sets the tweeter load and its lowest safe crossover; a woofer sets the woofer load, Re and Le
-  useDriver(r, s){ const z = r.Znom > 0 ? +r.Znom : r.Re > 0 ? Math.round(r.Re*1.25*10)/10 : 0; if(!z) return 'This driver needs its impedance (Re or nominal).';
-    const p = (r.kind==='tweeter' || r.kind==='cd' || r.minXo > 0 || r.Fs > 400) ? 't' : (s.ways >= 3 && r.kind==='mid') ? xoMidBand(r, s) : 'w';
+  useDriver(r, s, force){ const z = r.Znom > 0 ? +r.Znom : r.Re > 0 ? Math.round(r.Re*1.25*10)/10 : 0; if(!z) return 'This driver needs its impedance (Re or nominal).';
+    const p = force || ((r.kind==='tweeter' || r.kind==='cd' || r.minXo > 0 || r.Fs > 400) ? 't' : (s.ways >= 3 && r.kind==='mid') ? xoMidBand(r, s) : 'w');   // v3.87 a slot can be named
     if(p==='t'){ s.Rt = z; s.twMin = r.minXo > 0 ? Math.round(r.minXo) : r.Fs > 0 ? Math.round(2*r.Fs/10)*10 : 0; } else if(p==='m') s.Rm = z; else if(p==='u') s.Ru = z; else { s.Rw = z; if(r.Re > 0) s.Rew = +(+r.Re).toFixed(2); if(r.Le > 0) s.Lew = +(+r.Le).toFixed(2); }
     const qms = r.Qms > 0 ? +r.Qms : (r.Qts > 0 && r.Qes > r.Qts ? 1/(1/r.Qts - 1/r.Qes) : 0), cl = (k, v)=> gClampK(GT.xo, k, v);
     if(r.Fs > 0) s[p+'Fs'] = cl(p+'Fs', +(+r.Fs).toFixed(1)); if(qms > 0) s[p+'Qms'] = cl(p+'Qms', +qms.toFixed(2)); if(r.Qes > 0) s[p+'Qes'] = cl(p+'Qes', +(+r.Qes).toFixed(3)); if(r.Re > 0) s[p+'Re'] = cl(p+'Re', +(+r.Re).toFixed(2)); if(r.Le >= 0 && r.Le!=null) s[p+'Le'] = cl(p+'Le', +(+r.Le).toFixed(3));
@@ -11215,10 +11309,10 @@ function gBox(g, b, t, dDia, ports, o){ o = o || {}; if(b.shape && b.shape!=='re
   let n = 7; const py = o.portY || b.H*0.22;
   (ports||[]).forEach(p=>{ if(o.pen){ gLabel(g, n++, p.x, py + p.d/2 + 26, hd + 4); return; } const tube = new THREE.Mesh(new THREE.CylinderGeometry(p.d/2+3, p.d/2+3, p.l, 32, 1, true), new THREE.MeshStandardMaterial({ color:0x55595f, roughness:0.7, side:THREE.DoubleSide })); tube.rotation.x = Math.PI/2; tube.position.set(p.x, py, hd - p.l/2 + 2); g.add(tube); gLabel(g, n++, p.x, py + p.d/2 + 26, hd + 4); });
   if(o.slot){ const sl = o.slot, wIn = b.W - 2*t, w = Math.min(sl.w, wIn), L = Math.min(sl.L, b.D - 2*t - 10), zc = hd - t - L/2, x0 = -wIn/2 + w/2;
-    gPanelBox(g, w, t, L, x0, t + sl.h + t/2, zc, mat); gLabel(g, n++, x0, t + sl.h + t + 20, zc);
-    if(w < wIn - 1){ gPanelBox(g, t, sl.h, L, x0 + w/2 + t/2, t + sl.h/2, zc, mat); gLabel(g, n++, x0 + w/2 + t + 20, t + sl.h/2, zc); } }
-  const lo = [-hw + t, t, -hd + t], hi = [hw - t, b.hW ? t + b.hW : b.H - t, hd - t];   // v3.83 the woofer's chamber
-  if(o.fill) gStuff(g, lo, hi, o.fill, o.slot ? (x, y, z)=> !(y < t + o.slot.h + 2*t + 4 && z > hd - t - o.slot.L - 4) : null);
+    gPanelBox(g, w, t, L, x0, t + (b.wY0 || 0) + sl.h + t/2, zc, mat); gLabel(g, n++, x0, t + (b.wY0 || 0) + sl.h + t + 20, zc);
+    if(w < wIn - 1){ gPanelBox(g, t, sl.h, L, x0 + w/2 + t/2, t + (b.wY0 || 0) + sl.h/2, zc, mat); gLabel(g, n++, x0 + w/2 + t + 20, t + (b.wY0 || 0) + sl.h/2, zc); } }
+  const lo = [-hw + t, t + (b.wY0 || 0), -hd + t], hi = [hw - t, b.hW ? t + (b.wY0 || 0) + b.hW : b.H - t, hd - t];   // v3.83 the woofer's chamber
+  if(o.fill) gStuff(g, lo, hi, o.fill, o.slot ? (x, y, z)=> !(y < t + (b.wY0 || 0) + o.slot.h + 2*t + 4 && z > hd - t - o.slot.L - 4) : null);
   if(o.vol){ const geo = new THREE.BoxGeometry(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]); geo.translate(0, (lo[1] + hi[1])/2, 0); gVolume(g, geo, o.vol); }
 }
 function gPanel(g, s, kind){
@@ -12921,7 +13015,7 @@ function uiHl(t, parts){ uiHlClear(t); if(!t || !t.scene || !t.d || !t.d.box || 
   parts.forEach(p=>{
     if(p==='walls') boxAt(W, H, D, 0, H/2, 0, false);
     if(p==='air') boxAt(iw, ih, id, 0, T + ih/2, 0, true);
-    if(p==='braces'){ const B = b.br; if(B && !B.skip && B.n) B.ys.forEach(yi=> boxAt(iw, T, id, 0, T + yi, 0, true)); else boxAt(iw, 2, id, 0, T + ih/2, 0, false); }
+    if(p==='braces'){ const B = b.br; if(B && !B.skip && B.n) B.ys.forEach(yi=> boxAt(iw, T, id, 0, T + (b.wY0 || 0) + yi, 0, true)); else boxAt(iw, 2, id, 0, T + ih/2, 0, false); }
     if(p==='lining'){ const Lm = linModel(t.s), th = Lm.on ? Math.max(3, Lm.th) : 12, c = Lm.on ? Lm.cov : 'bs'; boxAt(iw, ih, th, 0, T + ih/2, -id/2 + th/2, true);
       if(c!=='back'){ boxAt(th, ih, id, -iw/2 + th/2, T + ih/2, 0, true); boxAt(th, ih, id, iw/2 - th/2, T + ih/2, 0, true); }
       if(c==='all'){ boxAt(iw, th, id, 0, T + th/2, 0, true); boxAt(iw, th, id, 0, T + ih - th/2, 0, true); } }
@@ -13276,7 +13370,7 @@ function startKit(id){ const k = START_KITS.find(x=> x.id===id); if(!k) return; 
   const lib = pane.querySelector('.sidetop [data-ovl="library"]'); if(lib){ lib.classList.add('nextstep'); lib.title = 'Next: pick your own driver here'; setTimeout(()=> lib.classList.remove('nextstep'), 6500); } document.body.classList.add('side-open'); }
 OVL.gmaths = { title:()=> (GT[window.appTab] ? GT[window.appTab].title+' maths' : 'Maths'), live:true, render(body){ const t = GT[window.appTab]; body.innerHTML = t && t.d ? `<div class="guide">${t.maths(t.d, t.s)}</div><p class="ls-src">Method: ${escH(t.credit)}.</p>` : '<div class="ovl-empty">Open a design tab first.</div>'; } };
 // ---- v3.43 maths and guide additions for the features added since v3.31 ----
-var DOC_COMMON = `<h4>Using the left menu</h4><ul><li>A row of <b>three or more choices</b> is a drop-down; two short choices stay as buttons (two long ones are a drop-down too).</li><li><b>The settings panel</b>: each heading is a card; open it to see its settings in white cards, each control on the right. A dot on a heading means a check is about that section (its warning is at the top when you open it). Point at a setting to light up its part on the model. Drag a setting's name left or right to change its number, or click the value to type. A ↺ beside a setting you changed puts just that one back. <b>Find a setting</b> at the top shows only the matching settings. Sections you leave open stay open for next time, and the ★ buttons set a typical starting point.</li><li><b>Workspace</b>: pick a step in the strip on the left (on a phone the design's name floats in a cell above the readouts; on a phone or small tablet the steps are the bar along the bottom, where tapping a step opens its panel and tapping it again, or the model behind, closes it; from Room or Crossover, Type, Drivers, Cut list and Enclosure go back to the speaker: a tap opens that step's settings, a second tap closes them) (Type, Drivers, Enclosure, Crossover, Room, Cut list, Optimise, Display) and the panel on the right shows only that step. On <b>Optimise</b> the blue Optimise button is at the top, above the checks. <b>Simple</b> / <b>All settings</b> at the top of the panel hides or shows the expert settings. Opening a section from a link or a Check moves the strip to its step. The up / down arrows on a number show when you point at it; the arrow keys work while you edit.</li><li><b>Cut-outs</b> are at the end of the Enclosure section (Baffle on Open Baffle, Shape on 3D Print).</li><li><b>Edit</b> (on the 3D view, lights up when on): drag a driver to move it, or pull a handle on a corner, edge or face to resize the model: any Sealed or Ported box (shaped ones too), the Open Baffle (width, height, and each wing's depth from the handle on its back edge) and the TL (a pull locks that dimension; two at most, so a third pull unlocks the oldest). Sizes snap to 5 mm and a see-through plane shows where the face lands; the new size sets the net volume and proportions, so everything else follows.</li><li><b>Which panel</b> (under Driver positions): on Sealed and Ported, every box shape, put any driver and the passive radiators on the front, a side or the back; on the TL the front or a side (the tweeter and midranges also the back); on the Open Baffle mount each driver from the front or from behind. The holes, the cut list and the DXF follow, and the Crossover tab hears a side driver 90° off axis, a back one from behind, and an open-baffle woofer or midrange mounted from behind inverted.</li><li><b>Driver positions</b> (after Cut-outs): Auto stacks the drivers; <b>Set / drag</b> lets you type where each goes, or press <b>Edit</b> on the 3D view (it lights up) and drag a driver on the model. It stays inside the baffle, 5 mm clear of the panels around it, and the cut list and diffraction follow.</li><li>The <b>Library</b> has <b>Drivers</b> and <b>Systems</b>: a system is a whole design you can open, save and choose to open at start (our 2-way by default). <b>Open</b> closes the Library and takes you straight to the design's tab and the step it was saved on. The GRS PT2522-4 double-sided planar waveguide is a built-in system too.</li><li>The <b>×</b> beside a driver removes it; on the starting tweeter or midrange it removes that way.</li><li><b>× on a heading</b> puts that section back to its starting settings, and Undo brings them back; it is faint when there is nothing to reset. On a link heading (Crossover, Room …) it resets the section that heading opens. Beside a chosen driver it removes the driver.</li><li>The menu is the whole app, in the order a speaker is built: <b>Speaker type</b> (the kind of speaker and how many ways; Sealed and Ported are one <b>Box</b> choice with a Sealed | Ported switch under it; with the <b>Woofer</b>, plus <b>Midrange</b> and <b>Tweeter</b> when the design has them, tucked under it; since v3.86 the Type & drivers step holds them all, in the order they sit on the front, and <b>Drivers, top to bottom</b> under Speaker type sets that order: drag a driver by its handle or use its arrows), the <b>Enclosure</b> (with its <b>Shape</b>, <b>Material</b>, <b>Stuffing</b> and <b>Bracing</b> tucked under it, the shape first), the <b>Crossover</b>, the <b>Room</b>, then the <b>Cut list</b>, <b>Display</b> and <b>Checks</b>.</li>
+var DOC_COMMON = `<h4>Using the left menu</h4><ul><li>A row of <b>three or more choices</b> is a drop-down; two short choices stay as buttons (two long ones are a drop-down too).</li><li><b>The settings panel</b>: each heading is a card; open it to see its settings in white cards, each control on the right. A dot on a heading means a check is about that section (its warning is at the top when you open it). Point at a setting to light up its part on the model. Drag a setting's name left or right to change its number, or click the value to type. A ↺ beside a setting you changed puts just that one back. <b>Find a setting</b> at the top shows only the matching settings. Sections you leave open stay open for next time, and the ★ buttons set a typical starting point.</li><li><b>Workspace</b>: pick a step in the strip on the left (on a phone the design's name floats in a cell above the readouts; on a phone or small tablet the steps are the bar along the bottom, where tapping a step opens its panel and tapping it again, or the model behind, closes it; from Room or Crossover, Type, Drivers, Cut list and Enclosure go back to the speaker: a tap opens that step's settings, a second tap closes them) (Type, Drivers, Enclosure, Crossover, Room, Cut list, Optimise, Display) and the panel on the right shows only that step. On <b>Optimise</b> the blue Optimise button is at the top, above the checks. <b>Simple</b> / <b>All settings</b> at the top of the panel hides or shows the expert settings. Opening a section from a link or a Check moves the strip to its step. The up / down arrows on a number show when you point at it; the arrow keys work while you edit.</li><li><b>Cut-outs</b> are at the end of the Enclosure section (Baffle on Open Baffle, Shape on 3D Print).</li><li><b>Edit</b> (on the 3D view, lights up when on): drag a driver to move it, or pull a handle on a corner, edge or face to resize the model: any Sealed or Ported box (shaped ones too), the Open Baffle (width, height, and each wing's depth from the handle on its back edge) and the TL (a pull locks that dimension; two at most, so a third pull unlocks the oldest). Sizes snap to 5 mm and a see-through plane shows where the face lands; the new size sets the net volume and proportions, so everything else follows.</li><li><b>Which panel</b> (under Driver positions): on Sealed and Ported, every box shape, put any driver and the passive radiators on the front, a side or the back; on the TL the front or a side (the tweeter and midranges also the back); on the Open Baffle mount each driver from the front or from behind. The holes, the cut list and the DXF follow, and the Crossover tab hears a side driver 90° off axis, a back one from behind, and an open-baffle woofer or midrange mounted from behind inverted.</li><li><b>Driver positions</b> (after Cut-outs): Auto stacks the drivers; <b>Set / drag</b> lets you type where each goes, or press <b>Edit</b> on the 3D view (it lights up) and drag a driver on the model. It stays inside the baffle, 5 mm clear of the panels around it, and the cut list and diffraction follow.</li><li>The <b>Library</b> has <b>Drivers</b> and <b>Systems</b>: a system is a whole design you can open, save and choose to open at start (our 2-way by default). <b>Open</b> closes the Library and takes you straight to the design's tab and the step it was saved on. The GRS PT2522-4 double-sided planar waveguide is a built-in system too.</li><li>The <b>×</b> beside a driver removes it; on the starting tweeter or midrange it removes that way.</li><li><b>× on a heading</b> puts that section back to its starting settings, and Undo brings them back; it is faint when there is nothing to reset. On a link heading (Crossover, Room …) it resets the section that heading opens. Beside a chosen driver it removes the driver.</li><li>The menu is the whole app, in the order a speaker is built: <b>Speaker type</b> (the kind of speaker and how many ways; Sealed and Ported are one <b>Box</b> choice with a Sealed | Ported switch under it; with the <b>Woofer</b>, plus <b>Midrange</b> and <b>Tweeter</b> when the design has them, tucked under it; since v3.86 the Type & drivers step holds them all, in the order they sit on the front, and the six-dot handle on each driver row sets that order: drag it, or focus it and use the arrow keys; since v3.87 the woofer can go anywhere too, and choosing 3 or 4-way fills an empty mid slot with a matched driver), the <b>Enclosure</b> (with its <b>Shape</b>, <b>Material</b>, <b>Stuffing</b> and <b>Bracing</b> tucked under it, the shape first), the <b>Crossover</b>, the <b>Room</b>, then the <b>Cut list</b>, <b>Display</b> and <b>Checks</b>.</li>
   <li>The picture follows the section you open: Crossover, Tweeter and Midrange show the schematic, Room shows the room, and any speaker section shows the speaker again.</li>
   <li><b>Room</b> holds all the room settings under sub-headings: Size, Surfaces & decay, Treatment, Placement, Seats & subwoofers and Early reflections.</li>
   <li><b>Ways</b>: a 1-way needs no crossover, so that section is not there. 2-way adds a tweeter, 2.5-way a second woofer that only helps the bass, 3-way a midrange. The crossover takes its woofer from the speaker design and keeps itself fitted.</li>
@@ -13398,7 +13492,7 @@ wing depth = (distance back) / cos(wing angle) / (taper at half height)</div><p>
 docWrap('xo', (d, s)=> `<div class="mth"><h4>Drivers off the front panel (v3.68)</h4><div class="formula">on a side (any box, the TL):  H × 2·J₁(ka)/ka,  ka = 2πf·a/c,  a = cone or dome radius
 on the back:  H × 2·J₁(ka)/ka × 1/(1 + jf/f_bs),  f_bs = 115 / (front width in m)
 open baffle, woofer or midrange mounted from behind:  H × (−1)</div><p>Which panel (Sealed, Ported, TL) and Mounted from (Open Baffle) set this per driver; the fit and the sum use it.</p></div>`);
-var TL_GUIDE = `<ul><li><b>2, 3 and 4-way</b> (v3.83): the tweeter and mids sit at the top of the front, in the order set under <b>Speaker type → Drivers, top to bottom</b>; if they do not fit above the woofer, a note says how far to lower it (Driver height). A midrange needs its own sealed box behind it (a pod or a divided-off top section), not the line.</li><li><b>Driver data</b>: enter Vas, Qes and Re (or Use a Library driver). Since v3.56 the line is solved from them, so the response shows the real peaks and dips of this line.</li><li><b>Tune</b> the line to the driver's Fs or a little below: the line is a quarter wavelength long at the tuning frequency, so a 32 Hz line is about 2.6 m of folded path. The <b>Line length</b> box beside the tuning shows that length; type a length and the tuning is set to build it.</li>
+var TL_GUIDE = `<ul><li><b>2, 3 and 4-way</b> (v3.83): the drivers sit on the front in the order set by the six-dot handles under <b>Type & drivers</b>, above and below the woofer; the woofer moves up or down just enough to make room (v3.87), and a note says if the front is too short for them all. A midrange needs its own sealed box behind it (a pod or a divided-off top section), not the line.</li><li><b>Driver data</b>: enter Vas, Qes and Re (or Use a Library driver). Since v3.56 the line is solved from them, so the response shows the real peaks and dips of this line.</li><li><b>Tune</b> the line to the driver's Fs or a little below: the line is a quarter wavelength long at the tuning frequency, so a 32 Hz line is about 2.6 m of folded path. The <b>Line length</b> box beside the tuning shows that length; type a length and the tuning is set to build it.</li>
 <li><b>Start area</b> about 1.0–1.6 × the cone area, tapering to roughly 0.3–0.7 × at the mouth: the taper smooths the line's own resonances (the air-volume colour shows whether the start area suits the driver).</li>
 <li><b>Drivers</b> with Qts about 0.3–0.5 and a low Fs suit lines; high-Qts drivers give a boomy peak at the tuning.</li>
 <li><b>Stuffing</b>: light fibre in the first third of the line damps the 3rd and 5th harmonics and slows the sound, so the line is built shorter for the same tuning. Add it a little at a time and listen or measure. <b>Fill at the mouth end</b> lets the fill fall off along the line: 30–60 % (heavier at the driver, lighter toward the mouth) is the usual way to tame the upper modes while keeping the bass.</li><li><b>Driver checks</b>: the Checks flag driver data that does not add up (a Vas in the wrong units, Qts above Qes) and a driver whose Qts is too low or too high for a line, with its EBP and the box types it suits; <b>See which box suits it</b> compares them for this driver.</li>
@@ -13961,7 +14055,7 @@ function flowInit(){
       <div class="seg waysel" role="tablist" aria-label="Ways">${FLOW_WAYS.map(([v, l])=> `<button type="button" role="tab" data-w="${v}">${l}</button>`).join('')}</div><div class="flow-say"></div><div class="drv-order" hidden></div></div>`);
     ty.querySelectorAll('.typesel button').forEach(b=> b.addEventListener('click', ()=> flowType(b.dataset.sel)));
     ty.querySelectorAll('.boxkind button').forEach(b=> b.addEventListener('click', ()=>{ const t = ty.querySelector(`.typesel [data-sel="${b.dataset.bk}"]`); if(t) t.click(); }));   // v3.75
-    ty.querySelectorAll('.waysel button').forEach(b=> b.addEventListener('click', ()=>{ if(!b.disabled) flowSetWays(+b.dataset.w); }));
+    ty.querySelectorAll('.waysel button').forEach(b=> b.addEventListener('click', ()=>{ if(!b.disabled){ const w0 = FLOW.ways; flowSetWays(+b.dataset.w); drvAutoMatch(w0); } }));   // v3.87 matched drivers for a new 3 or 4-way
     const top = sp.querySelector(':scope > .sidetop'); if(top) top.after(ty); else sp.prepend(ty);
     if(['sealed','ported','tl','print'].includes(id)){ const m = flowSec('mat', 'Material', `<div class="field"><div class="seg grpsel matsel" role="tablist" aria-label="Enclosure material"><button type="button" role="tab" data-mat="sheets">Sheets</button><button type="button" role="tab" data-mat="print">3D Print</button></div></div>`);
       m.querySelectorAll('[data-mat]').forEach(b=> b.addEventListener('click', ()=> encMaterial(b.dataset.mat))); ty.after(m); }

@@ -2,6 +2,15 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v3.87 — 2026-12-08
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Type & drivers: the separate Drivers, top to bottom list is gone. Each driver row now has a six-dot handle on its left: drag it up or down (or focus it and use the arrow keys) to change the order on the front.
+- Any driver can go anywhere, the woofer included: woofer on top, tweeter at the bottom, or anything between. Boxes move the woofer chamber (with its port, slot, braces and stuffing) up or down and stack the other chambers above and below it; the line and the open baffle make room for drivers above and below the woofer.
+- Transmission line and open baffle 3 and 4-way: the drivers no longer overlap. The line lowers or raises the woofer just enough to fit the others, and the open baffle grows if it must; a note says if the front is simply too short.
+- Choosing 3-way or 4-way now fills an empty midrange (and upper mid) with a driver that suits the woofer: sensitivity close to it and a size that fits the band, from a small built-in set (SB Acoustics SB12NRX25-4, SB12MNRX25-4, SB15NRXC30-8 and SB65WBAC25-4; Dayton RS100-4, from the makers' data sheets) plus your Library mids. A driver you already chose is kept. A note under Speaker type says what was picked.
+
 ## v3.86 — 2026-12-08
 
 Requested by Dean Hawes · built by Claude (Anthropic)
