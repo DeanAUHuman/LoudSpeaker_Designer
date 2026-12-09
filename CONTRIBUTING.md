@@ -13,7 +13,7 @@ Thanks for helping. The most useful contributions are:
 2. Add or extend a check with `tAdd(...)` in the test battery for every feature or fix. Never delete a check or loosen a limit to make a run pass. If a check is wrong, say why in the pull request.
 3. Update the tab's **Maths** and **Guide** text in the same change.
 4. Add a `CHANGELOG` entry, bump `APP_VERSION` and the header version together, and run `npm run changelog`.
-5. Run `npm test` and `npm run test:browser`. Both must pass. Also look at the app at phone width (375 px) and on a wide screen.
+5. Keep to the style rules in `STYLE.md` (the battery checks them). Run `npm test` and `npm run test:browser`. Both must pass. Also look at the app at phone width (375 px) and on a wide screen.
 6. Open a pull request describing what changed and how you checked it.
 
 ## Style

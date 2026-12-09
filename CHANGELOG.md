@@ -2,6 +2,19 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.388 — 2026-12-09
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Version numbers now start at 0.3xx, and the app says beta: every model here is built from published maths and makers' data, but no design from it has yet been built and measured. 0.388 follows 3.87.
+- 3D print: a new Square-edge box (now the default) takes the woofer, midrange and tweeter on its flat front, in the order set under Type & drivers, with every hole in the print and every driver in the model; the rounded and tapered boxes do the same. Curved shapes hold one driver and say so, with a one-tap switch to the box.
+- 3D print: switching between sheets and the print keeps your woofer, and the print is sized for it. Size (Compact, Balanced, Max bass or Custom) replaces the Compact section. Flared port is no longer in the shape list.
+- Show / hide switches sit on the headings whose part is drawn (Box air colour, Stuffing or Lining, the woofer row for the drivers) and say Show or Hide when you point at them; they left Display. Ported lining is now drawn as light blue panels on the walls it covers, and listed in the cut list.
+- Crossover drawing: each value sits inside its part, wires stop at every part, and 3-way and up get one row per driver.
+- One look everywhere: sentence case (no capitals) for titles, headings, tabs, menus and windows; numbers and drop-downs centred; heading summaries centred and clipped on one line; section reset is a ↺ inside the card; arrows 25 % bigger; a smaller Optimise (Optimised ✓); Reset view is the ↻ icon; Edit in green; Type & drivers tidied (no × on driver rows, the auto-pick note in an i, Box in the type list).
+- Phones: number boxes open the number pad; readouts that do not fit across the 3D view are hidden instead of running off the edge. Passive radiator: the face it sits on is right under Port type.
+- Tests: new cross-checks that what the menu says is what the model, the print and the drawing show (every driver on every speaker type, every show / hide switch, crossover wires, phone readouts, lining, the print box), and style-rule checks on every view. Rewritten to the new spec: b1.display, b11.drvswitch, print.ui, b5.layout, v380.cards and v384.splash.
+
 ## v3.87 — 2026-12-08
 
 Requested by Dean Hawes · built by Claude (Anthropic)
