@@ -1,6 +1,6 @@
 # Testing: what the battery proves, and what it doesn't
 
-The app carries its own test battery (click the app name → **Test**, or `npm run test:browser`). In v0.388 it has 348 checks in four groups: Maths, Structure, Visual and Function. A full run takes about 70 seconds in headless Chromium.
+The app carries its own test battery (click the app name → **Test**, or `npm run test:browser`). In v0.389 it has 353 checks in four groups: Maths, Structure, Visual and Function. A full run takes about 70 seconds in headless Chromium.
 
 ## Review (v0.388)
 

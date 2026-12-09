@@ -1274,7 +1274,7 @@ body.ws[data-ws-step="checks"] .sidepane > .optbox .optbtn{font-size:16px;paddin
     <svg class="spl-spk" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="var(--panel)" stroke="var(--border)" stroke-width="2"/>
       <g class="spl-cone"><circle cx="48" cy="48" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><circle cx="48" cy="48" r="26" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".45"/><circle cx="48" cy="48" r="11" fill="var(--accent)"/></g>
       <circle cx="10" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="86" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="10" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="86" r="2.2" fill="var(--text-faint)"/></svg></div>
-  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.388 beta</div>
+  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.389 beta</div>
 </div>
 <script>document.documentElement.setAttribute('data-theme', 'dark');   /* v3.84 dark from the first frame (a saved light choice applies as the app loads) */
 setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s.dataset.done){ s.dataset.done = '1'; s.classList.add('out'); setTimeout(function(){ s.hidden = true; }, 450); } }, 12000);   /* v3.84 never left up if the app stalls */</script>
@@ -1284,7 +1284,7 @@ setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s
     <div class="hbrand">
       <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10v4h3l5 4V6L6 10H3z" fill="var(--accent)"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
-        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.388<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.388<span class="bn-beta">beta</span></span></span>
+        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.389<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.389<span class="bn-beta">beta</span></span></span>
         <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
       </button>
       <div class="hmenu" id="hm-menu" role="menu" hidden>
@@ -1920,10 +1920,10 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '0.388';
+const APP_VERSION = '0.389';
 const APP_KEY = 'lsd-app';
-const APP = { grid:true, gridOpacity:0.5, flags:{}, showNums:false, showStuff:true, showVol:true, showField:false, showMap:false, mapF:40, showDrv:true, units:'metric' };
-try{ const o = JSON.parse(lsdLS.getItem(APP_KEY)||'{}'); if(typeof o.grid==='boolean') APP.grid = o.grid; ['showNums','showStuff','showVol','chkMin'].forEach(k=>{ if(typeof o[k]==='boolean') APP[k] = o[k]; }); if(typeof o.chkH==='number' && o.chkH >= 0 && o.chkH < 3000) APP.chkH = o.chkH; if(typeof o.gridOpacity==='number' && o.gridOpacity>=0.05 && o.gridOpacity<=1) APP.gridOpacity = o.gridOpacity; if(o.flags && typeof o.flags==='object') Object.keys(o.flags).forEach(k=>{ if(typeof o.flags[k]==='boolean') APP.flags[k] = o.flags[k]; }); }catch(e){}
+const APP = { grid:false, gridOpacity:0.5, flags:{}, showNums:false, showStuff:true, showVol:true, showField:false, showMap:false, mapF:40, showDrv:true, units:'metric' };
+try{ const o = JSON.parse(lsdLS.getItem(APP_KEY)||'{}'); if(typeof o.grid==='boolean') APP.grid = o.grid; ['showNums','showStuff','showVol','showDrv','showParts','chkMin'].forEach(k=>{ if(typeof o[k]==='boolean') APP[k] = o[k]; }); if(typeof o.chkH==='number' && o.chkH >= 0 && o.chkH < 3000) APP.chkH = o.chkH; if(typeof o.gridOpacity==='number' && o.gridOpacity>=0.05 && o.gridOpacity<=1) APP.gridOpacity = o.gridOpacity; if(o.flags && typeof o.flags==='object') Object.keys(o.flags).forEach(k=>{ if(typeof o.flags[k]==='boolean') APP.flags[k] = o.flags[k]; }); }catch(e){}
 function appGrids(){ const g = [window.gridHelper]; try{ g.push(mGrid); }catch(e){} try{ Object.keys(GT).forEach(k=>{ if(GT[k].grid) g.push(GT[k].grid); }); }catch(e){} return g.filter(Boolean); }
 function appApply(){
   if(typeof state!=='undefined') state.showGrid = APP.grid;
@@ -6049,6 +6049,12 @@ function toolBtn(tools, label, fn, cls){ const b = document.createElement('butto
 
 // ---------------- CHANGELOG (newest first; add an entry with every release) ----------------
 const CHANGELOG = [
+  { v:'0.389', date:'2026-12-09', req:WHO_REQ, by:WHO_BUILT, items:[
+    'Still a beta. Material now comes first on every enclosure, with its thickness: the board thickness on sheet boxes, the wall and front plate on the 3D print. The print reads like a sheet box: Material, Box, Shape, Port, Lining, Printing, Cut-outs. The group labels are gone.',
+    '3D print: the old Stuffing (None / Some / Full) is now Lining, as on a sheet box: pick the material, thickness and walls; it is drawn as light blue panels (a thin layer inside a curved shape), it sizes the box, and it is in the parts list. Older designs move over by themselves.',
+    '3D print: a show / hide switch on the Printing heading shows the printed parts in their colours or the shape as one piece. The print starts as one piece (Split into printable parts is off), so you can split it your own way; switch it on to have the app cut it to fit your printer.',
+    'The floor grid starts off, and the app remembers whether you turned it on.',
+    'Click Display a second time to go back to the step you were on.' ] },
   { v:'0.388', date:'2026-12-09', req:WHO_REQ, by:WHO_BUILT, items:[
     'Version numbers now start at 0.3xx, and the app says beta: every model here is built from published maths and makers\' data, but no design from it has yet been built and measured. 0.388 follows 3.87.',
     '3D print: a new Square-edge box (now the default) takes the woofer, midrange and tweeter on its flat front, in the order set under Type & drivers, with every hole in the print and every driver in the model; the rounded and tapered boxes do the same. Curved shapes hold one driver and say so, with a one-tap switch to the box.',
@@ -6828,10 +6834,11 @@ tAdd('Function','rm.order','Roadmap: open ideas first, built ideas last and grey
     const okOrder = !doneRows.length || firstDone > lastOpen, grey = !doneRows.length || parseFloat(getComputedStyle(doneRows[0]).opacity) < 0.8;
     return res(okOrder && grey && btns.includes('Build now') && btns.includes('Build later') && (b.querySelector('#rm-all') || /Everything on the list is built/.test(b.textContent)), `${doneRows.length} built at the bottom${grey ? ' (grey)' : ' NOT grey'}, order ${okOrder ? 'ok' : 'wrong'}, buttons ${btns.slice(0,3).join(' / ')}`, '#ovl-body'); }
   finally{ if(prev) openOvl(prev); else closeOvl(); } });
-tAdd('Function','print.export','3D Print: current design exports a valid STL, STEP and parts zip', ()=>{ const t = GT.print, d = t.compute(t.s); if(!d.ok) return res(true, 'no valid shape right now ('+d.err+')');
+tAdd('Function','print.export','3D Print: current design exports a valid STL, STEP and parts zip; as one piece it is closed, and split (v0.389: Split is off by default) every part is closed and fits the plate', ()=>{ const t = GT.print, d = t.compute(t.s); if(!d.ok) return res(true, 'no valid shape right now ('+d.err+')');
   const u = PC.stl(d.G.mesh, 'x'), n = new DataView(u.buffer).getUint32(80, true), st = PC.step(d.G.mesh, 'x'), z = PC.zip(d.parts.map((p, i)=> ({ name:'p'+i+'.stl', data:PC.stl(p.m, 'p') })));
-  const ok = u.length===84+50*n && st.includes('CLOSED_SHELL') && new DataView(z.buffer).getUint32(0, true)===0x04034b50 && d.parts.every(p=> p.closed && p.fit);
-  return res(ok, `${n} triangles, ${d.parts.length} part(s), STEP ${(st.length/1e6).toFixed(1)} MB, all parts closed and fit: ${d.parts.every(p=> p.closed && p.fit)}`, '#print-sidebar'); });
+  const ds = t.s.split ? d : t.compute(Object.assign({}, t.s, { split:true })), fitOk = ds.ok && ds.parts.every(p=> p.closed && p.fit) && d.parts.every(p=> p.closed);
+  const ok = u.length===84+50*n && st.includes('CLOSED_SHELL') && new DataView(z.buffer).getUint32(0, true)===0x04034b50 && fitOk;
+  return res(ok, `${n} triangles, ${d.parts.length} part(s)${t.s.split ? '' : ' (one piece; split: ' + ds.parts.length + ')'}, STEP ${(st.length/1e6).toFixed(1)} MB, all parts closed and fit when split: ${fitOk}`, '#print-sidebar'); });
 tAdd('Structure','gt.keys','No two controls on a design tab share a setting name', ()=>{ const bad = []; Object.keys(GT).forEach(id=>{ const seen = {}; GT[id].sections.forEach(sec=> sec.f.forEach(f=>{ if(seen[f.k]) bad.push(id+'.'+f.k); seen[f.k] = 1; })); }); return res(!bad.length, bad.length ? 'shared: '+bad.join(', ') : 'all unique'); });
 tAdd('Structure','log','Caught problems are logged for debugging', ()=>{ const n = window.LSD_LOG.length; window.lsdLog('self-test', new Error('test entry'), true); const ok = window.LSD_LOG.length===n+1 && window.LSD_LOG[n].msg==='test entry'; window.LSD_LOG.pop(); return res(ok, ok ? 'log works ('+n+' entries)' : 'log missing'); });
 // ---- v3.22 checks ----
@@ -6949,14 +6956,14 @@ tAdd('Function','flow.header','The header shows no design tabs, and every design
     const hs = $('hsum'); if(!hs || !hs.textContent.trim()) msg.push('no design summary in the header'); }
   finally{ setAppTab(keep); }
   return res(!msg.length, msg.join('; ') || 'no tabs in the header; 10 designs and views open', 'header'); });
-tAdd('Function','gt.marks','Box tabs: numbered panels, light-blue stuffing and a coloured air volume follow their switches', ()=>{ const keep = { n:APP.showNums, st:APP.showStuff, v:APP.showVol }, msg = [];
-  const scan = (id, over)=>{ const t = GT[id], sx = Object.assign({}, t.defaults, over), d = t.compute(sx), g = new THREE.Group(); t.draw(g, d, sx); const lab = [], o = { lab, pts:null, vol:null }; g.traverse(c=>{ if(c.userData.label) lab.push(c.userData.label); if(c.userData.stuffing) o.pts = c; if(c.userData.volume) o.vol = c; }); o.d = d; return o; };
+tAdd('Function','gt.marks','Box tabs: numbered panels, light-blue stuffing or lining (the 3D print\'s is lining, v0.389) and a coloured air volume follow their switches', ()=>{ const keep = { n:APP.showNums, st:APP.showStuff, v:APP.showVol }, msg = [];
+  const scan = (id, over)=>{ const t = GT[id], sx = Object.assign({}, t.defaults, over), d = t.compute(sx), g = new THREE.Group(); t.draw(g, d, sx); const lab = [], o = { lab, pts:null, vol:null, lin:null }; g.traverse(c=>{ if(c.userData.label) lab.push(c.userData.label); if(c.userData.stuffing) o.pts = c; if(c.userData.lining) o.lin = c; if(c.userData.volume) o.vol = c; }); o.d = d; return o; };
   try{ APP.showNums = APP.showStuff = APP.showVol = true;
     const a = scan('sealed', { fill:'some', vbMode:'qtc', Qtc:0.707 }); if([1,2,3,4,5,6].some(n=> !a.lab.includes(n))) msg.push('sealed panels '+a.lab.join(','));
     if(!a.pts || a.pts.material.color.getHex()!==0x8fd3ff) msg.push('sealed stuffing missing or not light blue'); if(!a.vol || a.vol.userData.volume!=='good') msg.push('Qtc 0.707 box not green ('+(a.vol && a.vol.userData.volume)+')');
     const tiny = scan('sealed', { vbMode:'vb', Vb:3, fill:'none' }); if(tiny.pts) msg.push('stuffing drawn with no stuffing'); if(!tiny.vol || tiny.vol.userData.volume!=='bad') msg.push('a far too small box is not red');
     const p = scan('ported', { pType:'slot', sH:40, sW:0 }); if(!p.lab.includes(7)) msg.push('slot shelf not numbered'); const ob = scan('ob', { Nd:2, wing:80 }); if(![1,2,3].every(n=> ob.lab.includes(n))) msg.push('open baffle parts '+ob.lab.join(','));
-    const pr = scan('print', { shape:'sphere', fill:'some', vent:'none', split:true, plate:'small', D:260, det:'lo' }); if(pr.lab.length !== pr.d.parts.length) msg.push(`print: ${pr.lab.length} numbers for ${pr.d.parts.length} parts`); if(!pr.pts || !pr.vol) msg.push('print stuffing / volume missing');
+    const pr = scan('print', { shape:'sphere', linMat:'dacron', linT:25, linC:'all', lining:'lined', vent:'none', split:true, plate:'small', D:260, det:'lo' }); if(pr.lab.length !== pr.d.parts.length) msg.push(`print: ${pr.lab.length} numbers for ${pr.d.parts.length} parts`); if(!pr.lin || !pr.vol) msg.push('print lining / volume missing'); if(pr.pts) msg.push('print still draws the old stuffing');
     APP.showNums = APP.showStuff = APP.showVol = false; const off = scan('sealed', { fill:'full' }); if(off.lab.length || off.pts || off.vol) msg.push('still drawn with the switches off');
   } finally{ APP.showNums = keep.n; APP.showStuff = keep.st; APP.showVol = keep.v; }
   return res(!msg.length, msg.length ? msg.join('; ') : 'numbers, stuffing and volume colour all follow the switches'); });
@@ -7048,12 +7055,12 @@ tAdd('Function','tl.vcube','The view cube shows the face the camera is looking a
       if(want!==got) bad.push(`${want} shown as ${got}`); }); }
   finally{ camera.position.copy(keep); controls.update(); updateViewCube(); }
   return res(!bad.length, bad.join('; ') || 'shows the right face from five directions', '#vcube-wrap'); });
-tAdd('Structure','gt.cabinet','Menu order on every design: Speaker type, Driver, the box (Box, Port, Lining or Stuffing; the line on a TL), then building it (Material, Shape, Bracing, Cut-outs, Driver positions), Limits & graph, Room, Cut list, Display, Checks, then Optimise; nothing nested; main headings only (v3.80)', ()=>{ const bad = [], keep = window.appTab;
+tAdd('Structure','gt.cabinet','Menu order on every design: Speaker type, Driver, Material (v0.389, first), the box (Box, Port, Lining or Stuffing; the line on a TL), then Shape, Bracing, Cut-outs, Driver positions, Limits & graph, Room, Cut list, Display, Checks, then Optimise; the 3D print reads Material, Box, Shape, Port, Lining, Printing, Cut-outs; nothing nested; main headings only', ()=>{ const bad = [], keep = window.appTab;
   try{ FLOW_SPK.forEach(id=>{ setAppTab(id); const sp = flowPane(id), secs = [...sp.children].filter(x=> x.matches('section.grp') && x.style.display!=='none' && !x.hidden), T = secs.map(flowTitle), at = n=> T.indexOf(n), box = ['sealed','ported','tl','print'].includes(id);
       if(T[0]!=='Speaker type') bad.push(id + ': starts with ' + T[0]); if(T[T.length-1]!=='Checks') bad.push(id + ': ends with ' + T[T.length-1]);
       const ob = secs[secs.length-1].nextElementSibling; if(!ob || !ob.matches('.optbox') || !ob.querySelector('.optbtn')) bad.push(id + ': no Optimise button under Checks');
       if(at('Room') < 0 || at('Room') > Math.max(at('Cut list'), at('Parts list'))) bad.push(id + ': Room not before the cut list');
-      if(box){ const exp = id==='tl' ? ['Line tuning','Stuffing','Material','Enclosure'] : id==='print' ? ['Material','Shape'] : id==='sealed' ? ['Box','Stuffing','Material','Shape','Bracing','Cut-outs','Driver positions','Limits & graph'] : ['Box','Port','Lining','Material','Shape','Bracing','Cut-outs','Driver positions','Limits & graph'];
+      if(box){ const exp = id==='tl' ? ['Material','Line tuning','Stuffing','Enclosure'] : id==='print' ? ['Material','Box','Shape','Port','Lining','Printing','Cut-outs'] : id==='sealed' ? ['Material','Box','Stuffing','Shape','Bracing','Cut-outs','Driver positions','Limits & graph'] : ['Material','Box','Port','Lining','Shape','Bracing','Cut-outs','Driver positions','Limits & graph'];
         if(at('Driver')!==1 || exp.some((n, i)=> at(n)!==2 + i) || secs.some(x=> x.classList.contains('flow-sub') && x.dataset.par==='enc')) bad.push(id + ': order is ' + T.slice(0, 2 + exp.length).join(', ')); } else if(at('Material') >= 0) bad.push(id + ': has Material');
       if(id==='ob' && at('Driver')!==1) bad.push('ob: Driver not second');
       const sub = [...sp.querySelectorAll('h1, h3, h4, h5, .selhead')].filter(x=> x.offsetParent); if(sub.length) bad.push(id + ': ' + sub.length + ' sub-heading(s), e.g. ' + sub[0].textContent.trim().slice(0, 20));
@@ -7118,9 +7125,9 @@ tAdd('Function','b1.hud','Readouts are coloured by status, a red or yellow one o
 tAdd('Maths','b1.defaults','Every starting design opens without a red problem (Sealed and Ported without any warning)', ()=>{ const bad = []; Object.keys(GT).forEach(id=>{ const t = GT[id], s = Object.assign({}, t.defaults), d = t.compute(s), n = t.notes ? t.notes(d, s) : [];
     const red = n.filter(x=> x[0]==='bad'), warn = n.filter(x=> x[0]==='warn'); if(red.length) bad.push(id + ': ' + red[0][1].slice(0, 40)); if(['sealed','ported'].includes(id) && warn.length) bad.push(id + ' warns: ' + warn[0][1].slice(0, 40)); });
   return res(!bad.length, bad.join('; ') || 'no red anywhere at the start'); });
-tAdd('Structure','b1.display','Show / hide switches only where they apply (v0.388: on the headings, not in Display): Box and Stuffing or Lining on Sealed, Ported and the 3D print, the woofer row on every speaker; Ported port in mm; the TL placeholder and second Library button are hidden', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll();
+tAdd('Structure','b1.display','Show / hide switches only where they apply (v0.388: on the headings, not in Display): Box and Stuffing or Lining on Sealed, Ported and the 3D print, Printing on the print (v0.389), the woofer row on every speaker; Ported port in mm; the TL placeholder and second Library button are hidden', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll();
   try{ Object.keys(GT).forEach(id=>{ const p = GT[id].pane; if(p.querySelector('.sidepane [data-app="showStuff"], .sidepane [data-app="showVol"], .sidepane [data-app="showDrv"]')) bad.push(id + ': still in Display'); });
-    const want = { sealed:['showVol','showStuff','showDrv'], ported:['showVol','showStuff','showDrv'], print:['showStuff showVol','showDrv'], ob:['showDrv'], esl:[], planar:[] };
+    const want = { sealed:['showVol','showStuff','showDrv'], ported:['showVol','showStuff','showDrv'], print:['showVol','showStuff','showParts','showDrv'], ob:['showDrv'], esl:[], planar:[] };
     Object.keys(want).forEach(id=>{ if(id==='print'){ flowType('sealed'); encMaterial('print'); } else { if(FLOW.spk==='print') encMaterial('sheets'); flowType(id); } if(window.appTab!==id) return; flowTags(); const sp = flowPane(id), got = [...sp.querySelectorAll('.h2-eye')].map(e=> e.dataset.keys);
       want[id].forEach(k=>{ if(!got.includes(k)) bad.push(id + ': no ' + k + ' switch'); }); got.forEach(k=>{ if(!want[id].includes(k)) bad.push(id + ': stray ' + k + ' switch'); }); }); }
   finally{ try{ if(FLOW.spk==='print') encMaterial('sheets'); }catch(e){} back(); keepAll(); setAppTab(keep); }
@@ -7428,7 +7435,7 @@ const flowTitles = id=> [...flowPane(id).children].filter(x=> x.matches('section
 tAdd('Function','flow.ways','Ways: a 1-way has no Crossover; 2-way adds the Tweeter (its own settings, v3.83) and Crossover; 3-way adds Midrange; 2.5-way adds a bass woofer; panels are 1-way and horns 2 or 3', ()=>{ const back = flowTestKeep(), msg = [];
   try{ setAppTab('sealed'); flowSetWays(1); let T = flowTitles('sealed'); if(T.some(x=> /Crossover|Tweeter|Midrange/.test(x))) msg.push('1-way shows ' + T.filter(x=> /Crossover|Tweeter|Midrange/.test(x)).join(', ')); if(!T.includes('Driver')) msg.push('1-way: no Driver section');
     flowSetWays(2); T = flowTitles('sealed'); const at = n=> T.indexOf(n);
-    if(!(at('Tweeter')===1 && at('Woofer')===2 && at('Box')===3 && at('Stuffing')===4 && at('Driver chambers')===5 && at('Material')===6 && at('Shape')===7 && at('>Crossover') > at('Shape') && at('>Room') > at('>Crossover'))) msg.push('2-way order: ' + T.join(', '));
+    if(!(at('Tweeter')===1 && at('Woofer')===2 && at('Material')===3 && at('Box')===4 && at('Stuffing')===5 && at('Driver chambers')===6 && at('Shape')===7 && at('>Crossover') > at('Shape') && at('>Room') > at('>Crossover'))) msg.push('2-way order: ' + T.join(', '));
     if(GT.xo.s.ways!==2 || GT.xo.s.half) msg.push('2-way not sent to the crossover');
     flowSetWays(3); T = flowTitles('sealed'); if(!(T.indexOf('Tweeter')===1 && T.indexOf('Midrange')===2 && T.indexOf('Woofer')===3)) msg.push('3-way order: ' + T.slice(0, 5).join(', ')); if(GT.xo.s.ways!==3) msg.push('3-way not sent to the crossover');
     flowSetWays(2.5); T = flowTitles('sealed'); if(T.includes('Midrange') || T.includes('>Midrange')) msg.push('2.5-way shows a Midrange'); if(!GT.xo.s.half || GT.xo.s.ways!==2) msg.push('2.5-way not sent to the crossover'); else { const d = GT.xo.compute(GT.xo.s); if(!d.net.some(n=> n.half) || !d.w2) msg.push('no bass woofer in the 2.5-way network'); if(!GT.xo.cut(d, GT.xo.s).some(r=> /^Bass woofer L1/.test(r.part))) msg.push('no bass-woofer coil in the parts list'); }
@@ -7733,16 +7740,16 @@ tAdd('Function','v364.face','Side and back mounting: a tweeter on the left side 
     if(!t.cut(t.d, t.s).some(r=> /^2 · Back · Woofer/.test(r.part))) bad.push('no back woofer row');
   } finally{ back(); keepAll(); setAppTab(keepTab); }
   return res(!bad.length, bad.join('; ') || det); });
-tAdd('Function','v365.nest','Menu nesting: the drivers sit under Speaker type below the ways; the box sections stand side by side (v3.80: Material, then Shape after the box, nothing nested under an Enclosure, folding one never hides another)', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, bad = []; let det = '';
+tAdd('Function','v365.nest','Menu nesting: the drivers sit under Speaker type below the ways; the box sections stand side by side (v0.389: Material first, then the box, then Shape; nothing nested under an Enclosure, folding one never hides another)', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, bad = []; let det = '';
   try{ setAppTab('sealed'); flowSetWays(2); flowBuild(); const sp = flowPane('sealed'), kids = [...sp.querySelectorAll(':scope > section.grp')].filter(x=> x.style.display!=='none'), T = kids.map(flowSecT), at = n=> T.indexOf(n), sec = n=> kids[at(n)];
     if(!(at('Tweeter')===at('Speaker type') + 1 && at('Woofer')===at('Tweeter') + 1)) bad.push('drivers not under Speaker type: ' + T.join(', '));
     ['Woofer','Tweeter'].forEach(n=>{ const x = sec(n); if(!x || !x.classList.contains('flow-sub') || x.dataset.par!=='type') bad.push(n + ' not nested'); });
-    if(!(at('Material') > at('Box') && at('Shape')===at('Material') + 1)) bad.push('Material / Shape not after the box: ' + T.join(', '));
+    if(!(at('Material')===at('Woofer') + 1 && at('Box')===at('Material') + 1 && at('Shape') > at('Stuffing') && at('Stuffing') > at('Box'))) bad.push('Material not first, or Shape not after the box: ' + T.join(', '));
     const ty = sp.querySelector(':scope > section[data-flow="type"]'), ways = ty.querySelector('.waysel'), wf = sec('Woofer'); if(ways && wf && !(ways.compareDocumentPosition(wf) & Node.DOCUMENT_POSITION_FOLLOWING)) bad.push('Woofer above the ways');
     if(sp.querySelector(':scope > section.flow-sub[data-par="enc"]')) bad.push('a section is still nested under the Enclosure'); wsGo('main'); const enc = sec('Box'), mat = sec('Material'), wasE = enc.classList.contains('collapsed'), wasM = mat.classList.contains('collapsed');
     enc.classList.add('collapsed'); mat.classList.add('collapsed'); flowNestOpen(FLOW_NEST_OBS.takeRecords()); if(!mat.offsetParent) bad.push('folding Box hides Material'); enc.classList.toggle('collapsed', wasE); mat.classList.toggle('collapsed', wasM);
     setAppTab('tl'); flowBuild(); const TT = [...flowPane('tl').querySelectorAll(':scope > section.grp')].filter(x=> x.style.display!=='none').map(flowSecT), e = TT.indexOf('Enclosure');
-    if(!(TT[e - 1]==='Material' && TT.indexOf('Stuffing') < TT.indexOf('Material') && TT.indexOf('Line tuning') < TT.indexOf('Stuffing'))) bad.push('TL: ' + TT.join(', ')); else det = 'drivers nested; sealed and TL side by side'; }
+    if(!(TT[e - 1]==='Stuffing' && TT.indexOf('Line tuning')===TT.indexOf('Material') + 1 && TT.indexOf('Line tuning') < TT.indexOf('Stuffing') && TT.indexOf('Material') >= 0)) bad.push('TL: ' + TT.join(', ')); else det = 'drivers nested; sealed and TL side by side'; }
   finally{ back(); keepAll(); setAppTab(keepTab); }
   return res(!bad.length, bad.join('; ') || det); });
 tAdd('Function','v365.edit','Edit on the 3D view: Sealed, Ported, Open Baffle and the TL have it; it lights up when on, and a driver only drags while it is on', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, bad = []; let det = '';
@@ -7996,8 +8003,8 @@ tAdd('Function','v375.box','Sealed and Ported are one Box choice in the Speaker 
       kind().querySelector('[data-bk="sealed"]').click(); if(FLOW.spk!=='sealed') bad.push('the switch did not go back to Sealed'); det = 'one Box option, switch flips Sealed / Ported, Box reopens the last kind'; } }
   finally{ back(); keepAll(); setAppTab(keepTab); }
   return res(!bad.length, bad.join('; ') || det, '.boxkind'); });
-tAdd('Structure','v375.shape','Building it starts with Material, then Shape (v3.80), after the box sections on Sealed and Ported, and the baffle shape is the first setting of the Open Baffle\'s Baffle', ()=>{ const bad = [], keep = window.appTab;
-  try{ ['sealed','ported'].forEach(id=>{ setAppTab(id); flowBuild(); const T = [...flowPane(id).querySelectorAll(':scope > section.grp')].filter(x=> x.style.display!=='none').map(flowSecT), e = T.indexOf('Material'); if(!(e > T.indexOf('Box') && T[e + 1]==='Shape')) bad.push(id + ': ' + T.slice(e - 1, e + 2).join(', ')); });
+tAdd('Structure','v375.shape','Material comes first, straight after the drivers (v0.389), then the box, then Shape after the box sections on Sealed and Ported, and the baffle shape is the first setting of the Open Baffle\'s Baffle', ()=>{ const bad = [], keep = window.appTab;
+  try{ ['sealed','ported'].forEach(id=>{ setAppTab(id); flowBuild(); const T = [...flowPane(id).querySelectorAll(':scope > section.grp')].filter(x=> x.style.display!=='none').map(flowSecT), e = T.indexOf('Material'), sh = T.indexOf('Shape'); if(!(e > 0 && T[e + 1]==='Box' && /^(Driver|Woofer)$/.test(T[e - 1]) && sh > T.indexOf(id==='sealed' ? 'Stuffing' : 'Lining') && sh > e)) bad.push(id + ': ' + T.slice(Math.max(0, e - 1), e + 2).join(', ') + ' … Shape at ' + sh); });
     const bf = GT.ob.sections.find(x=> x.h==='Baffle'); if(!bf || bf.f[0].k!=='shape') bad.push('Baffle starts with ' + (bf && bf.f[0].k)); }
   finally{ setAppTab(keep); }
   return res(!bad.length, bad.join('; ') || 'Material, then Shape; baffle shape first'); });
@@ -8129,11 +8136,11 @@ tAdd('Function','v379.zmaui','Library → Load → impedance sweep (Dean\'s VIFA
     if(!/Save to library/.test(LV.zmaMsg) || /press Add/.test(LV.zmaMsg) || !/Vas/.test(LV.zmaMsg)) bad.push('message: ' + LV.zmaMsg); }
   finally{ K.forEach(k=> LV[k] = keep[k]); if(prev) openOvl(prev); else closeOvl(); }
   return res(!bad.length, bad.join('; ') || det, '#ovl-body .ls-import'); });
-tAdd('Structure','v380.layout','Settings panel (v3.80): every setting of every tab is placed in a section; Ported reads Box, Port, Lining, then Material (with Board thickness), Shape, Bracing, Cut-outs, Driver positions, then Limits & graph, under the names The box, Building it and Graph; the crossover is split into Crossover, Woofer model, Impedance & baffle step and Parts', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll();
+tAdd('Structure','v380.layout','Settings panel (v3.80): every setting of every tab is placed in a section; Ported reads Material (with Board thickness), Box, Port, Lining, Shape, Bracing, Cut-outs, Driver positions, then Limits & graph, with no group names (v0.389); the crossover is split into Crossover, Woofer model, Impedance & baffle step and Parts', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll();
   try{ Object.keys(GT).forEach(id=>{ const t = GT[id]; if(t.uiLeft && t.uiLeft.length) bad.push(id + ': not placed ' + t.uiLeft.join(', ')); const keys = new Set(); t.sections.forEach(sc=> sc.f.forEach(f=>{ if(keys.has(f.k)) bad.push(id + ': ' + f.k + ' twice'); keys.add(f.k); })); });
     ['Crossover','Woofer model','Impedance & baffle step','Parts'].forEach(h=>{ if(!GT.xo.sections.some(x=> x.h===h)) bad.push('crossover: no ' + h); });
-    if(FLOW.spk==='print') encMaterial('sheets'); flowType('ported'); wsGo('main'); const sp = flowPane('ported'), vis = [...sp.querySelectorAll(':scope > section.grp')].filter(x=> x.offsetParent), T = vis.map(flowSecT), want = ['Box','Port','Lining','Material','Shape','Bracing','Cut-outs','Driver positions','Limits & graph'];
-    if(T.join()!==want.join()) bad.push('Ported: ' + T.join(', ')); const lab = vis.filter(x=> x.dataset.glab).map(x=> flowSecT(x) + '=' + x.dataset.glab).join(', '); if(lab!=='Box=The box, Material=Building it, Limits & graph=Graph') bad.push('group names: ' + lab);
+    if(FLOW.spk==='print') encMaterial('sheets'); flowType('ported'); wsGo('main'); const sp = flowPane('ported'), vis = [...sp.querySelectorAll(':scope > section.grp')].filter(x=> x.offsetParent), T = vis.map(flowSecT), want = ['Material','Box','Port','Lining','Shape','Bracing','Cut-outs','Driver positions','Limits & graph'];
+    if(T.join()!==want.join()) bad.push('Ported: ' + T.join(', ')); const lab = vis.filter(x=> x.dataset.glab).map(x=> flowSecT(x) + '=' + x.dataset.glab).join(', '); if(lab) bad.push('group names still shown: ' + lab);
     const mat = vis.find(x=> flowSecT(x)==='Material'), tf = sp.querySelector('[data-gf="t"]'); if(!mat || !tf || !mat.contains(tf) || !/Board thickness/.test(tf.textContent)) bad.push('Board thickness not under Material');
     if(sp.querySelector('.ws-lvl') && sp.querySelector('.ws-lvl').offsetParent) bad.push('the Simple / All settings switch still shows'); if(APP.level!=='expert') bad.push('not every setting shows'); }
   finally{ back(); keepAll(); setAppTab(keep); }
@@ -8361,10 +8368,10 @@ tAdd('Function','v388.parity','What the driver list says is what gets built (v0.
         const L = id==='ob' ? mntObLayout(t.s, t.d) : mntBoxLayout(id, t.d, t.s); overlap(L.front.filter(o=> o.kind==='drv').map(o=> ({ x:o.x, y:o.y, r:o.cut/2 })), tag); }); }); }
   finally{ try{ drvOrderSet(o0); if(FLOW.spk==='print') encMaterial('sheets'); }catch(e){} back(); keepAll(); setAppTab(keep); }
   return res(!bad.length, bad.slice(0, 6).join('; ') || n + ' speaker / ways builds match their driver lists', '.sidepane'); });
-tAdd('Function','v388.switches','Every show / hide switch on a heading changes the 3D model (v0.388): the air colour, stuffing, lining and drivers each disappear when switched off and come back on, on Sealed, Ported and the 3D print; Display no longer repeats them', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(), A = { v:APP.showVol, s:APP.showStuff, d:APP.showDrv }; let n = 0;
-  const count = (t, k)=>{ let c = 0; t.group.traverse(o=>{ const u = o.userData || {}; if(k==='showVol' && u.volume) c++; if(k==='showStuff' && (u.stuffing || u.lining)) c++; if(k==='showDrv' && u.drvDrag) c++; }); if(k==='showDrv') t.group.traverse(o=>{ if(o.geometry && o.geometry.type==='TorusGeometry') c++; }); return c; };
-  try{ APP.showVol = APP.showStuff = APP.showDrv = true;
-    [['sealed', { fill:'some' }], ['ported', { linMat:'dacron', linT:25, linC:'bs', lining:'lined' }], ['print', { shape:'sq', fill:'some', vent:'none' }]].forEach(([id, set])=>{
+tAdd('Function','v388.switches','Every show / hide switch on a heading changes the 3D model (v0.388): the air colour, stuffing, lining, the printed parts (v0.389) and drivers each disappear when switched off and come back on, on Sealed, Ported and the 3D print; Display no longer repeats them', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll(), A = { v:APP.showVol, s:APP.showStuff, d:APP.showDrv, p:APP.showParts }; let n = 0;
+  const count = (t, k)=>{ let c = 0; t.group.traverse(o=>{ const u = o.userData || {}; if(k==='showVol' && u.volume) c++; if(k==='showStuff' && (u.stuffing || u.lining)) c++; if(k==='showDrv' && u.drvDrag) c++; if(k==='showParts' && u.prtPart) c++; }); if(k==='showDrv') t.group.traverse(o=>{ if(o.geometry && o.geometry.type==='TorusGeometry') c++; }); return c; };
+  try{ APP.showVol = APP.showStuff = APP.showDrv = APP.showParts = true;
+    [['sealed', { fill:'some' }], ['ported', { linMat:'dacron', linT:25, linC:'bs', lining:'lined' }], ['print', { shape:'sq', linMat:'dacron', linT:25, linC:'all', lining:'lined', vent:'none' }]].forEach(([id, set])=>{
       if(id==='print'){ flowType('sealed'); encMaterial('print'); } else { if(FLOW.spk==='print') encMaterial('sheets'); flowType(id); } wsGo('main'); const t = GT[id]; Object.assign(t.s, set); gRefresh(t); clearTimeout(t.timer); gDraw(t); flowTags();
       const sp = flowPane(id), eyes = [...sp.querySelectorAll(':scope > section.grp > h2 > .h2-eye')]; if(!eyes.length) bad.push(id + ': no switch on any heading');
       if(t.pane.querySelector('.sidepane [data-app="showStuff"], .sidepane [data-app="showVol"], .sidepane [data-app="showDrv"]')) bad.push(id + ': Display still has the switch');
@@ -8374,8 +8381,49 @@ tAdd('Function','v388.switches','Every show / hide switch on a heading changes t
         inp.checked = false; inp.dispatchEvent(new Event('change', { bubbles:true })); const off = keys.map(k=> count(t, k)); keys.forEach((k, i)=>{ if(off[i] > 0) bad.push(`${id}: ${k} still drawn when switched off`); });
         const e2 = [...sp.querySelectorAll('.h2-eye')].find(x=> x.dataset.keys===e.dataset.keys), i2 = e2 && e2.querySelector('input'); if(!i2 || i2.checked) bad.push(`${id} ${keys}: the switch does not show it is off`); else { i2.checked = true; i2.dispatchEvent(new Event('change', { bubbles:true })); }
         const on = keys.map(k=> count(t, k)); keys.forEach((k, i)=>{ if(!(on[i] > 0)) bad.push(`${id}: ${k} did not come back`); }); }); }); }
-  finally{ APP.showVol = A.v; APP.showStuff = A.s; APP.showDrv = A.d; appApply(); try{ if(FLOW.spk==='print') encMaterial('sheets'); }catch(e){} back(); keepAll(); setAppTab(keep); }
+  finally{ APP.showVol = A.v; APP.showStuff = A.s; APP.showDrv = A.d; APP.showParts = A.p; appApply(); try{ if(FLOW.spk==='print') encMaterial('sheets'); }catch(e){} back(); keepAll(); setAppTab(keep); }
   return res(!bad.length, bad.slice(0, 6).join('; ') || n + ' heading switches hide and show their part', '.h2-eye'); });
+tAdd('Function','v389.grid','The floor grid starts off, and turning it on or off is remembered for the next session (v0.389)', ()=>{ const bad = [], keep = APP.grid, src = [...document.scripts].map(x=> x.textContent).join('\n');
+  if(!/const APP = \{ grid:false,/.test(src)) bad.push('the grid does not start off'); if(!/if\(typeof o\.grid==='boolean'\) APP\.grid = o\.grid;/.test(src)) bad.push('the saved choice is not read back');
+  try{ [true, false].forEach(v=>{ APP.grid = v; appApply(); let o = {}; try{ o = JSON.parse(lsdLS.getItem(APP_KEY) || '{}'); }catch(e){} if(o.grid!==v) bad.push('grid ' + (v ? 'on' : 'off') + ' not saved'); if(appGrids().some(g=> g.visible!==v)) bad.push('a grid did not follow'); }); }
+  finally{ APP.grid = keep; appApply(); }
+  return res(!bad.length, bad.join('; ') || 'starts off; on and off both saved'); });
+tAdd('Function','v389.back','Clicking Display a second time goes back to the step you were on (v0.389)', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), B = document.body, wasOpen = B.classList.contains('side-open');
+  try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('sealed'); const rail = wsRail(), dsp = rail.querySelector('.ws-ri[data-ws="display"]');
+    ['cut','checks','main'].forEach(st=>{ wsGo(st); if(typeof wsApply==='function') wsApply(false); dsp.click(); if(WS.step!=='display') bad.push(st + ': Display did not open'); dsp.click(); if(WS.step!==st) bad.push(st + ': the second click went to ' + WS.step); }); }
+  finally{ wsGo('main'); B.classList.toggle('side-open', wasOpen); back(); setAppTab(keep); }
+  return res(!bad.length, bad.join('; ') || 'back to Cut list, Checks and Enclosure', '#ws-rail'); });
+tAdd('Structure','v389.material','Material is the first section after the drivers on Sealed, Ported, TL and the 3D print, and holds the thickness: the board on sheets, the wall and front plate on the print; no group labels (v0.389)', ()=>{ const bad = [], keep = window.appTab, back = flowTestKeep(), keepAll = tKeepAll();
+  try{ ['sealed','ported','tl','print'].forEach(id=>{ if(id==='print'){ flowType('sealed'); encMaterial('print'); } else { if(FLOW.spk==='print') encMaterial('sheets'); flowType(id); } wsGo('main'); flowBuild(); const tab = window.appTab, sp = flowPane(tab);
+      const vis = [...sp.querySelectorAll(':scope > section.grp')].filter(x=> x.style.display!=='none' && !x.hidden), T = vis.map(flowSecT), m = T.indexOf('Material');
+      if(m < 1 || !/^(Driver|Woofer)$/.test(T[m - 1])) bad.push(id + ': ' + T.slice(0, m + 2).join(', ')); const mat = vis[m];
+      const ks = tab==='print' ? ['wall','tf'] : tab==='tl' ? ['#ext-thickness','#int-thickness'] : ['t']; ks.forEach(k=>{ const f = k[0]==='#' ? $(k.slice(1)) : sp.querySelector(`[data-gf="${k}"]`) || (GT[tab] && GT[tab].pane.querySelector(`[data-gf="${k}"]`)); if(!mat || !f || !mat.contains(f)) bad.push(id + ': ' + k + ' not under Material'); });
+      if(!mat || !/thickness|wall/i.test(mat.textContent)) bad.push(id + ': no thickness under Material');
+      const lab = vis.filter(x=> x.dataset.glab); if(lab.length) bad.push(id + ': group label ' + lab[0].dataset.glab); }); }
+  finally{ try{ if(FLOW.spk==='print') encMaterial('sheets'); }catch(e){} back(); keepAll(); setAppTab(keep); }
+  return res(!bad.length, bad.join('; ') || 'Material first with its thickness on all four', '.sidepane'); });
+tAdd('Function','v389.prtlining','3D print lining works as on a sheet box (v0.389): it sizes the box, is drawn as panels (or a layer in a curved shape), is in the parts list, follows its switch, and old Stuffing settings move over', ()=>{ const bad = [], P = GT.print, keepS = APP.showStuff;
+  const mk = o=> Object.assign({}, P.defaults, { vent:'none', det:'lo', split:false }, o), lin = { linMat:'dacron', linT:25, linC:'all', lining:'lined' };
+  const cnt = (s, d)=>{ const g = new THREE.Group(); P.draw(g, d, s); let n = 0; g.traverse(o=>{ if(o.userData && o.userData.lining) n++; }); return n; };
+  try{ APP.showStuff = true; if(!(prtFillK(mk(lin), 10) > 1.02)) bad.push('lining does not make the box act bigger'); if(prtFillK(mk({ linMat:'none' }), 10)!==1) bad.push('no lining still changes the size');
+    [['sq', 4], ['sphere', 1]].forEach(([sh, min])=>{ const s = mk(Object.assign({ shape:sh, size:'custom' }, lin)), d = P.compute(s); if(!d.ok){ bad.push(sh + ': not built'); return; } const n = cnt(s, d); if(n < min) bad.push(sh + ': ' + n + ' lining pieces drawn');
+      const rows = P.cut(d, s).filter(q=> /^Lining/.test(q.part)); if(!rows.length) bad.push(sh + ': no lining in the parts list'); else if(rows.some(q=> !(q.thk===25))) bad.push(sh + ': lining rows not 25 mm');
+      const s0 = mk({ shape:sh, size:'custom', linMat:'none', lining:'none' }), d0 = P.compute(s0); if(cnt(s0, d0) || P.cut(d0, s0).some(q=> /^Lining/.test(q.part))) bad.push(sh + ': lining with none chosen'); APP.showStuff = false; if(cnt(s, d)) bad.push(sh + ': drawn with the switch off'); APP.showStuff = true; });
+    const a = { fill:'full' }, b = { fill:'some' }, c = { fill:'none' }, e = { fill:'full', linMat:'felt' }; prtLinMigrate(a); prtLinMigrate(b); prtLinMigrate(c);
+    if(a.linMat!=='dacron' || a.linC!=='all' || a.lining!=='lined') bad.push('Full did not become lining on every wall'); if(b.linMat!=='dacron' || b.linC!=='bs') bad.push('Some did not become back-and-sides lining'); if(c.linMat!=='none') bad.push('None became a lining'); if(prtLinMigrate(e) || e.linMat!=='felt') bad.push('an existing lining was overwritten');
+    if(P.sections.some(sc=> sc.f.some(f=> f.k==='fill'))) bad.push('the old Stuffing setting still shows');
+    const kp = JSON.stringify(P.s); try{ Object.assign(P.s, lin, { shape:'sq' }); P.d = P.compute(P.s); if(!/^Dacron · 25 mm$/.test(flowSum('print', 'Lining'))) bad.push('Lining heading reads ' + flowSum('print', 'Lining')); if(flowSum('print', 'Box').indexOf(gFix(P.d.cavL, 1) + ' L')!==0) bad.push('Box heading reads ' + flowSum('print', 'Box')); P.s.split = false; if(!/one piece/.test(flowSum('print', 'Printing'))) bad.push('Printing heading reads ' + flowSum('print', 'Printing')); }
+    finally{ P.s = JSON.parse(kp); P.d = P.compute(P.s); } }
+  finally{ APP.showStuff = keepS; }
+  return res(!bad.length, bad.join('; ') || 'sizes, draws, lists, switches and migrates'); });
+tAdd('Function','v389.parts','3D print: starts as one piece (Split off, v0.389), splits when ticked, and the Printing switch shows the parts in colour or the shape as one', ()=>{ const bad = [], P = GT.print, keep = APP.showParts;
+  const draw = (s, d)=>{ const g = new THREE.Group(); P.draw(g, d, s); let n = 0, m = 0; g.traverse(o=>{ if(o.userData && o.userData.prtPart) n++; if(o.isMesh) m++; }); return { n, m }; };
+  try{ if(P.defaults.split!==false) bad.push('the print does not start as one piece'); const one = Object.assign({}, P.defaults, { shape:'sphere', D:260, det:'lo', plate:'small', vent:'none', size:'custom' }), d1 = P.compute(one); if(!d1.ok || d1.parts.length!==1) bad.push('unsplit: ' + (d1.parts && d1.parts.length) + ' parts');
+    const sp = Object.assign({}, one, { split:true }), d2 = P.compute(sp); if(!d2.ok || !(d2.parts.length > 1)) bad.push('split: only ' + (d2.parts && d2.parts.length) + ' part(s)');
+    APP.showParts = true; const on = draw(sp, d2); if(on.n!==d2.parts.length) bad.push(`switch on: ${on.n} coloured parts for ${d2.parts.length}`);
+    APP.showParts = false; const off = draw(sp, d2); if(off.n) bad.push('switch off: parts still coloured'); if(!off.m) bad.push('switch off: the shape is gone'); }
+  finally{ APP.showParts = keep; }
+  return res(!bad.length, bad.join('; ') || 'one piece by default; split on request; the switch works'); });
 // the crossover drawing: parse the SVG, then no visible wire may cross a number or a part
 function xoSvgCheck(svg){ const doc = new DOMParser().parseFromString(svg, 'image/svg+xml'), el = [...doc.documentElement.querySelectorAll('*')], bad = [];
   const tr = e=>{ let dx = 0, dy = 0; for(let p = e.parentNode; p && p.getAttribute; p = p.parentNode){ const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(p.getAttribute('transform') || ''); if(m){ dx += +m[1]; dy += +m[2]; } } return [dx, dy]; };
@@ -12211,7 +12259,7 @@ const PRT_PLATES = [
   ['large', 'Large bed (300 × 300 × 300) · e.g. K1 Max, CR-10', [300,300,300]], ['custom', 'Custom size', null] ];
 // printer presets from v3.21–3.25: the ones that match a standard size map to it, the rest become Custom with their exact size
 const PRT_PLATE_OLD = { ender3s1:['medium'], ender3:['medium'], a1mini:['small'], bambu:['custom', 256, 256, 256], mk4:['custom', 250, 210, 220], voron:['custom', 350, 350, 340] };
-function prtPlateMigrate(s){ const o = PRT_PLATE_OLD[s.plate]; if(!o) return false; s.plate = o[0]; if(o[0]==='custom'){ s.pw = o[1]; s.pd = o[2]; s.ph = o[3]; } return true; }
+function prtPlateMigrate(s){ prtLinMigrate(s); const o = PRT_PLATE_OLD[s.plate]; if(!o) return false; s.plate = o[0]; if(o[0]==='custom'){ s.pw = o[1]; s.pd = o[2]; s.ph = o[3]; } return true; }
 const prtFam = s=> PRT_FAM[s.shape] || 'enc';
 const prtNeedsDrv = s=> prtFam(s)!=='horn';
 const prtCutD = s=> s.cutD > 0 ? s.cutD : Math.round(0.9*(s.frameD||100));
@@ -12240,7 +12288,7 @@ function prtVentPlan(s, ctx){
   const { Jcap, len } = tb;
   const perLap = len[Math.min(NP, Jcap)]*NP/Math.min(NP, Jcap); const cosA = Math.cos(Math.atan2(pitch, Math.max(1, perLap))), A = g*h*cosA, aEq = Math.sqrt(A/Math.PI), Lmax = len[Jcap];
   // wanted length: the tuning (port in the wall) or the line length (spiral line)
-  let want, Vb = ctx.cavity/1e9*({ none:1, some:1.1, full:1.2 }[s.fill] || 1);
+  let want, Vb = ctx.cavity/1e9*prtFillK(s, ctx.cavity/1e6);
   if(s.vent==='wall'){ const k = 2*Math.PI*s.vFb/PC.C0; want = A/1e6/(Vb*k*k)*1000 - 1.7*aEq; }
   else want = s.vLen;
   // the openings run along the channel (out through the outer skin, into the box through the inner skin), so the
@@ -12334,7 +12382,7 @@ function prtCompact(s){
   if(fam==='horn') return Object.assign(out, { msg:'A horn\'s size is set by its cut-off and mouth, so it is already as small as it can be for that.' });
   if(fam==='port') return Object.assign(out, { msg:'A port\'s length is set by the tuning: a smaller diameter or less flare makes it shorter.' });
   if(fam==='line'){ out.set.gap = 1; return Object.assign(out, { msg:'Coil wound as tight as it prints (1 mm between turns). The line length stays: it sets the tuning.' }); }
-  const fill = { none:1, some:1.1, full:1.2 }[s.fill] || 1; let Vt, extra = '';
+  const fill = prtFillK(s); let Vt, extra = '';
   if(s.vent==='none'){ if(!(s.cQ > s.Qts*1.02)) return Object.assign(out, { msg:`This driver's Qts (${s.Qts}) is above the target Qtc (${s.cQ}), so no closed box reaches it: raise the target.` });
     Vt = s.Vas/(Math.pow(s.cQ/s.Qts, 2) - 1)/fill; }
   else { Vt = 15*s.Vas*Math.pow(s.Qts, 2.87)/fill*((PRT_SZ[s.size] || {}).v || 1); const fb = +(0.42*s.Fs*Math.pow(s.Qts, -0.9)*((PRT_SZ[s.size] || {}).fb || 1)).toFixed(1); if(s.vent==='wall'){ out.set.vFb = fb; extra = ` Tuned to ${fb} Hz (QB3).`; } out.set.vRib = Math.max(1.2, Math.min(s.vRib, 1.6)); }
@@ -12360,7 +12408,7 @@ function prtPortSpec(s){
 }
 // tube length for the tuning: Fb = c/(2π)·√(A / (Vb·(L + 0.613a + 0.85a))), with the tube's own outside volume taken from the box
 function prtTubeLen(s, P, cav, tp, Lmax){
-  const fill = { none:1, some:1.1, full:1.2 }[s.fill] || 1, k = 2*Math.PI*s.vFb/PC.C0, Aout = (P.shape==='slot' ? (P.w + 2*P.tw)*(P.h + 2*P.tw) : Math.PI*Math.pow(P.r + P.tw, 2));
+  const fill = prtFillK(s), k = 2*Math.PI*s.vFb/PC.C0, Aout = (P.shape==='slot' ? (P.w + 2*P.tw)*(P.h + 2*P.tw) : Math.PI*Math.pow(P.r + P.tw, 2));
   let L = 100; for(let i=0;i<8;i++){ const Vb = Math.max(1, cav - Aout*Math.max(0, L - tp))/1e9*fill; L = P.A/1e6/(Vb*k*k)*1000 - 1.463*P.aEq; }
   const want = L, Lmin = tp + 3, short = want > Lmax, Lb = Math.max(Lmin, Math.min(want, Lmax));
   const net = cav - Aout*Math.max(0, Lb - tp), Vb = net/1e9*fill, Fb = PC.C0/(2*Math.PI)*Math.sqrt(P.A/1e6/(Vb*(Lb + 1.463*P.aEq)/1000));
@@ -12424,7 +12472,7 @@ function prtAutoSize(s){
   const keys = PRT_FLAT.includes(s.shape) ? ['W','H','Dp'] : ['D'], k = {}; Object.keys(s).forEach(n=>{ if(!keys.includes(n) && n!=='vAuto' && n!=='explode' && n!=='split' && n!=='mount1' && n!=='plate' && n!=='pw' && n!=='pd' && n!=='ph' && n!=='margin') k[n] = s[n]; });
   const key = JSON.stringify(k) + keys.map(n=> n==='D' ? '' : (s[n]/s[keys[0]]).toFixed(3)).join(',') + prtDrvSig(s);
   if(prtAutoCache.key===key) return prtAutoCache;
-  const fill = { none:1, some:1.1, full:1.2 }[s.fill] || 1, Vt = 15*s.Vas*Math.pow(s.Qts, 2.87)/fill*((PRT_SZ[s.size] || {}).v || 1), base = {}; keys.forEach(n=> base[n] = s[n]);
+  const fill = prtFillK(s), Vt = 15*s.Vas*Math.pow(s.Qts, 2.87)/fill*((PRT_SZ[s.size] || {}).v || 1), base = {}; keys.forEach(n=> base[n] = s[n]);
   const lim = { D:[80, 700], W:[80, 700], H:[80, 900], Dp:[60, 800] };
   const trial = f=>{ const t = Object.assign({}, s, { _dry:true }); keys.forEach(n=> t[n] = Math.round(base[n]*f)); if(keys.some(n=> t[n] < lim[n][0] || t[n] > lim[n][1])) return { ok:false, t };
     let G; try{ G = prtGeometry(t); }catch(e){ return { ok:false, t }; } if(!G || G.err || !G.vent) return { ok:false, t };
@@ -12440,7 +12488,7 @@ function prtAutoSize(s){
 // stuffing (light blue) and the air volume (coloured by how well it suits the driver) inside an enclosure; build space -> view: (-x, y, -z) + off
 function prtAirDraw(g, d, s, off){ const cv = d.G.cav; if(!cv || d.G.fam!=='enc') return;
   const toB = (x, y, z)=> [off[0] - x, y - off[1], off[2] - z];
-  const lvl = d.G.vent ? volVented(d.cavL, s).lvl : volSealed(d.A.Qtc).lvl, amount = { none:0, some:0.5, full:1 }[s.fill] || 0;
+  const lvl = d.G.vent ? volVented(d.cavL, s).lvl : volSealed(d.A.Qtc).lvl, amount = 0;   // v0.389 the print is lined, not stuffed: prtLiningDraw
   if(cv.kind==='rev'){ const P = cv.prof.filter(q=> q[0] >= 0); if(P.length < 2) return; const z0 = P[0][1], z1 = P[P.length-1][1], rm = Math.max(...P.map(q=> q[0]));
     const rAt = z=>{ if(z < z0 || z > z1) return -1; for(let i=1;i<P.length;i++) if(P[i][1] >= z){ const f = (z - P[i-1][1])/Math.max(1e-9, P[i][1] - P[i-1][1]); return P[i-1][0] + (P[i][0] - P[i-1][0])*f; } return -1; };
     gStuff(g, [off[0] - rm, off[1] - rm, off[2] - z1], [off[0] + rm, off[1] + rm, off[2] - z0], amount, (x, y, z)=>{ const q = toB(x, y, z), r = rAt(q[2]); return r > 0 && Math.hypot(q[0], q[1]) < r - 2; });
@@ -12682,7 +12730,7 @@ function prtAcoustics(s, G){
     return { fs, curve, raw, kind:'spl', fq:PC.C0/(4*(L + 0.6*aM)) };
   }
   if(G.vent){ // channel in the wall: box compliance in parallel with the channel (an exact uniform-duct transfer matrix), channel mouth radiating
-    const V = G.vent, fill = { none:1, some:1.1, full:1.2 }[s.fill] || 1, Cab = G.cavity/1e9*fill/(PC.RHO*PC.C0*PC.C0), A = V.A/1e6, a = V.aEq/1000, Lc = V.L/1000;
+    const V = G.vent, fill = prtFillK(s, G.cavity/1e6), Cab = G.cavity/1e9*fill/(PC.RHO*PC.C0*PC.C0), A = V.A/1e6, a = V.aEq/1000, Lc = V.L/1000;
     const loss = s.vent==='line' ? ({ none:0.005, light:0.02, medium:0.05, heavy:0.1 }[s.damp] || 0.05) : 0.01, Ral = 7/(2*PI_*V.Fb*Cab);
     const sys = f=>{ const w = 2*PI_*f, M = PC.chain(()=> A, Lc + (V.endIn||0)/1000, 1, f, loss), Zr = PC.radZ(a, f), Zd = PC.zIn(M, Zr), Zbox = PC.cdv([1, 0], [1/Ral, w*Cab]), Zb = PC.cdv(PC.cm(Zbox, Zd), PC.ca(Zbox, Zd));
       const U = PC.coneU(D, e, f, Zb), U1 = PC.cdv(PC.cm(U, Zb), Zd), U2 = PC.cdv(U1, PC.ca(PC.cm(M[2], Zr), M[3])); return { U, U2, tot:[U[0] - U2[0], U[1] - U2[1]] }; };
@@ -12694,7 +12742,7 @@ function prtAcoustics(s, G){
     return { fs, curve, raw, kind:'spl', vent:true, f3, Fb:V.Fb, fq:V.fq, vMax, fV, fbs:115/(G.front/1000), Qtc:s.Qts*Math.sqrt(1 + s.Vas/(VbL*fill)), fc:s.Fs*Math.sqrt(1 + s.Vas/(VbL*fill)), rip:0, ripBox:0 };
   }
   // sealed enclosure with an edge-diffraction estimate, against a sharp-edged box of the same volume
-  const fill = { none:1, some:1.1, full:1.2 }[s.fill] || 1, VbL = G.cavity/1e6, Cab = VbL/1000*fill/(PC.RHO*PC.C0*PC.C0);   // cavity mm³ -> L -> m³
+  const fill = prtFillK(s, G.cavity/1e6), VbL = G.cavity/1e6, Cab = VbL/1000*fill/(PC.RHO*PC.C0*PC.C0);   // cavity mm³ -> L -> m³
   const sealed = (f, edges)=>{ const U = PC.coneU(D, e, f, [0, -1/(2*PI_*f*Cab)]); return PC.cm(PC.pAt(f, U, 2), PC.diffH(f, edges)); };
   const bx = boxDims(VbL, prtCutD(s)/0.9, 15), bw = bx.W, bh = bx.H, by = bh*0.16;
   const sharp = PC.rrect(bw, bh, 0.5, 18).map(([x, y])=> ({ d:Math.hypot(x, y - by)/1000, sp:0.002 }));
@@ -12730,11 +12778,11 @@ function prtGeo(m, off){
 GT.print = { title:'3D Print', short:'Print', hornresp:true, credit:'shapes after Olson (1951), Geddes (OS waveguide), Webster horn theory; diffraction by an edge-source estimate; radiation impedance after Aarts & Janssen', tag:'Printable shapes',
   cutTitle:'Parts list', cutHead:['Part','Qty','Size (mm)','Mass (g)','Fits'],
   defaults:{ Fs:80, Qts:0.45, Qes:0.55, Vas:4, Sd:55, Xmax:3, Re:6.4, Pe:20, drvName:'Typical 4″ full-range', frameD:110, cutD:0, mount:'flush', flT:0, bcd:0, nH:4, hD:4.3, clr:1, term:'posts', postD:8, termD:75, odEst:true, chk:false, Pin:0, hpf:0,
-    shape:'sq', size:'bal', seq:['w'], D:220, Lk:1.4, W:180, H:260, Dp:200, Rr:30, tk:0.6, dy:40, fill:'some',
+    shape:'sq', size:'bal', seq:['w'], D:220, Lk:1.4, W:180, H:260, Dp:200, Rr:30, tk:0.6, dy:40, fill:'none', linMat:'none', linT:25, linC:'bs', lining:'none',
     Lline:1500, S0r:1.2, taper:0.5, mouth:'open', damp:'medium', coil:'naut', nFit:'tight', nSize:'area', shD:450, shH:60, fil:8, turns:1.5, nTip:0.08, eD:40, eL:60, eExit:'side', curl:'down',
     pwgDbl:true, wgTW:18, wgTH:50, wgFW:89.3, wgFH:67.5, wgFT:9.4, wgHole:79, wgAH:60, wgAV:40, wgL:35, wgK:1, wgR:25, wgName:'GRS PT2522-4',
     thr:25, fc:1200, ang:45, Lw:60, mouthD:250, pD:50, flare:15, pVb:20, pFb:45, pEnds:'one',
-    wall:4, tf:8, plate:'medium', pw:220, pd:220, ph:250, margin:5, split:true, explode:false, det:'md',
+    wall:4, tf:8, plate:'medium', pw:220, pd:220, ph:250, margin:5, split:false, explode:false, det:'md',
     vent:'none', vFb:65, vLen:2000, vG:14, vH:50, vRib:3, gap:3, mount1:true, cQ:0.8, vExit:'front', tD:50, sW:80, sH:25, vAuto:true },
   sections:[
     { h:'Shape', tip:'Acoustically motivated shapes that are easy to print and hard to make from flat board.', f:[
@@ -12748,7 +12796,6 @@ GT.print = { title:'3D Print', short:'Print', hornresp:true, credit:'shapes afte
       { k:'tk', t:'range', l:'Back / front size', min:0.3, max:1, step:0.01, show:s=> s.shape==='taper' },
       { k:'dy', t:'range', l:'Driver offset (up)', u:'mm', min:-200, max:200, step:1, show:s=> PRT_FLAT.includes(s.shape), tip:'An off-centre driver has different distances to each edge, so the diffraction ripples partly cancel.' },
       { k:'size', t:'sel', l:'Size', o:[['compact','Compact'],['bal','Balanced'],['max','Max bass'],['custom','Custom']], show:s=> prtFam(s)==='enc', tip:'Sizes the shape for this driver. Compact: the smallest that still works (sealed Qtc 1.0, or a vented box 30 % under QB3, a little less deep bass). Balanced: the flattest bass (Qtc 0.707, or QB3). Max bass: bigger for deeper bass (Qtc 0.6, or 40 % over QB3, tuned lower). Change a size by hand and it reads Custom.' },
-      { k:'fill', t:'seg', l:'Stuffing', o:[['none','None'],['some','Some'],['full','Full']], show:s=> prtFam(s)==='enc' },
       { k:'coil', t:'seg', l:'Coil', o:[['naut','Nautilus shell'],['even','Even coil']], show:s=> s.shape==='spiral', tip:'Nautilus shell: a logarithmic spiral whose tube shrinks in step with it, so each turn nests inside the last and the line tapers almost to a point (after the B&W Nautilus). Even coil: the line wound evenly, as tight as it fits.' },
       { k:'nFit', t:'seg', l:'Shell fit', o:[['tight','Tight'],['set','Set turns']], show:s=> s.shape==='spiral' && s.coil!=='even', tip:'Tight: the tube narrows in proportion to its distance from the centre and every turn rests on the one inside it, only the Gap apart; the turns are worked out from the length, start and tip. Set turns: you choose how far it curls, and the turns only have to clear each other.' },
       { k:'nSize', t:'seg', l:'Size by', o:[['area','Tube areas'],['shell','Shell']], show:s=> s.shape==='spiral' && s.coil!=='even' && s.nFit!=='set', tip:'Tube areas: set the start area and how small the tip gets; the shell size follows. Shell: set the whole shell\'s outer Ø and its centre hole Ø; the tube taper and turns are worked out for your line length.' },
@@ -12849,15 +12896,16 @@ GT.print = { title:'3D Print', short:'Print', hornresp:true, credit:'shapes afte
     if(!d.ok) return;
     if(s.shape==='pwg') return pwgDraw(g, d, s);
     const b = PC.bbox(d.G.mesh), cx = (b.lo[0]+b.hi[0])/2, cz = (b.lo[2]+b.hi[2])/2, off = [cx, -b.lo[1], cz], ex = s.split && s.explode ? 0.18 : 0;
+    if(APP.showParts===false){ const mesh = new THREE.Mesh(prtGeo(d.G.mesh, off), gMat(0, Math.max(0.5, APP.panelOp))); g.add(mesh); gEdges(mesh, g); } else   // v0.389 the Printing switch
     d.parts.forEach((pt, i)=>{
       const pb = PC.bbox(pt.m), pc = [(pb.lo[0]+pb.hi[0])/2 - cx, (pb.lo[1]+pb.hi[1])/2 - (b.lo[1]+b.hi[1])/2, (pb.lo[2]+pb.hi[2])/2 - cz];
       const o = [off[0] - pc[0]*ex, off[1] + pc[1]*ex, off[2] - pc[2]*ex];
       const mat = gMat(0, Math.max(0.5, APP.panelOp)); if(d.parts.length > 1 && i % 2) mat.color.setHex(0x858c96);
       if(!pt.fit) mat.color.setHex(0xb8412a);
-      const mesh = new THREE.Mesh(prtGeo(pt.m, o), mat); g.add(mesh); gEdges(mesh, g);
+      const mesh = new THREE.Mesh(prtGeo(pt.m, o), mat); mesh.userData.prtPart = true; g.add(mesh); gEdges(mesh, g);
       gLabel(g, pt.i, -(pb.lo[0]+pb.hi[0])/2 + o[0], (pb.lo[1]+pb.hi[1])/2 + o[1], -(pb.lo[2]+pb.hi[2])/2 + o[2]);
     });
-    prtAirDraw(g, d, s, off);
+    prtAirDraw(g, d, s, off); prtLiningDraw(g, d, s, off);   // v0.389
     (d.G.extra || []).forEach(q=>{ DRV_TAG = { role:q.role, x:0, y:q.y, who:DRV_ROLES[q.role] }; try{ mntDrawOne(g, { kind:'drv', od:Math.min(q.od, d.G.front*0.95), x:0, y:q.y + off[1], tw:q.tw, dome:q.dome || 26, depth:0, who:DRV_ROLES[q.role] }, cz); } finally{ DRV_TAG = null; } });   // v0.388
     if(d.G.fam==='enc' || d.G.fam==='line'){ const dy = d.G.fam==='enc' && (PRT_FLAT.includes(s.shape)) ? (d.G.extra && d.G.extra.length ? d.G.hy : s.dy) : 0; gDriver(g, Math.min(prtCutD(s)/0.9, d.G.front*0.95), 0, dy + off[1], cz + 4); }
   },
@@ -12889,16 +12937,16 @@ GT.print = { title:'3D Print', short:'Print', hornresp:true, credit:'shapes afte
       if(d.A.vMax > 17) n.push([d.A.vMax > 25 ? 'bad' : 'warn', `Air in the channel reaches ${d.A.vMax.toFixed(0)} m/s at ${prtP(s)} W (${d.A.fV.toFixed(0)} Hz): above about 17 m/s it chuffs. Use a bigger channel or less power.`, prtAreaFix(s), [`Set the drive power to ${Math.max(1, Math.floor(prtP(s)*Math.pow(17/d.A.vMax, 2)))} W`, o=>{ o.Pin = Math.max(1, Math.floor(prtP(o)*Math.pow(17/d.A.vMax, 2))); }]]);
       if(s.Qts > 0.6) n.push(['warn', `Qts ${s.Qts} is high for a vented box: expect a peak near tuning. A sealed shape suits this driver better.`, ['Make it sealed', o=>{ o.vent = 'none'; }]]); }
     if(s.split && s.mount1 && d.plan && d.G.keep){ if(d.plan.keepOk===false) n.push(['warn', `The driver mount (Ø${gFix(d.G.keep.d, 0)} mm) is bigger than the build plate, so it has to be cut.`]); else if(d.parts.length > 1) n.push(['', `The driver mount (Ø${gFix(d.G.keep.d, 0)} mm) prints as one piece: no cut passes through it.`]); }
-    const bad = d.parts.filter(p=> !p.fit).length; if(bad) n.push(['bad', `${bad} part${bad>1?'s are':' is'} still bigger than the build plate (red).`, prtBiggerBed(s)]);
-    if(!s.split && !PC.fits(d.G.mesh, d.plan)) n.push(['warn', `The shape is bigger than the plate: switch on "Split into printable parts" (${d.plan.tot} parts).`, ['Split into parts', o=>{ o.split = true; }]]);
+    const bad = s.split ? d.parts.filter(p=> !p.fit).length : 0; if(bad) n.push(['bad', `${bad} part${bad>1?'s are':' is'} still bigger than the build plate (red).`, prtBiggerBed(s)]);
+    if(!s.split && !PC.fits(d.G.mesh, d.plan)) n.push(['warn', `One piece, bigger than your build plate: cut it your own way in the slicer or CAD, or switch on "Split into printable parts" to have it cut into ${d.plan.tot} parts that fit.`, ['Split into parts', o=>{ o.split = true; }]]);
     if(d.G.fam==='enc' && !d.G.vent && d.A.rip < d.A.ripBox - 1) n.push(['', `Diffraction ripple ${d.A.rip.toFixed(1)} dB, against ${d.A.ripBox.toFixed(1)} dB for a sharp-edged box of the same volume.`]);
     if(d.G.fam==='enc' && !d.G.vent && d.A.Qtc > 1) n.push(['warn', `Qtc ${d.A.Qtc.toFixed(2)}: the shape is small for this driver (boomy bass). Make it bigger.`, ['Size for Qtc 0.8', o=>{ o.cQ = 0.8; GT.print.action('compact', o); }]]);
     if(d.G.fam==='port' && d.A.vMax > 17) n.push([d.A.vMax > 25 ? 'bad' : 'warn', `Port air speed ${d.A.vMax.toFixed(0)} m/s at ${prtP(s)} W: above about 17 m/s ports chuff. Use a bigger diameter or more flare.`, (v=> v > s.pD ? [`Set the port to Ø${v} mm`, o=>{ o.pD = v; }] : null)(Math.min(160, Math.ceil(s.pD*Math.sqrt(d.A.vMax/17))))]);
     if(s.wall < 3) n.push(['warn', 'Walls under 3 mm ring audibly. Use 4 mm or more, dense infill, or a double wall filled with sand.', ['Use 4 mm walls', o=>{ o.wall = 4; }]]);
     if(d.parts.length > 1) n.push(['', `${d.parts.length} parts. Glue the cut faces with epoxy or CA; the cuts are flat so they clamp well. Add alignment pins or dowels in your slicer if you want them.`]);
     return n; },
-  maths:(d, s)=> d.ok && s.shape==='pwg' ? wgMaths(d, pwgS(s)) : d.ok ? `<div class="mth"><h4>Size (v0.388)</h4><div class="formula">Sealed:  Vb = Vas / ((Qtc/Qts)² − 1) / fill,  Qtc = 1.0 Compact · 0.707 Balanced · 0.6 Max bass
-Vented:  Vb = 15·Vas·Qts^2.87 / fill × 0.7 · 1 · 1.4,  Fb = 0.42·Fs·Qts^−0.9 × 1.1 · 1 · 0.85</div><p>The shape is scaled (keeping its proportions) until its inside holds that volume and every driver fits the front.</p></div><div class="mth"><h4>Driver model</h4><div class="formula">Cms = Vas/(ρc²Sd²),  Mms = 1/((2πFs)²Cms),  Bl = √(2πFs·Mms·Re/Qes),  Rms = 2πFs·Mms/Qms
+  maths:(d, s)=> d.ok && s.shape==='pwg' ? wgMaths(d, pwgS(s)) : d.ok ? `<div class="mth"><h4>Size (v0.388)</h4><div class="formula">Sealed:  Vb = Vas / ((Qtc/Qts)² − 1) / k,  Qtc = 1.0 Compact · 0.707 Balanced · 0.6 Max bass
+Vented:  Vb = 15·Vas·Qts^2.87 / k × 0.7 · 1 · 1.4,  Fb = 0.42·Fs·Qts^−0.9 × 1.1 · 1 · 0.85</div><p>k is the lining's gain in apparent volume (v0.389, the same lining model as a sheet box: its material, thickness and the walls it covers; 1 with no lining). The shape is scaled (keeping its proportions) until its inside holds that volume and every driver fits the front.</p></div><div class="mth"><h4>Driver model</h4><div class="formula">Cms = Vas/(ρc²Sd²),  Mms = 1/((2πFs)²Cms),  Bl = √(2πFs·Mms·Re/Qes),  Rms = 2πFs·Mms/Qms
 U = (e·Bl/(Re·Sd)) / (Zad + Zfront + Zback)    (acoustic volume velocity, e = √Re for 1 W)
 p(1 m) = jωρU / (2π)  (half space) or / (4π) (full space)</div><p>Front radiation is a baffled piston: Z = ρc/S·[1 − 2J₁(2ka)/(2ka) + j·2H₁(2ka)/(2ka)] (Struve H₁ after Aarts & Janssen 2003).</p></div>
     ${d.G.fam==='enc' ? `<div class="mth"><h4>Box and diffraction</h4><div class="formula">Vb = ${gFix(d.cavL, 2)} L (measured from the inside surface),  α = Vas/Vb = ${gFix(s.Vas/(d.cavL), 2)}
@@ -12916,7 +12964,7 @@ Zthroat = (M₁₁Zr + M₁₂)/(M₂₁Zr + M₂₂),  Zr = mouth radiation imp
     ${d.G.fam==='port' ? `<div class="mth"><h4>Flared port</h4><div class="formula">Map = ρ·(∫dx/S(x) + Σ k·r/S at each mouth),  Fb = 1/(2π√(Map·Cab))
 Straight part = ${gFix(d.G.Ls, 0)} mm, flares ${gFix(d.G.Rf, 0)} mm each</div></div>` : ''}
     <div class="mth"><h4>Splitting</h4><div class="formula">pieces per axis = ⌈size / (plate − 2·clearance)⌉, the plate axes assigned to the shape's axes to give the fewest pieces (${d.plan.n.join(' × ')})</div><p>Each cut closes its faces, so every part stays a closed solid for the slicer. With <b>Keep the driver mount in one piece</b>, the piece holding the mount is placed first (it must span the mount plus 3 mm each side) and the rest of each axis is split evenly either side.</p></div>` : '',
-  guide:`<ul><li><b>Square-edge box</b> (v0.388, the default): the easiest shape, and the one for a 2, 3 or 4-way: the woofer, midrange and tweeter go on its flat front in the order set under Type & drivers (drag the six dots). Give a midrange its own sealed back cup. <b>Size</b> sizes it for your woofer: Compact, Balanced or Max bass; change a size by hand and it reads Custom. Your woofer comes with you when you switch from sheets.</li><li><b>Library → Systems → Planar waveguide: GRS PT2522-4</b> opens our double-sided waveguide for that tweeter, ready to export.</li><li><b>Planar waveguide</b> (Geometry): for planar tweeters and AMTs. Measure the radiating window and frame, set the coverage and depth, then export. Tick <b>Double-sided</b> for an open-back planar: print two identical halves that clamp the driver; the notes give the pattern control, the gain to pad out and the front-to-back notch.</li><li>Pick a <b>Geometry</b>. Enclosures are sized round the driver; horns and waveguides only need the throat size.</li><li>The graph compares the shape with a sharp-edged box of the same volume (enclosures), the driver alone (line, port) or a conical horn (horns).</li><li>Choose your <b>printer</b>: the shape is cut into the fewest pieces that fit, each a closed solid. Parts in red still don't fit.</li><li><b>STL</b> goes straight to a slicer. <b>STEP</b> is a faceted solid for CAD (Fusion 360, FreeCAD, SolidWorks), so you can add bosses, terminals or bracing there.</li><li><b>Port</b> (enclosures): a <i>round</i> or <i>slot</i> tube printed in one with the front, back or bottom panel, or a channel inside a thickened wall (<i>port in the wall</i>, or a <i>transmission line</i> coiled round the wall) that vents at the front, back or bottom. The length is worked out for your tuning. <b>Auto size</b> makes the shape just big enough for the vented volume and the whole port.</li><li><b>Make as small as possible</b> shrinks an enclosure to the smallest size that holds the air the driver needs (target Qtc when sealed, QB3 when vented), and winds coils as tight as they print.</li><li><b>Keep the driver mount in one piece</b> moves the cuts so the driver seals on one unbroken face.</li><li>Print with 4+ perimeters, glue the parts with epoxy, line the inside with felt or foam, and add mass (sand-filled double wall) for bass.</li></ul>`,
+  guide:`<ul><li><b>Square-edge box</b> (v0.388, the default): the easiest shape, and the one for a 2, 3 or 4-way: the woofer, midrange and tweeter go on its flat front in the order set under Type & drivers (drag the six dots). Give a midrange its own sealed back cup. <b>Size</b> sizes it for your woofer: Compact, Balanced or Max bass; change a size by hand and it reads Custom. Your woofer comes with you when you switch from sheets.</li><li><b>Library → Systems → Planar waveguide: GRS PT2522-4</b> opens our double-sided waveguide for that tweeter, ready to export.</li><li><b>Planar waveguide</b> (Geometry): for planar tweeters and AMTs. Measure the radiating window and frame, set the coverage and depth, then export. Tick <b>Double-sided</b> for an open-back planar: print two identical halves that clamp the driver; the notes give the pattern control, the gain to pad out and the front-to-back notch.</li><li>Pick a <b>Geometry</b>. Enclosures are sized round the driver; horns and waveguides only need the throat size.</li><li>The graph compares the shape with a sharp-edged box of the same volume (enclosures), the driver alone (line, port) or a conical horn (horns).</li><li>Choose your <b>printer</b>: the shape is cut into the fewest pieces that fit, each a closed solid. Parts in red still don't fit.</li><li><b>STL</b> goes straight to a slicer. <b>STEP</b> is a faceted solid for CAD (Fusion 360, FreeCAD, SolidWorks), so you can add bosses, terminals or bracing there.</li><li><b>Port</b> (enclosures): a <i>round</i> or <i>slot</i> tube printed in one with the front, back or bottom panel, or a channel inside a thickened wall (<i>port in the wall</i>, or a <i>transmission line</i> coiled round the wall) that vents at the front, back or bottom. The length is worked out for your tuning. <b>Auto size</b> makes the shape just big enough for the vented volume and the whole port.</li><li><b>Make as small as possible</b> shrinks an enclosure to the smallest size that holds the air the driver needs (target Qtc when sealed, QB3 when vented), and winds coils as tight as they print.</li><li><b>Keep the driver mount in one piece</b> moves the cuts so the driver seals on one unbroken face.</li><li>Print with 4+ perimeters, glue the parts with epoxy and add mass (sand-filled double wall) for bass.</li><li><b>Lining</b> (v0.389): as on a sheet box, pick the material, thickness and which walls; it shows as light blue panels (a thin layer on a curved shape), the box is sized for it, and the parts list gives the pieces or the area to cut.</li><li><b>One piece or split</b> (v0.389): the print starts as one piece, so you can cut it your own way in your slicer or CAD. Tick <b>Split into printable parts</b> to have it cut to fit your printer; the switch on the Printing heading shows the parts in colour or the shape as one.</li></ul>`,
   useDriver(r, s){ const e = drvUse(r, s); if(!e && r.frameD > 0 && !(r.cutout > 0)) s.cutD = 0; return e; },
   tests:[
     ['Print: sphere shell is closed and its volume matches the formula', ()=>{ const s = Object.assign({}, GT.print.defaults, { shape:'sphere', D:200, wall:4, tf:4, det:'hi', split:false }); const G = prtGeometry(s); const w = PC.watertight(G.mesh); const R = 100, rh = prtCutD(s)/2;
@@ -13171,9 +13219,12 @@ var UI_LAYOUT = {
     { h:'Cut-outs', tip:UI_CUT_TIP, f:['#Woofer','frameD','cutD','mount','flT','bcd','nH','hD','clr','#Terminals','postD'] },
     { h:'Driver positions', tip:UI_POS_TIP, f:['y','x','|','posMode','wPX','wPY','bPX','bPY','mPX','mPY','uPX','uPY','tPX','tPY','#Mounted from','wFace','bFace','mFace','uFace','tFace'] },
     { keep:'Tweeter waveguide' } ],
-  print:[ { keep:'Shape', drop:['_cuthd','mount','flT','bcd','nH','hD','clr','term','postD','termD'] }, { keep:'Port' },
+  print:[ { h:'Box', show:s=> prtFam(s)==='enc', tip:'How big the printed box is. Size sizes it for your woofer (Compact, Balanced or Max bass); change a size by hand and it reads Custom.', f:['size','D','W','H','Dp'] },   // v0.389 the same order as a sheet box
+    { keep:'Shape', drop:['_cuthd','mount','flT','bcd','nH','hD','clr','term','postD','termD','size','D','W','H','Dp','fill'] }, { keep:'Port' },
+    { h:'Lining', show:s=> prtFam(s)==='enc', tip:'What lines the inside walls, as in a sheet box: it soaks up the midrange inside the box, and fibre also makes the box act bigger. A curved shape is lined all round.', f:UI_LIN_FIELDS.map(f=> f.k==='linC' ? Object.assign({}, f, { show:s=> s.linMat!=='none' && PRT_FLAT.includes(s.shape) }) : f) },
+    { keep:'Printing' },
     { h:'Cut-outs', tip:UI_CUT_TIP, f:['#Woofer','mount','flT','bcd','nH','hD','clr','#Terminals','term','postD','termD'] },
-    { keep:'Driver' }, { keep:'Printing' } ],
+    { keep:'Driver' } ],
   xo:[ { keep:'Midrange' }, { keep:'Upper midrange' }, { keep:'Tweeter' },
     { h:'Crossover', from:'Crossover', f:['ways','type','|','f1','f2','f3','f5','|','mode','meas','auto'] },
     { h:'Woofer model', tip:'The woofer as the crossover sees it: its Thiele/Small data (from the speaker design when it is linked), how it is mounted and where it sits, and its cone breakup.', f:['Rw','wFs','wQms','wQes','wRe','wLe','wSens','|','wBox','Wb','zOff','#Cone breakup','wCone','wBrk','wBrkDb','notch','nL','nC','nR'] },
@@ -13208,14 +13259,14 @@ function linModel(s){ let mat = s.linMat && s.linMat!=='none' ? s.linMat : (s.li
   return { on:true, mat, name:M.n, th:th*1000, cov, area, vol:vol*1000, frac, gain:1 + M.g*frac, Qa:Math.max(5, 10/(M.a*frac)), fAbs:343/(10*th) }; }
 function linCovName(c){ return c==='all' ? 'all walls' : c==='back' ? 'the back' : 'the back and sides'; }
 // ---- v3.80 the order of the sections in the menu, and the group names above them
-var UI_RANK = { 'Line tuning':9, Box:10, Port:11, Lining:12, Stuffing:13, 'Driver chambers':14, Material:20, Shape:21, Baffle:21, Enclosure:22, Bracing:23, 'Wings & base':24, 'Cut-outs':25, 'Driver positions':26, 'Limits & graph':40 };
+var UI_RANK = { Material:5, 'Line tuning':9, Box:10, Port:11, Lining:12, Stuffing:13, 'Driver chambers':14, Shape:21, Baffle:21, Enclosure:22, Bracing:23, 'Wings & base':24, 'Cut-outs':25, 'Driver positions':26, 'Limits & graph':40 };
 var UI_RANK_TABS = ['sealed','ported','ob','tl'];
 function uiRankSort(out, tab){ if(!UI_RANK_TABS.includes(tab)) return out; const idx = [], items = [];
   out.forEach((x, i)=>{ const T = x && x.matches && x.matches('section.grp') ? flowSecT(x) : ''; if(T && UI_RANK[T]!=null && !x.classList.contains('g-chk') && x.style.display!=='none' && !x.hidden){ idx.push(i); items.push(x); } });
   items.map((x, i)=> [x, i]).sort((a, b)=> (UI_RANK[flowSecT(a[0])] - UI_RANK[flowSecT(b[0])]) || (a[1] - b[1])).forEach(([x], j)=>{ out[idx[j]] = x; }); return out; }
 function uiGroupOf(T, tab){ if(/^(Box|Port|Lining|Driver chambers)$/.test(T) || (T==='Stuffing' && tab!=='tl')) return 'The box'; if(T==='Line tuning' || (T==='Stuffing' && tab==='tl')) return 'The line';
   if(/^(Material|Shape|Baffle|Bracing|Wings & base|Cut-outs|Driver positions)$/.test(T) || (T==='Enclosure' && tab==='tl')) return 'Building it'; if(T==='Limits & graph') return 'Graph'; return ''; }
-function uiGlab(sp){ if(!sp) return; const tab = uiTabOf(sp); let prev = null; if(!UI_RANK_TABS.includes(tab)){ sp.querySelectorAll(':scope > section[data-glab]').forEach(x=> x.removeAttribute('data-glab')); return; }
+function uiGlab(sp){ if(!sp) return; const tab = uiTabOf(sp); let prev = null; if(true){ /* v0.389 no group labels: every enclosure lists Material, Box, Shape in one order */ sp.querySelectorAll(':scope > section[data-glab]').forEach(x=> x.removeAttribute('data-glab')); return; }
   [...sp.querySelectorAll(':scope > section.grp')].forEach(x=>{ const vis = x.style.display!=='none' && !x.hidden && !(x.classList.contains('ws-off') && x.classList.contains('collapsed')) && !x.classList.contains('find-out');
     if(!vis){ x.removeAttribute('data-glab'); return; } const g = uiGroupOf(flowSecT(x), tab); if(g && g!==prev) x.dataset.glab = g; else x.removeAttribute('data-glab'); prev = g || null; }); }
 // ---- v3.80 the panel's cards: each open section's settings sit in white cards, one per group (a sub-heading starts a new one, named above it)
@@ -13245,7 +13296,9 @@ function uiSyncAll(){ document.querySelectorAll('.sidepane').forEach(uiSync); }
 function uiSyncNow(){ const t = window.appTab, sp = t==='tl' ? $('sidebar') : t==='meh' ? $('meh-sidebar') : flowPane(t); uiSync(sp); }
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.sidepane section.grp > h2')) requestAnimationFrame(uiSyncNow); });
 // Board thickness lives under Material (where the boards are chosen); Material says what it is built from on one line
-function uiMatMove(){ ['sealed','ported'].forEach(id=>{ const t = GT[id]; if(!t || !t.pane) return; const sp = flowPane(id), mat = sp && sp.querySelector(':scope > section[data-flow="mat"]'), f = t.pane.querySelector('[data-gf="t"]'); if(!mat || !f) return;
+function uiMatMove(){ { const P = GT.print, sp = P && P.pane && flowPane('print'), mat = sp && sp.querySelector(':scope > section[data-flow="mat"]'); if(mat){ const box = mat.querySelector('.gcard') || mat; ['wall','tf'].forEach(k=>{ const f = P.pane.querySelector(`[data-gf="${k}"]`); if(f && f.parentElement!==box) box.appendChild(f); }); } }   // v0.389 the print's wall and front plate under Material
+  { const sp = flowPane('tl'), mat = sp && sp.querySelector(':scope > section[data-flow="mat"]'), e = $('ext-thickness'), lk = $('chk-link-thickness'); if(mat && e){ const box = mat.querySelector('.gcard') || mat; [e.closest('.two-col'), lk && lk.closest('.field')].forEach(x=>{ if(x && x.parentElement!==box) box.appendChild(x); }); } }   // v0.389 and the TL's panel thicknesses
+  ['sealed','ported'].forEach(id=>{ const t = GT[id]; if(!t || !t.pane) return; const sp = flowPane(id), mat = sp && sp.querySelector(':scope > section[data-flow="mat"]'), f = t.pane.querySelector('[data-gf="t"]'); if(!mat || !f) return;
     const box = mat.querySelector('.gcard') || mat; if(f.parentElement!==box) box.appendChild(f); });
   document.querySelectorAll('.sidepane > section[data-flow="mat"] .matsel').forEach(ms=>{ const fd = ms.closest('.field'); if(!fd || fd.querySelector(':scope > .field-row')) return; const row = document.createElement('div'); row.className = 'field-row'; row.innerHTML = '<label>Build from</label>'; fd.insertBefore(row, ms); row.appendChild(ms); }); }
 // ---- v3.80 the panel's helpers: warning dots on the headings, the part lit on the model, drag a name to change its number, put one setting back, find a setting, the cards you left open, typical presets
@@ -14131,12 +14184,12 @@ function flowSum(tab, title){ const S = id=> GT[id] ? GT[id].s : {}, D = id=> GT
     case 'Tweeter': { const x = S('xo'); return { txt:drvShort(x.tName) || ('Fs ' + x.tFs + ' Hz'), full:x.tName || '', lib:true }; }
     case 'Midrange': { const x = S('xo'); return { txt:drvShort(x.mName) || ('Fs ' + x.mFs + ' Hz'), full:x.mName || '', lib:true }; }
     case 'Upper midrange': { const x = S('xo'); return { txt:drvShort(x.uName) || ('Fs ' + x.uFs + ' Hz'), full:x.uName || '', lib:true }; }
-    case 'Material': return spk==='print' ? '3D print · ' + S('print').wall + ' mm' : spk==='tl' ? 'Sheet · ' + state.extThickness + ' mm' : GT[spk] && S(spk).t ? 'Sheet · ' + S(spk).t + ' mm' : '';
+    case 'Material': return spk==='print' ? '3D print · ' + S('print').wall + ' / ' + S('print').tf + ' mm' : spk==='tl' ? 'Sheet · ' + state.extThickness + ' mm' : GT[spk] && S(spk).t ? 'Sheet · ' + S(spk).t + ' mm' : '';
     case 'Shape': return tab==='print' ? flowOpt('print', 'shape', S('print').shape) : j([flowOpt(tab, 'shape', S(tab).shape), flowOpt(tab, 'prop', S(tab).prop)]);
     case 'Enclosure': if(tab==='tl'){ const d = computeDesign(state); return Math.round(d.hext) + ' mm tall'; } { const d = D('sealed'), s = S('sealed'); return j([gFix(d && d.VbE > 0 ? d.VbE : s.Vb, 1) + ' L', 'Qtc ' + gFix(d && d.Qtc > 0 ? d.Qtc : s.Qtc, 2)]); }
     case 'Enclosure & port': { const s = S('ported'); return j([gFix(s.Vb, 1) + ' L', gFix(s.Fb, 0) + ' Hz']); }
-    case 'Box': { if(tab==='ported'){ const s = S('ported'); return j([gFix(s.Vb, 1) + ' L', 'Q' + 'L ' + s.Ql]); } const d = D('sealed'), s = S('sealed'); return j([gFix(d && d.VbE > 0 ? d.VbE : s.Vb, 1) + ' L', 'Qtc ' + gFix(d && d.Qtc > 0 ? d.Qtc : s.Qtc, 2)]); }
-    case 'Lining': { const L = linModel(S('ported')); return L.on ? j([L.name[0].toUpperCase() + L.name.slice(1), Math.round(L.th) + ' mm']) : 'Bare'; }
+    case 'Box': { if(tab==='print'){ const d = D('print'); return d && d.ok ? j([gFix(d.cavL, 1) + ' L', d.A && d.A.Qtc > 0 ? 'Qtc ' + gFix(d.A.Qtc, 2) : flowOpt('print', 'size', S('print').size)]) : flowOpt('print', 'size', S('print').size); } if(tab==='ported'){ const s = S('ported'); return j([gFix(s.Vb, 1) + ' L', 'Q' + 'L ' + s.Ql]); } const d = D('sealed'), s = S('sealed'); return j([gFix(d && d.VbE > 0 ? d.VbE : s.Vb, 1) + ' L', 'Qtc ' + gFix(d && d.Qtc > 0 ? d.Qtc : s.Qtc, 2)]); }
+    case 'Lining': { const L = linModel(S(tab==='print' ? 'print' : 'ported')); return L.on ? j([L.name[0].toUpperCase() + L.name.slice(1), Math.round(L.th) + ' mm']) : 'Bare'; }
     case 'Bracing': { const s = S(tab), b = String(s.brace); return b==='none' || b==='0' || !s.brace ? 'No braces' : b==='auto' ? 'Auto · above ' + s.braceF + ' Hz' : b + (b==='1' ? ' brace' : ' braces'); }
     case 'Driver positions': return flowOpt(tab, 'posMode', S(tab).posMode);
     case 'Woofer model': { const x = S('xo'); return j(['Fs ' + gFix(x.wFs, 0) + ' Hz', x.wSens ? gFix(x.wSens, 1) + ' dB' : '']); }
@@ -14146,7 +14199,7 @@ function flowSum(tab, title){ const S = id=> GT[id] ? GT[id].s : {}, D = id=> GT
     case 'Port': { if(tab==='ported'){ const s = S('ported'); return j([gFix(s.Fb, 0) + ' Hz', s.pType==='round' ? 'Ø' + Math.round(s.Dp*10) + (s.Np > 1 ? ' × ' + s.Np : '') : s.pType==='slot' ? 'slot' : 'passive radiator']); } const s = S('print'); return s.vent==='none' ? 'Sealed' : j([flowOpt('print', 'vent', s.vent), s.vFb > 0 ? s.vFb + ' Hz' : '']); }
     case 'Cut-outs': { const s = tab==='tl' ? tlMntS() : S(tab), W = mntDrv(mntBox(s), ''); return 'Ø' + gFix(W.cut, 1) + (W.depth > 0 ? ' · Ø' + gFix(W.od + (s.clr || 0), 1) + ' × ' + gFix(W.depth, 1) : ''); }
     case 'Compact': return 'Q ' + S('print').cQ;
-    case 'Printing': return S('print').wall + ' mm wall';
+    case 'Printing': { const s = S('print'); return j([String(flowOpt('print', 'plate', s.plate)).split(/ \(| · /)[0], s.split ? 'split' : 'one piece']); }
     case 'Line tuning': return Math.round(+state.tunef) + ' Hz';
     case 'Stuffing': if(tab==='sealed'){ const s = S('sealed'); return s.fill > 0 ? flowOpt('sealed', 'fill', s.fill) : 'none'; } return +state.stuffingDensity > 0 ? state.stuffingDensity + ' g/L' : 'none';
     case 'Baffle': { const s = S('ob'); return s.W + ' × ' + s.H + ' mm'; }
@@ -14171,8 +14224,8 @@ function hudFit(h){ if(!h) return; const st = [...h.querySelectorAll(':scope > .
   const R = h.getBoundingClientRect().right; st.forEach(x=>{ if(x.offsetParent && x.getBoundingClientRect().right > R + 0.5) x.classList.add('hud-cut'); }); }
 function hudFitAll(){ document.querySelectorAll('.g-hud, #hud, #meh-hud').forEach(hudFit); }
 // ---- v0.388 show / hide switches on the headings whose part is drawn on the 3D model
-var EYE_MAP = { sealed:{ Box:['showVol'], Stuffing:['showStuff'] }, ported:{ Box:['showVol'], Lining:['showStuff'] }, print:{ Shape:['showStuff','showVol'] }, tl:{ Stuffing:['tlStuff'] } };
-var EYE_NAME = { showVol:'the air colour', showStuff:'the stuffing and lining', tlStuff:'the stuffing', showDrv:'the drivers' };
+var EYE_MAP = { sealed:{ Box:['showVol'], Stuffing:['showStuff'] }, ported:{ Box:['showVol'], Lining:['showStuff'] }, print:{ Box:['showVol'], Lining:['showStuff'], Printing:['showParts'] }, tl:{ Stuffing:['tlStuff'] } };
+var EYE_NAME = { showVol:'the air colour', showStuff:'the stuffing and lining', tlStuff:'the stuffing', showDrv:'the drivers', showParts:'the printed parts' };
 function eyeKeys(sec, tab){ if(!sec || sec.dataset.borrow) return null; const ti = sec.classList.contains('flow-link') ? '' : flowTitle(sec);
   if(['sealed','ported','ob','print','tl'].includes(tab) && typeof flowIsDrv==='function' && flowIsDrv(sec)) return ['showDrv'];
   const m = EYE_MAP[tab]; return m && m[ti] ? m[ti] : null; }
@@ -14236,7 +14289,7 @@ function prtSizeApply(s){ prtSeqSync(s); const f = PRT_SZ[s.size]; if(!f || prtF
   else { const r = prtCompact(s); Object.assign(s, r.set); msg = r.msg ? r.msg.replace(/^Made as small as it can be: /, '') : ''; }
   GT.print.cmpMsg = msg ? f.n + ': ' + msg : ''; return msg; }
 // the air a design wants: sealed for its Qtc, vented for QB3 (times the Size factor), less what the stuffing adds
-function prtTargetV(s){ const fill = { none:1, some:1.1, full:1.2 }[s.fill] || 1;
+function prtTargetV(s){ const fill = prtFillK(s);
   if(s.vent==='none') return s.cQ > s.Qts*1.02 ? s.Vas/(Math.pow(s.cQ/s.Qts, 2) - 1)/fill : NaN;
   return 15*s.Vas*Math.pow(s.Qts, 2.87)/fill*((PRT_SZ[s.size] || {}).v || 1); }
 function prtSizeStacked(s){ const Vt = prtTargetV(s); if(!(Vt > 0)) return `this driver's Qts (${s.Qts}) is above the target Qtc (${s.cQ}), so no closed box reaches it.`;
@@ -14264,7 +14317,27 @@ function prtDrvNotes(d, s, n){ let w; try{ w = mntWays('print'); }catch(e){ retu
   if(!PRT_FLAT.includes(s.shape) || fam==='line'){ const nm = (PRT_SHAPES.find(r=> r[0]===s.shape) || [0, 0, 'This shape'])[2].split(' (')[0];
     n.push(['bad', `${nm} has one flat ring, for one driver: ` + miss, ['Use the square-edge box', o=>{ o.shape = 'sq'; o.size = o.size || 'bal'; }], ['Make it 1-way', ()=> flowSetWays(1), { nav:true }]]); return; }
   if(w.mid) n.push(['warn', 'The midrange shares the woofer\'s air in this printed box: give it a sealed back cup (or pick a midrange with a sealed back), or the woofer\'s pressure moves its cone.']); }
-GT.print.onSet = (k, s, prev)=>{ if(k==='size' && s.size!==prev && s.size!=='custom') prtSizeApply(s); if(['D','W','H','Dp','Lk','tk'].includes(k)) s.size = 'custom'; };   // v0.388 Size
+{ const c0 = GT.print.cut; GT.print.cut = (d, s)=> c0(d, s).concat(prtLinRows(d, s)); }   // v0.389 the lining in the parts list
+GT.print.onSet = (k, s, prev)=>{ if(k==='linMat') s.lining = s.linMat==='none' ? 'none' : 'lined'; if(k==='size' && s.size!==prev && s.size!=='custom') prtSizeApply(s); if(['D','W','H','Dp','Lk','tk'].includes(k)) s.size = 'custom'; };   // v0.388 Size
+// ---- v0.389 the 3D print's lining (it replaced the None / Some / Full stuffing): the same material, thickness and walls as a sheet box
+function prtFillK(s, VbL){ const L = linModel(Object.assign({}, s, { Vb:Math.max(0.5, VbL || +s.Vas || 10) })); return L.on ? L.gain : 1; }
+function prtLinMigrate(s){ if(s.linMat!==undefined) return false; const f = s.fill; s.linMat = f==='some' || f==='full' ? 'dacron' : 'none'; s.linT = 25; s.linC = f==='full' ? 'all' : 'bs'; s.lining = s.linMat==='none' ? 'none' : 'lined'; return true; }
+// drawn as light blue panels on a box shape, or a thin light blue layer inside a curved one
+function prtLiningDraw(g, d, s, off){ const cv = d.G.cav, L = linModel(s); if(!cv || d.G.fam!=='enc' || !L.on || APP.showStuff===false) return 0;
+  const th = Math.max(2, Math.min(L.th, 60)), mat = new THREE.MeshStandardMaterial({ color:LIN_COL, roughness:1, transparent:true, opacity:Math.min(0.8, 0.35 + 0.6*(APP.panelOp || 0.35)), depthWrite:false, side:THREE.DoubleSide });
+  if(cv.kind==='rev'){ const P = cv.prof.filter(q=> q[0] >= 0); if(P.length < 2) return 0; const pts = P.map(q=> new THREE.Vector2(Math.max(0.5, q[0] - th/2), q[1]));
+    const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), mat); m.rotation.x = -Math.PI/2; m.position.set(off[0], off[1], off[2]); m.renderOrder = 3; m.userData.lining = true; g.add(m); return 1; }
+  const S = cv.secs, z0 = S[0].z, z1 = S[S.length-1].z, at = z=>{ for(let i=1;i<S.length;i++) if(S[i].z >= z){ const f = (z - S[i-1].z)/Math.max(1e-9, S[i].z - S[i-1].z); return { w:S[i-1].w + (S[i].w - S[i-1].w)*f, h:S[i-1].h + (S[i].h - S[i-1].h)*f }; } return null; };
+  const mid = at((z0 + z1)/2) || S[0], sub = new THREE.Group(), k = gLining(sub, { shape:'rect', w:mid.w, h:mid.h, d:z1 - z0 }, 0, s);
+  sub.position.set(off[0], off[1] - mid.h/2, off[2] - (z0 + z1)/2); g.add(sub); return k; }
+// and in the parts list: each lined wall on a box shape, or the area to cut for a curved one
+function prtLinRows(d, s){ const L = linModel(s); if(!d.ok || !L.on || d.G.fam!=='enc' || !d.G.cav) return []; const cv = d.G.cav, th = Math.round(L.th), nm = L.name.charAt(0).toUpperCase() + L.name.slice(1);
+  if(cv.kind==='rev'){ const P = cv.prof.filter(q=> q[0] >= 0); let A = 0; for(let i=1;i<P.length;i++) A += Math.PI*(P[i][0] + P[i-1][0])*Math.hypot(P[i][0] - P[i-1][0], P[i][1] - P[i-1][1]);
+    return [{ part:'Lining · inside the shell', qty:1, a:'about ' + gFix(A/100, 0) + ' cm²', b:'—', thk:th, note:`${nm}: cut in strips and glue to the inside wall` }]; }
+  const S = cv.secs, z0 = S[0].z, z1 = S[S.length-1].z, mid = S[Math.floor(S.length/2)] || S[0];
+  return linRows({ box:{ shape:'rect', w:mid.w, h:mid.h, d:z1 - z0 } }, s); }
+// ---- v0.389 Display: a second click takes you back to the step you came from
+var WS_BACK = null;
 function mntSync(){ try{ if(typeof FLOW==='undefined' || !FLOW || !FLOW.ready || tRunning) return; const id = FLOW.spk, t = GT[id]; if(id!=='tl' && (!t || !['sealed','ported','ob','print'].includes(id))) return; const x = GT.xo ? GT.xo.s : {};
   const sig = JSON.stringify([FLOW.ways, flowHasXo(), drvOrderGet(), ['tOD','tCut','tMount','tFlT','tBcd','tNH','tHD','tDome','mOD','mCut','mMount','mFlT','mBcd','mNH','mHD','uOD','uCut','uMount','uFlT','uBcd','uNH','uHD'].map(k=> x[k])]); const o = id==='tl' ? MNT_TL : t; if(o.mntSig===sig) return; o.mntSig = sig; if(id==='tl'){ if(typeof refresh==='function') refresh(); } else { gRefresh(t); if(id==='print' && window.appTab==='print'){ clearTimeout(t.timer); try{ gDraw(t); gFrame(t); }catch(e){} } } }catch(e){ if(window.lsdLog) lsdLog('mount sync', e); } }   // v3.83 the line is rebuilt too
 var MNT_TL = {};
@@ -14481,7 +14554,9 @@ function wsRailStep(){ const t = window.appTab; return WS.step==='main' ? (t==='
 function wsLabel(k){ if(k==='main'){ const t = window.appTab; return t==='ob' ? 'Baffle' : t==='meh' ? 'Horn' : (t==='esl' || t==='planar') ? 'Panel' : 'Enclosure'; } return (WS_STEPS.find(q=> q[0]===k) || [k, k])[1]; }
 function wsRail(){ let r = $('ws-rail'); if(r) return r; r = document.createElement('nav'); r.id = 'ws-rail'; r.setAttribute('aria-label', 'Design steps');
   r.innerHTML = WS_STEPS.map(([k])=> `${k==='display' ? '<div class="ws-sp"></div>' : ''}<button type="button" class="ws-ri" data-ws="${k}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${WS_ICON[k]}</svg><span>${k==='main' ? 'Enclosure' : (WS_STEPS.find(q=> q[0]===k) || [])[1]}</span></button>`).join('');
-  $('app').appendChild(r); r.addEventListener('click', e=>{ const b = e.target.closest('.ws-ri'); if(!b || b.disabled) return; const mob = !wsOn(), B = document.body, again = mob && b.classList.contains('on') && B.classList.contains('side-open'); wsGo(b.dataset.ws); if(mob) B.classList.toggle('side-open', !again); }); return r; }   // v3.70 on a phone a step opens (or closes) the panel
+  $('app').appendChild(r); r.addEventListener('click', e=>{ const b = e.target.closest('.ws-ri'); if(!b || b.disabled) return; const mob = !wsOn(), B = document.body; let k = b.dataset.ws, again = mob && b.classList.contains('on') && B.classList.contains('side-open');
+    if(k==='display'){ const on = r.querySelector('.ws-ri.on'), cur = on && on.dataset.ws; if(cur==='display'){ k = WS_BACK || 'main'; again = false; } else WS_BACK = cur || null; }   // v0.389 a second click on Display goes back
+    wsGo(k); if(mob) B.classList.toggle('side-open', !again); }); return r; }   // v3.70 on a phone a step opens (or closes) the panel
 // go to a step: the Crossover and Room steps open their tabs, Enclosure from there goes back to the speaker
 function wsGo(k){ if(k==='drivers') k = 'type'; const t = window.appTab;   // v3.86 the Drivers step joined Type
   if(k==='xo' || k==='room'){ if(t!==k){ const sp = flowPane(t), ln = sp && [...sp.querySelectorAll(':scope > section.flow-link')].find(x=> wsStepOf(x)===k); if(ln) ln.querySelector('h2').click(); else if($('tab-' + k)) setAppTab(k); } WS.step = 'main'; }

@@ -2,6 +2,16 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.389 — 2026-12-09
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Still a beta. Material now comes first on every enclosure, with its thickness: the board thickness on sheet boxes, the wall and front plate on the 3D print. The print reads like a sheet box: Material, Box, Shape, Port, Lining, Printing, Cut-outs. The group labels are gone.
+- 3D print: the old Stuffing (None / Some / Full) is now Lining, as on a sheet box: pick the material, thickness and walls; it is drawn as light blue panels (a thin layer inside a curved shape), it sizes the box, and it is in the parts list. Older designs move over by themselves.
+- 3D print: a show / hide switch on the Printing heading shows the printed parts in their colours or the shape as one piece. The print starts as one piece (Split into printable parts is off), so you can split it your own way; switch it on to have the app cut it to fit your printer.
+- The floor grid starts off, and the app remembers whether you turned it on.
+- Click Display a second time to go back to the step you were on.
+
 ## v0.388 — 2026-12-09
 
 Requested by Dean Hawes · built by Claude (Anthropic)

@@ -4,7 +4,7 @@ A single-page browser app for designing loudspeakers, from the first idea to the
 
 **Live app:** https://deanauhuman.github.io/LoudSpeaker_Designer/
 
-> **Beta: not yet proven in a real build.** Version numbers start at 0.3xx for that reason (0.388 follows the old 3.87). The models follow published methods (Thiele / Small, Leach, Olson, Geddes and others) and makers' data, and an automated battery checks the maths and that what the app shows matches what it builds. But **no design from this app has yet been built and measured**, so nothing here is verified against a real speaker. Treat every number as a careful starting point, check sizes against your drivers before cutting, and measure what you build. Reports of real builds, good or bad, are the most useful thing you can send (see `CONTRIBUTING.md`).
+> **Beta: not yet proven in a real build.** Version numbers start at 0.3xx for that reason (0.388 followed the old 3.87). The models follow published methods (Thiele / Small, Leach, Olson, Geddes and others) and makers' data, and an automated battery checks the maths and that what the app shows matches what it builds. But **no design from this app has yet been built and measured**, so nothing here is verified against a real speaker. Treat every number as a careful starting point, check sizes against your drivers before cutting, and measure what you build. Reports of real builds, good or bad, are the most useful thing you can send (see `CONTRIBUTING.md`).
 
 ## What it designs
 
@@ -39,7 +39,7 @@ It loads three.js (jsDelivr) and the IBM Plex fonts (Google Fonts) from the inte
 ```
 npm test                              # maths cores in Node (multi-entry horn solver, driver-sheet parser)
 pip install playwright && python -m playwright install chromium
-npm run test:browser                  # the app's own battery (348 checks) in headless Chromium
+npm run test:browser                  # the app's own battery (353 checks) in headless Chromium
 ```
 
 The in-app battery covers maths against published results, page structure, layout and rendering, the controls, cross-checks that what the menu says is what the model, the print and the drawings show, and the style rules. It is the same one you can run inside the app: click the app name → **Test**. GitHub runs both on every push and pull request (`.github/workflows/test.yml`). What the tests can and can't tell you is in `TESTING.md`; the look the app keeps to is in `STYLE.md`.
