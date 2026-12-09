@@ -1,6 +1,6 @@
 {
   "name": "loudspeaker-designer",
-  "version": "0.389.0",
+  "version": "0.390.0",
   "private": true,
   "description": "Single-page browser app for designing loudspeakers: boxes, transmission lines, open baffles, horns and waveguides, panels, passive crossovers and room placement.",
   "license": "GPL-3.0-or-later",

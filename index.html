@@ -851,6 +851,11 @@ body.ws-mob .sidepane{bottom:58px;}
 body.ws-mob.side-open #side-back{bottom:58px;}
 body.ws-desk .tabpane > .sidepane{grid-column:3;grid-row:2;border-right:0;border-left:1px solid var(--border);}
 body.ws-desk .tabpane > .mainpane{grid-column:2;grid-row:2;}
+body.ws-mob #ws-rail.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 64px),transparent);}
+body.ws-mob #ws-rail.more-l:not(.more-r){-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 64px),transparent);}
+#ws-more{display:none;}
+body.ws-mob #ws-more:not([hidden]){display:flex;position:fixed;right:6px;bottom:14px;z-index:40;width:30px;height:30px;border-radius:50%;border:1px solid var(--accent);background:var(--panel);color:var(--accent);font:700 18px/1 'IBM Plex Sans',sans-serif;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer;padding:0 0 2px;}
+body.ws-mob #ws-more.back{right:auto;left:6px;}
 .ws-ri{width:64px;padding:9px 0 7px;border:0;background:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:500 10.5px/1.15 "IBM Plex Sans",system-ui,sans-serif;color:var(--text-dim);cursor:pointer;text-align:center;}
 .ws-ri svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
 .ws-ri:hover:not(:disabled){background:var(--panel-2);color:var(--text);}
@@ -1274,7 +1279,7 @@ body.ws[data-ws-step="checks"] .sidepane > .optbox .optbtn{font-size:16px;paddin
     <svg class="spl-spk" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="var(--panel)" stroke="var(--border)" stroke-width="2"/>
       <g class="spl-cone"><circle cx="48" cy="48" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><circle cx="48" cy="48" r="26" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".45"/><circle cx="48" cy="48" r="11" fill="var(--accent)"/></g>
       <circle cx="10" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="86" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="10" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="86" r="2.2" fill="var(--text-faint)"/></svg></div>
-  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.389 beta</div>
+  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.390 beta</div>
 </div>
 <script>document.documentElement.setAttribute('data-theme', 'dark');   /* v3.84 dark from the first frame (a saved light choice applies as the app loads) */
 setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s.dataset.done){ s.dataset.done = '1'; s.classList.add('out'); setTimeout(function(){ s.hidden = true; }, 450); } }, 12000);   /* v3.84 never left up if the app stalls */</script>
@@ -1284,7 +1289,7 @@ setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s
     <div class="hbrand">
       <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10v4h3l5 4V6L6 10H3z" fill="var(--accent)"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
-        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.389<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.389<span class="bn-beta">beta</span></span></span>
+        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.390<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.390<span class="bn-beta">beta</span></span></span>
         <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
       </button>
       <div class="hmenu" id="hm-menu" role="menu" hidden>
@@ -1920,7 +1925,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '0.389';
+const APP_VERSION = '0.390';
 const APP_KEY = 'lsd-app';
 const APP = { grid:false, gridOpacity:0.5, flags:{}, showNums:false, showStuff:true, showVol:true, showField:false, showMap:false, mapF:40, showDrv:true, units:'metric' };
 try{ const o = JSON.parse(lsdLS.getItem(APP_KEY)||'{}'); if(typeof o.grid==='boolean') APP.grid = o.grid; ['showNums','showStuff','showVol','showDrv','showParts','chkMin'].forEach(k=>{ if(typeof o[k]==='boolean') APP[k] = o[k]; }); if(typeof o.chkH==='number' && o.chkH >= 0 && o.chkH < 3000) APP.chkH = o.chkH; if(typeof o.gridOpacity==='number' && o.gridOpacity>=0.05 && o.gridOpacity<=1) APP.gridOpacity = o.gridOpacity; if(o.flags && typeof o.flags==='object') Object.keys(o.flags).forEach(k=>{ if(typeof o.flags[k]==='boolean') APP.flags[k] = o.flags[k]; }); }catch(e){}
@@ -4281,7 +4286,7 @@ const LIB_FIELDS = {
   Cms:['Compliance Cms','mm/N',0.001,20], BL:['Force factor BL','T·m',0.5,60], Xmax:['Linear excursion Xmax','mm',0,60],
   Xmech:['Mechanical limit Xmech','mm',0,120], Znom:['Nominal impedance','Ω',1,64], Pe:['Power handling (RMS / AES)','W',0.5,10000],
   Pmax:['Peak power','W',1,40000], SPL:['Sensitivity (1 W / 1 m)','dB',60,120], fLo:['Usable range from','Hz',1,20000], fHi:['Usable range to','Hz',20,100000],
-  sizeIn:['Nominal size','in',0.5,30], frameD:['Overall diameter','mm',10,1000], cutout:['Baffle cutout','mm',10,1000], flangeT:['Flange thickness','mm',0.5,40], bcd:['Screw circle Ø','mm',10,1000], nH:['Screw holes','',0,16], hD:['Screw hole Ø','mm',1,20], depth:['Mounting depth','mm',5,600], weight:['Net weight','kg',0.01,100],
+  sizeIn:['Nominal size','in',0.5,30], frameD:['Overall diameter','mm',10,1000], magD:['Magnet Ø','mm',10,400], cutout:['Baffle cutout','mm',10,1000], flangeT:['Flange thickness','mm',0.5,40], bcd:['Screw circle Ø','mm',10,1000], nH:['Screw holes','',0,16], hD:['Screw hole Ø','mm',1,20], depth:['Mounting depth','mm',5,600], weight:['Net weight','kg',0.01,100],
   exit:['Throat exit','mm',5,120], path:['Internal path to exit','mm',5,200], minXo:['Min crossover','Hz',100,20000], top:['Upper limit','Hz',1000,50000], body:['Body diameter','mm',20,500],
 };
 // label patterns (lower-case text) for each field, most specific first
@@ -6049,6 +6054,10 @@ function toolBtn(tools, label, fn, cls){ const b = document.createElement('butto
 
 // ---------------- CHANGELOG (newest first; add an entry with every release) ----------------
 const CHANGELOG = [
+  { v:'0.390', date:'2026-12-09', req:WHO_REQ, by:WHO_BUILT, items:[
+    'Still a beta. Bracing is rebuilt the way braces are really made: a window brace across the inside from side to side, and (Pair) a second one from front to back that interlocks with it on the centre with half-lap slots. Ribs run round the edges and between windows with rounded corners; rib width, corner radius, rows (Auto keeps the windows about square) and columns are yours to set. The side-to-side brace stands behind the deepest driver or port, and the front-to-back one is cut back where a driver or port on the centre line reaches into the box. Both go in the cut list with their windows, slots and notches. Older 1–4 shelf-brace settings become the interlocked pair.',
+    'Drivers are drawn from their sizes: flange with its screw holes, surround, cone, a dark dust cap, basket, magnet and back plate, as deep as the datasheet says. The SB Acoustics SB23NRXS45-8 is the reference it was checked against (frame Ø234, 8 × Ø4.3 on Ø219, 8.5 mm flange, 80.7 mm deep, Ø120 magnet); a Library copy of it gets those sizes filled in. Mounting depth and magnet size now come over from the Library.',
+    'Phones: the step bar along the bottom fades out at the edge and shows an arrow when there are more steps to scroll to.' ] },
   { v:'0.389', date:'2026-12-09', req:WHO_REQ, by:WHO_BUILT, items:[
     'Still a beta. Material now comes first on every enclosure, with its thickness: the board thickness on sheet boxes, the wall and front plate on the 3D print. The print reads like a sheet box: Material, Box, Shape, Port, Lining, Printing, Cut-outs. The group labels are gone.',
     '3D print: the old Stuffing (None / Some / Full) is now Lining, as on a sheet box: pick the material, thickness and walls; it is drawn as light blue panels (a thin layer inside a curved shape), it sizes the box, and it is in the parts list. Older designs move over by themselves.',
@@ -6969,7 +6978,7 @@ tAdd('Function','gt.marks','Box tabs: numbered panels, light-blue stuffing or li
   return res(!msg.length, msg.length ? msg.join('; ') : 'numbers, stuffing and volume colour all follow the switches'); });
 tAdd('Structure','gt.boxcut','Box model is built the way the cut list says (top and bottom over the sides, baffles between)', ()=>{ const t = GT.sealed, d = t.compute(t.s), g = new THREE.Group(); t.draw(g, d, t.s); const dims = []; g.traverse(c=>{ if(c.geometry && c.geometry.type==='BoxGeometry' && !c.userData.volume) dims.push(c.geometry.parameters); });
   const b = d.box, T = t.s.t, has = (w, h, dd)=> dims.some(p=> Math.abs(p.width - w) < 0.01 && Math.abs(p.height - h) < 0.01 && Math.abs(p.depth - dd) < 0.01);
-  const ex = []; g.traverse(c=>{ if(c.geometry && c.geometry.type==='ExtrudeGeometry'){ c.geometry.computeBoundingBox(); ex.push(c.geometry.boundingBox); } }), baf = sgn=>{ const L = ex.filter(bb=> (bb.max.z + bb.min.z)*sgn > 0); if(!L.length) return false; const z0 = Math.min(...L.map(bb=> bb.min.z)), z1 = Math.max(...L.map(bb=> bb.max.z)); return L.every(bb=> Math.abs(bb.max.x - bb.min.x - (b.W - 2*T)) < 0.05 && Math.abs(bb.max.y - bb.min.y - (b.H - 2*T)) < 0.05) && Math.abs(z1 - z0 - T) < 0.05 && Math.abs(Math.abs(sgn > 0 ? z1 : z0) - b.D/2) < 0.05; };
+  const ex = []; g.traverse(c=>{ if(c.geometry && c.geometry.type==='ExtrudeGeometry' && !c.userData.drvModel && !c.userData.brace){ c.geometry.computeBoundingBox(); ex.push(c.geometry.boundingBox); } }), baf = sgn=>{ const L = ex.filter(bb=> (bb.max.z + bb.min.z)*sgn > 0); if(!L.length) return false; const z0 = Math.min(...L.map(bb=> bb.min.z)), z1 = Math.max(...L.map(bb=> bb.max.z)); return L.every(bb=> Math.abs(bb.max.x - bb.min.x - (b.W - 2*T)) < 0.05 && Math.abs(bb.max.y - bb.min.y - (b.H - 2*T)) < 0.05) && Math.abs(z1 - z0 - T) < 0.05 && Math.abs(Math.abs(sgn > 0 ? z1 : z0) - b.D/2) < 0.05; };
   const ok = has(b.W, T, b.D) && has(T, b.H - 2*T, b.D) && baf(1) && baf(-1); return res(ok, ok ? 'top/bottom W×D, sides between them, baffles (with their cut-outs) between all four' : 'panel sizes do not match the cut list'); });
 tAdd('Maths','acc','Every model shows an accuracy estimate (30–100%) with its reasons, and generic driver data lowers it', ()=>{ const bad = []; ['sealed','ported','ob','esl','planar','xo','room','print'].forEach(id=>{ const t = GT[id], a = modelAccuracy(id, t.compute(t.s), t.s); if(!a || !(a.pct >= 30 && a.pct <= 100) || !a.text) bad.push(id); });
   const real = modelAccuracy('sealed', GT.sealed.compute(Object.assign({}, GT.sealed.defaults, { drvName:'Peerless TC9FD18-08' })), Object.assign({}, GT.sealed.defaults, { drvName:'Peerless TC9FD18-08' })), G0 = Object.assign({}, GT.sealed.defaults, { Fs:32, Qts:0.38, Qes:0.42, Vas:40, Sd:220, Xmax:6, Re:5.6, Pe:100, drvName:'Typical 8″ woofer' }), gen = modelAccuracy('sealed', GT.sealed.compute(G0), G0);
@@ -8036,23 +8045,26 @@ tAdd('Maths','v376.modes','Inside modes: fₙ = n·c/(2L) along the inside heigh
   const d = GT.sealed.compute(Object.assign({}, GT.sealed.defaults)), M = boxModes(d, d, 'sealed'), b = d.box, h1 = M && M.list.find(m=> m.k==='H1'), w1 = M && M.list.find(m=> m.k==='W1');
   const ok = h1 && w1 && Math.abs(h1.f - 343/(2*b.h/1000)) < 0.01 && Math.abs(w1.f - 343/(2*b.w/1000)) < 0.01 && M.list.every((m, i)=> !i || m.f >= M.list[i-1].f) && M.list.every(m=> m.inBand===(m.f < M.top));
   return res(!!ok, ok ? `H1 ${Math.round(h1.f)} Hz, W1 ${Math.round(w1.f)} Hz, ${M.list.length} modes below 2 kHz` : 'wrong modes'); });
-tAdd('Maths','v376.panel','Panel resonance (simply supported plate) and the brace volume', ()=>{ const want = Math.PI/2*0.018*Math.sqrt(3.5e9/(12*750*(1 - 0.0625)))*(1/0.36 + 1/0.16), got = panelF(600, 400, 18, 'mdf');
-  const b = { w:300, h:600, d:250, shape:'rect' }, L = braceLay(b, { t:18, brace:'2', sheet:'mdf' }, 1, 'sealed'), e = L.e, vol = 2*18*(300*250 - (300 - 2*e)*(250 - 2*e))/1e6;
-  return res(Math.abs(got/want - 1) < 1e-9 && L.n===2 && Math.abs(L.V - vol) < 1e-9 && panelF(600, 400, 18, 'ply') > got*1.5, `600×400×18 MDF ${gFix(got, 0)} Hz; 2 braces take ${gFix(L.V, 3)} L`); });
-tAdd('Function','v376.brace','Bracing: Auto adds window braces until the largest free panel clears the target, keeps them off the drivers and ports, grows the box by their volume, and puts them in the cut list and the model; a box with low panel resonances gets a Brace it fix', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, bad = []; let det = '';
+tAdd('Maths','v376.panel','Panel resonance (simply supported plate), and the window-brace pair\'s volume and panel spans (v0.390)', ()=>{ const want = Math.PI/2*0.018*Math.sqrt(3.5e9/(12*750*(1 - 0.0625)))*(1/0.36 + 1/0.16), got = panelF(600, 400, 18, 'mdf');
+  const b = { w:300, h:600, d:250, shape:'rect' }, L = braceLay(b, { t:18, brace:'xb', sheet:'mdf', rib:25, bRad:0, bRows:'2', bCols:'2' }, 1, 'none');
+  const aA = 300*600 - 4*106*262.5 - 18*300, aB = 250*600 - 4*81*262.5 - 18*300, vol = 18*(aA + aB)/1e6, f = Math.min(panelF(150, 600, 18, 'mdf'), panelF(125, 600, 18, 'mdf'), panelF(150, 125, 18, 'mdf'));   // v0.390: 25 mm ribs, a 38 mm slotted centre rib, 2 × 2 windows each
+  return res(Math.abs(got/want - 1) < 1e-9 && L.n===2 && L.winA.length===4 && L.winB.length===4 && Math.abs(L.V - vol) < 1e-9 && Math.abs(L.f - f) < 1e-9 && panelF(600, 400, 18, 'ply') > got*1.5, `600×400×18 MDF ${gFix(got, 0)} Hz; the interlocked pair takes ${gFix(L.V, 3)} L and lifts a 300×600×250 box to ${gFix(L.f, 0)} Hz`); });
+tAdd('Function','v376.brace','Bracing: Auto adds the side-to-side and then the front-to-back window brace until the largest free panel clears the target, keeps them off the drivers and ports (behind them, or cut back round them, v0.390), grows the box by their volume, and puts them in the cut list and the model; a box with low panel resonances gets a Brace it fix', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, bad = []; let det = '';
   try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('sealed'); flowSetWays(2); const t = GT.sealed, s0 = JSON.stringify(t.s);
     Object.assign(t.s, { vbMode:'vb', Vb:90, shape:'rect', prop:'golden', brace:'none' }); gRefresh(t); clearTimeout(t.timer); const v0 = t.d.box.w*t.d.box.h*t.d.box.d/1e6, n0 = t.notes(t.d, t.s), fx = n0.find(x=> x[2] && /Brace it/.test(x[2][0]));
     if(!fx) bad.push('no Brace it fix on a 90 L box'); gDraw(t); const m0 = t.group.children.length;
     t.s.brace = 'auto'; gRefresh(t); clearTimeout(t.timer); const B = t.d.box.br, b = t.d.box;
     if(!B || !(B.n >= 1)) bad.push('Auto added no brace'); else {
-      if(!(B.f >= B.target || B.n===4)) bad.push(`still ${Math.round(B.f)} Hz with ${B.n} braces`);
+      if(!(B.f >= B.target || B.n===2)) bad.push(`still ${Math.round(B.f)} Hz with ${B.n} brace(s)`);
       if(Math.abs(b.w*b.h*b.d/1e6 - (v0 + B.V)) > 0.02*v0) bad.push(`box ${gFix(b.w*b.h*b.d/1e6, 2)} L, want ${gFix(v0 + B.V, 2)} L`);
-      const fr = mntBoxLayout('sealed', { box:b, N:t.d.N }, t.s).front; B.ys.forEach(y=> fr.forEach(o=>{ const r = Math.max(o.cut || 0, o.pd || 0)/2; if(r > 0 && Math.abs(y - o.y) < r + B.t/2) bad.push(`a brace at ${Math.round(y)} mm hits the ${o.who}`); }));
-      const row = t.cut(t.d, t.s).find(x=> /Window brace/.test(x.part)); if(!row || row.qty!==B.n) bad.push('no brace row in the cut list');
-      gDraw(t); if(t.group.children.length < m0 + 4*B.n) bad.push('the braces are not in the model');
+      const ob = braceObst(b.hW ? Object.assign({}, b, { h:b.hW }) : b, t.s, t.d.N, 'sealed').filter(o=> o.face==='front');
+      ob.forEach(o=>{ if(B.hasA && B.zAf - B.t/2 < o.dep) bad.push(`the side-to-side brace (${Math.round(B.zAf)} mm back) hits the ${o.who}, ${Math.round(o.dep)} mm deep`);
+        if(B.hasB && Math.abs(o.x) < o.fr + B.t/2 && !B.notF.some(n=> n[0] <= o.v - o.fr && n[1] >= Math.min(B.hi, o.v + o.fr) && B.di/2 - n[2] >= o.dep)) bad.push(`the front-to-back brace is not cut back clear of the ${o.who}`); });
+      const rows = t.cut(t.d, t.s).filter(x=> /^Brace, /.test(x.part)); if(rows.length!==B.n || !rows.every(x=> /windows/.test(x.note))) bad.push('the braces are not in the cut list');
+      gDraw(t); let nb = 0; t.group.traverse(c=>{ if(c.userData && c.userData.brace) nb++; }); if(nb!==B.n) bad.push(`${nb} brace(s) in the model for ${B.n}`);
       if(!/Panel resonance and bracing/.test(t.maths(t.d, t.s))) bad.push('no bracing Maths');
       const T = [...flowPane('sealed').querySelectorAll(':scope > section.grp')].filter(x=> x.style.display!=='none').map(flowSecT); if(!(T.indexOf('Bracing')===T.indexOf('Shape') + 1 && T.indexOf('Shape') > T.indexOf('Box'))) bad.push('Bracing not straight after the Shape: ' + T.join(', '));
-      det = `90 L: ${B.n} brace(s) at ${B.ys.map(Math.round).join(', ')} mm, ${Math.round(B.f0)} → ${Math.round(B.f)} Hz, +${gFix(B.V, 2)} L`; }
+      det = `90 L: ${B.n} window brace(s), ${B.rows} × ${B.cols} windows, ${Math.round(B.f0)} → ${Math.round(B.f)} Hz, +${gFix(B.V, 2)} L`; }
     t.s = JSON.parse(s0); gRefresh(t); clearTimeout(t.timer); gDraw(t); }
   finally{ back(); keepAll(); setAppTab(keepTab); }
   return res(!bad.length, bad.join('; ') || det); });
@@ -8424,6 +8436,44 @@ tAdd('Function','v389.parts','3D print: starts as one piece (Split off, v0.389),
     APP.showParts = false; const off = draw(sp, d2); if(off.n) bad.push('switch off: parts still coloured'); if(!off.m) bad.push('switch off: the shape is gone'); }
   finally{ APP.showParts = keep; }
   return res(!bad.length, bad.join('; ') || 'one piece by default; split on request; the switch works'); });
+tAdd('Function','v390.brace','Window braces (v0.390): the pair interlocks on the centre with half-lap slots, ribs and rounded windows follow the settings, rows and columns can be set by hand, the front-to-back brace clears a big woofer on the centre line, and old 1–4 brace settings move over', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, bad = []; let det = '';
+  try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('sealed'); flowSetWays(2); const t = GT.sealed, s0 = JSON.stringify(t.s);
+    try{ drvUse(DRV_REF, t.s); Object.assign(t.s, { vbMode:'vb', Vb:60, shape:'rect', brace:'xb', rib:25, bRad:12, bRows:'auto', bCols:'2' }); gRefresh(t); clearTimeout(t.timer); const B = t.d.box.br;
+      if(!B || !B.hasA || !B.hasB) bad.push('the pair was not built'); else {
+        const S = braceShapes(B), pa = S.A.extractPoints(6).shape, pb = S.B.extractPoints(6).shape, has = (P, x, y)=> P.some(q=> Math.abs(q.x - x) < 0.01 && Math.abs(q.y - y) < 0.01);
+        if(!has(pa, B.t/2, B.hi/2) || !has(pa, -B.t/2, B.hi) || !has(pb, B.zA - B.t/2, B.hi/2) || !has(pb, B.zA + B.t/2, 0)) bad.push('the half-lap slots are not where the braces cross');
+        if(S.A.holes.length!==B.winA.length || S.B.holes.length!==B.winB.length || B.winA.length!==B.rows*B.cols) bad.push(`windows: A ${S.A.holes.length}, B ${S.B.holes.length} for ${B.rows} × ${B.cols}`);
+        const minRib = W=> Math.min(...W.map(w=> Math.min(w[0] + B.wi/2, B.wi/2 - w[2]))); if(Math.abs(minRib(B.winA) - 25) > 0.01) bad.push('edge rib ' + gFix(minRib(B.winA), 1) + ' mm');
+        if(!B.notF.length || B.di/2 - B.notF[0][2] < 80.7 - 18) bad.push('the front-to-back brace is not cut back clear of the 8″ woofer');
+        if(B.zAf - B.t/2 < 80.7 - 18) bad.push('the side-to-side brace stands inside the woofer');
+        const w0 = B.winA[0]; t.s.rib = 40; t.s.bRows = '4'; t.s.bCols = '3'; gRefresh(t); clearTimeout(t.timer); const C = t.d.box.br;
+        const cw = [...new Set(C.winA.map(w=> Math.round(w[2] - w[0])))]; if(!(C.rows===4 && C.cols===4 && C.winA.length===16 && cw.length===1 && Math.abs(Math.min(...C.winA.map(w=> w[0] + C.wi/2)) - 40) < 0.01)) bad.push(`hand-set 4 rows × 3 columns (4 with the centre rib), 40 mm ribs: ${C.rows} × ${C.cols}, ${C.winA.length} windows, widths ${cw.join('/')}`);
+        t.s.brace = 'x'; gRefresh(t); clearTimeout(t.timer); const X = t.d.box.br; if(!(X.cols===3 && X.winA.length===12 && !X.hasB)) bad.push(`one brace, 3 columns: ${X.cols} columns, ${X.winA.length} windows`);
+        t.s.brace = '3'; gRefresh(t); if(t.s.brace!=='xb') bad.push('an old 3-brace setting became ' + t.s.brace);
+        det = `60 L with the SB23: ${B.rows} × ${B.cols} windows, the side-to-side brace ${Math.round(B.zAf)} mm back, the front-to-back one cut back ${Math.round(B.di/2 - B.notF[0][2])} mm round the woofer, ${Math.round(B.f0)} → ${Math.round(B.f)} Hz`; } }
+    finally{ t.s = JSON.parse(s0); gRefresh(t); clearTimeout(t.timer); } }
+  finally{ back(); keepAll(); setAppTab(keepTab); }
+  return res(!bad.length, bad.join('; ') || det); });
+tAdd('Function','v390.driver','Drivers are drawn from their sizes (v0.390): the SB23NRXS45-8 model has its Ø234 frame, 8 screw holes on Ø219, 8.5 mm flange, 80.7 mm mounting depth and Ø120 magnet, a dark dust cap, and every part follows the driver switch and drags with the driver', ()=>{ const bad = [], sp = drvSpec({ od:DRV_REF.frameD, cut:DRV_REF.cutout, depth:DRV_REF.flangeT, bcd:DRV_REF.bcd, nH:DRV_REF.nH, hD:DRV_REF.hD, mdep:DRV_REF.depth, mag:DRV_REF.magD, sd:DRV_REF.Sd }), M = drvModel(sp);
+  M.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(M), sz = bb.getSize(new THREE.Vector3());
+  if(Math.abs(sz.x - 234) > 0.5 || Math.abs(sz.y - 234) > 0.5) bad.push(`frame ${gFix(sz.x, 1)} × ${gFix(sz.y, 1)} mm`); if(Math.abs(bb.min.z - (-8.5 - 80.7)) > 1 || bb.max.z > 8) bad.push(`depth ${gFix(bb.max.z, 1)} to ${gFix(bb.min.z, 1)} mm (want the back at −89.2, a flush flange, and only the surround a little proud)`);
+  let fl = null, mg = null, caps = []; M.traverse(c=>{ if(c.geometry && c.geometry.type==='ExtrudeGeometry') fl = c; if(c.geometry && c.geometry.type==='CylinderGeometry' && c.material.metalness===0.5) mg = c; if(c.geometry && c.geometry.type==='SphereGeometry') caps.push(c); if(c.isMesh && !(c.userData.drvModel && c.renderOrder===30)) bad.push('a part is not drawn over the air colour'); });
+  if(fl){ const fb = new THREE.Box3().setFromObject(fl); if(Math.abs(fb.max.z) > 0.01 || Math.abs(fb.min.z + 8.5) > 0.01) bad.push(`flange ${gFix(fb.min.z, 1)} to ${gFix(fb.max.z, 1)} mm, not flush`); }
+  if(!fl || fl.geometry.parameters.shapes.holes.length!==9) bad.push('flange holes ' + (fl ? fl.geometry.parameters.shapes.holes.length - 1 : 'none')); else { const h = fl.geometry.parameters.shapes.holes.slice(1).map(p=> p.getPoints(16)), c = h.map(P=> P.reduce((a, q)=> a.add(new THREE.Vector2(q.x/P.length, q.y/P.length)), new THREE.Vector2())); if(c.some(q=> Math.abs(q.length() - 219/2) > 0.6)) bad.push('screw circle off'); }
+  if(!mg || Math.abs(mg.geometry.parameters.radiusTop - 60) > 0.01) bad.push('magnet not Ø120'); if(!caps.length || caps.some(c=> c.material.color.getHex()!==0x1d2025)) bad.push('dust cap not dark');
+  const r = drvRefFill({ model:'SB23NRXS45-8', frameD:234 }); if(r.depth!==80.7 || r.magD!==120 || r.bcd!==219) bad.push('a Library copy of the SB23 is not filled in');
+  const t = GT.sealed, keep = APP.showDrv; try{ APP.showDrv = false; const g = new THREE.Group(); t.draw(g, t.compute(t.s), t.s); let n = 0; g.traverse(c=>{ if(c.userData && c.userData.drvModel) n++; }); if(n) bad.push('drawn with the driver switch off');
+    APP.showDrv = true; const g2 = new THREE.Group(); t.draw(g2, t.compute(t.s), t.s); let m = 0, dr = 0; g2.traverse(c=>{ if(c.userData && c.userData.drvModel){ m++; if(c.userData.drvDrag) dr++; } }); if(!m || dr!==m) bad.push(`${m} driver parts, ${dr} drag with it`); }
+  finally{ APP.showDrv = keep; }
+  return res(!bad.length, bad.join('; ') || `${gFix(sz.x, 0)} mm frame, ${gFix(-bb.min.z, 1)} mm deep, 8 screw holes on Ø219, Ø120 magnet`); });
+tAdd('Visual','v390.rail','Phones: the step bar fades at the edge and shows an arrow while more steps are off to the side, and the arrow scrolls to them (v0.390)', ()=>{ const R = $('ws-rail'), btn = $('ws-more'), B = document.body; if(!R || !btn) return res(false, 'no step bar or arrow', '#ws-rail');
+  if(!B.classList.contains('ws-mob')){ wsMoreSync(); return res(btn.hidden && !R.classList.contains('more-r'), btn.hidden ? 'not a phone: no arrow, no fade' : 'the arrow shows on a wide screen', '#ws-more'); }
+  const keep = R.scrollLeft, bad = []; try{ R.scrollLeft = 0; wsMoreSync(); const over = R.scrollWidth - R.clientWidth > 4;
+    if(over){ if(btn.hidden || !R.classList.contains('more-r') || btn.textContent!=='›') bad.push('no arrow or fade with more steps to the right'); const m = getComputedStyle(R).webkitMaskImage || getComputedStyle(R).maskImage || ''; if(!/gradient/.test(m)) bad.push('no fade');
+      R.scrollLeft = R.scrollWidth; wsMoreSync(); if(btn.textContent!=='‹' || R.classList.contains('more-r')) bad.push('at the end it still points right'); }
+    else if(!btn.hidden) bad.push('an arrow with nothing more to show'); }
+  finally{ R.scrollLeft = keep; wsMoreSync(); }
+  return res(!bad.length, bad.join('; ') || 'fade and arrow while there is more; it turns round at the end', '#ws-rail'); });
 // the crossover drawing: parse the SVG, then no visible wire may cross a number or a part
 function xoSvgCheck(svg){ const doc = new DOMParser().parseFromString(svg, 'image/svg+xml'), el = [...doc.documentElement.querySelectorAll('*')], bad = [];
   const tr = e=>{ let dx = 0, dy = 0; for(let p = e.parentNode; p && p.getAttribute; p = p.parentNode){ const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(p.getAttribute('transform') || ''); if(m){ dx += +m[1]; dy += +m[2]; } } return [dx, dy]; };
@@ -9125,11 +9175,11 @@ const DRV_FIELDS = [
 ];
 const DRV_DEF = { Fs:30, Qts:0.29, Qes:0.31, Vas:42.6, Sd:118, Xmax:5.5, Re:3.1, Pe:60, drvName:'SB Acoustics SB17NBAC35-4' };   // v3.52: the default 2-way is SB Acoustics SB17NBAC35-4 + SB26ADC-C000-4
 function drvSPL(s){ const eta = 9.64e-10*Math.pow(343/GC, 3)*Math.pow(s.Fs,3)*s.Vas/s.Qes; return 112.1 + 10*Math.log10(eta*(RHO/1.204)*(GC/343)); }   // v3.56: η₀ = 4π²/c³·Fs³Vas/Qes; the 112.1 dB reference scales with ρc   // dB 1 W / 1 m, half space
-function drvUse(r, s){
+function drvUse(r, s){ r = drvRefFill(r);
   const need = ['Fs','Qts','Vas','Sd']; const miss = need.filter(k=> !(r[k]>0)); if(miss.length) return 'This driver needs '+miss.join(', ')+'.';
   ['Fs','Qts','Vas','Sd','Xmax','Re','Pe'].forEach(k=>{ if(r[k]>0) s[k] = +(+r[k]).toPrecision(4); });
   s.Qes = r.Qes>0 ? +(+r.Qes).toPrecision(4) : +(s.Qts*1.1).toFixed(3); s.drvName = (typeof libLabel==='function' ? libLabel(r) : r.name) || r.name;
-  s.chk = !!r.mntConf && r.mntConf!=='high'; s.odEst = !(r.frameD > 0); s.cutD = r.cutout > 0 ? +r.cutout : 0; s.flT = r.flangeT > 0 ? +r.flangeT : 0; s.bcd = r.bcd > 0 ? +r.bcd : 0; if(r.nH > 0) s.nH = +r.nH; if(r.hD > 0) s.hD = +r.hD;   // v3.54 mounting for the cut-outs (0 = the app estimates and says so)
+  s.chk = !!r.mntConf && r.mntConf!=='high'; s.odEst = !(r.frameD > 0); s.cutD = r.cutout > 0 ? +r.cutout : 0; s.flT = r.flangeT > 0 ? +r.flangeT : 0; s.bcd = r.bcd > 0 ? +r.bcd : 0; if(r.nH > 0) s.nH = +r.nH; if(r.hD > 0) s.hD = +r.hD; s.mDep = r.depth > 0 ? +r.depth : 0; s.magD = r.magD > 0 ? +r.magD : 0;   // v0.390 mounting depth and magnet for the model and the braces   // v3.54 mounting for the cut-outs (0 = the app estimates and says so)
   if(r.frameD>0) s.frameD = Math.round(r.frameD*2)/2; else if(r.sizeIn>0) s.frameD = Math.round(r.sizeIn*25.4); else if(r.Sd>0) s.frameD = Math.round(2*Math.sqrt(r.Sd/Math.PI)*10/0.78);   // datasheet often omits the frame
   return null;
 }
@@ -9359,10 +9409,14 @@ function gHexGeo(o, i){ const pos = [], quad = (a, b, c, d)=> pos.push(...a, ...
 // ---- box shapes. Rect + golden proportions is the original box (boxDimsN), unchanged; the others are prisms:
 // sloped = side profile (back leans in towards the top) swept across the width; splayed / rounded = plan swept up the height.
 var BOX_PROPS = { golden:[1.618, 0.8], tall:[2.5, 0.9], wide:[0.75, 0.8], cube:[1, 1] };
-var BOX_SHAPE_DEF = { shape:'rect', slope:60, splay:70, rad:60, prop:'golden', rH:1.6, rD:0.8, edgeR:0, tolBand:true, fibre:'poly', tilt:0, brace:'none', braceF:400, sheet:'mdf' };
-var BRACE_SEC = { h:'Bracing', tip:'Window braces across the height tie the four walls together so the big panels ring higher, out of the woofer\'s range. Auto adds braces until the largest free panel rings above the target; the box grows by the volume they take. Rectangular boxes.', f:[   // v3.76
-  { k:'brace', t:'seg', l:'Window braces', o:[['none','None'],['auto','Auto'],['1','1'],['2','2'],['3','3'],['4','4']] },
+var BOX_SHAPE_DEF = { shape:'rect', slope:60, splay:70, rad:60, prop:'golden', rH:1.6, rD:0.8, edgeR:0, tolBand:true, fibre:'poly', tilt:0, brace:'none', braceF:400, sheet:'mdf', bRows:'auto', bCols:'2', rib:25, bRad:12 };
+var BRACE_SEC = { h:'Bracing', tip:'Window braces as builders make them (v0.390): a board across the inside from side to side, and a second one from front to back that interlocks with it on the centre (half-lap slots). Ribs run round the edges and between windows with rounded corners. They keep clear of the drivers and ports, and the box grows by the volume they take. Rectangular boxes.', f:[
+  { k:'brace', t:'seg', l:'Window braces', o:[['none','None'],['auto','Auto'],['x','Single'],['xb','Pair']], tip:'Single: one brace across the inside from side to side. Pair: that one plus a front-to-back brace, interlocked on the centre. Auto uses none, the single brace or the pair, whichever first gets the largest free panel above the target.' },
   { k:'braceF', t:'range', l:'Lowest panel resonance (target)', u:'Hz', min:150, max:1000, step:10, show:s=> s.brace==='auto', tip:'Auto adds braces until the largest free panel rings above this. 400 Hz keeps it clear of most woofers\' strongest output.' },
+  { k:'bRows', t:'seg', l:'Rows of windows', o:[['auto','Auto'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5']], show:s=> s.brace!=='none', tip:'Auto picks the rows that keep the windows about square, so a tall box gets more ribs across it.' },
+  { k:'bCols', t:'seg', l:'Columns (side to side)', o:[['1','1'],['2','2'],['3','3'],['4','4']], show:s=> s.brace!=='none', tip:'Windows across the side-to-side brace. With both braces a rib runs down the centre line to take the slot, so an odd number becomes the next even one.' },
+  { k:'rib', t:'range', l:'Rib width', u:'mm', min:15, max:60, step:1, show:s=> s.brace!=='none', tip:'The width of the ribs round the edges and between the windows. The rib that carries the slot is the board thickness plus 20 mm.' },
+  { k:'bRad', t:'range', l:'Window corner radius', u:'mm', min:0, max:40, step:1, show:s=> s.brace!=='none', tip:'Rounded corners stop cracks starting at the corners and suit a router or CNC bit.' },
   { k:'sheet', t:'seg', l:'Sheet (for the resonance)', o:[['mdf','MDF'],['ply','Birch ply']], show:s=> s.brace!=='none', tip:'Birch ply is about 2.5 times stiffer than MDF for its weight, so its panels ring higher.' } ] };
 var BOX_SHAPE_SEC = { h:'Box shape', tip:'The shape and proportions of the box. The net volume stays the one the alignment needs; the cut list, panel numbers, air volume and stuffing follow the shape.', f:[
   { k:'shape', t:'seg', l:'Shape', o:[['rect','Rect'],['slope','Sloped'],['splay','Splayed'],['round','Rounded']], tip:'Rect: a plain box. Sloped: the back leans in towards the top, so the front and back are not parallel (fewer standing waves). Splayed: the front is narrower than the back (less baffle to diffract, no parallel sides). Rounded: rounded vertical corners (smoother response off axis).' },
@@ -9499,7 +9553,7 @@ function gBaffle(g, s, d){
 }
 
 // ---- v3.54 cut-outs: every hole in a panel (drivers, ports, slot, terminals) with its through-cut, flange recess and screw circle, for the 3D view, the cut list and the CNC DXF ----
-const MNT_DEF = { cutD:145, mount:'flush', flT:6.5, bcd:159, nH:4, hD:4.3, clr:1, term:'posts', postD:8, termD:75, chk:false };
+const MNT_DEF = { cutD:145, mount:'flush', flT:6.5, bcd:159, nH:4, hD:4.3, mDep:0, magD:0, clr:1, term:'posts', postD:8, termD:75, chk:false };
 const MNT_FIELDS = [
   { k:'frameD', t:'num', l:'Woofer frame Ø (outside)', u:'mm', min:30, max:500, step:0.5, tip:'The outside diameter of the woofer\'s mounting flange, from the datasheet drawing.' },
   { k:'cutD', t:'num', l:'Woofer cut-out Ø (0 = estimate)', u:'mm', min:0, max:480, step:0.5, tip:'The through hole in the baffle, from the datasheet ("cut-out" or "baffle hole"). At 0 the app uses 85% of the frame and marks it as an estimate.' },
@@ -9531,9 +9585,9 @@ function mntDrv(o, who){ const od = +o.od || 0, est = o.odEst ? ['frame Ø'] : [
   if(!(cut > 0)){ cut = Math.round(od*0.85*2)/2; est.push('cut-out'); }
   if(o.mount!=='surface'){ dep = +o.flT || 0; if(!(dep > 0)){ dep = Math.round(Math.max(3, Math.min(8, od*0.035))*2)/2; est.push('flange thickness'); } }
   const nH = +o.nH || 0; if(nH > 0 && !(bcd > 0)){ bcd = Math.round((od + cut)/2); est.push('screw circle'); }
-  return { kind:'drv', who, od, cut, depth:dep, bcd:nH > 0 ? bcd : 0, nH, hD:+o.hD || 4, est, chk:!!o.chk }; }
-function mntBox(s){ return { od:s.frameD || Math.round(Math.sqrt(s.Sd/Math.PI)*20*1.25), odEst:!!s.odEst || !(s.frameD > 0), chk:!!s.chk, cut:s.cutD, mount:s.mount, flT:s.flT, bcd:s.bcd, nH:s.nH, hD:s.hD }; }
-function mntXo(p){ const x = GT.xo ? GT.xo.s : MNT_XO_DEF; return { od:x[p+'OD'] || (p==='t' ? 100 : 120), odEst:!!x[p+'ODest'] || !(x[p+'OD'] > 0), chk:!!x[p+'Chk'], cut:x[p+'Cut'], mount:x[p+'Mount'], flT:x[p+'FlT'], bcd:x[p+'Bcd'], nH:x[p+'NH'], hD:x[p+'HD'] }; }
+  return { kind:'drv', who, od, cut, depth:dep, bcd:nH > 0 ? bcd : 0, nH, hD:+o.hD || 4, est, chk:!!o.chk, mdep:+o.mdep || 0, mag:+o.mag || 0, sd:+o.sd || 0 }; }
+function mntBox(s){ return { od:s.frameD || Math.round(Math.sqrt(s.Sd/Math.PI)*20*1.25), odEst:!!s.odEst || !(s.frameD > 0), chk:!!s.chk, cut:s.cutD, mount:s.mount, flT:s.flT, bcd:s.bcd, nH:s.nH, hD:s.hD, mdep:s.mDep, mag:s.magD, sd:s.Sd }; }
+function mntXo(p){ const x = GT.xo ? GT.xo.s : MNT_XO_DEF; return { od:x[p+'OD'] || (p==='t' ? 100 : 120), odEst:!!x[p+'ODest'] || !(x[p+'OD'] > 0), chk:!!x[p+'Chk'], cut:x[p+'Cut'], mount:x[p+'Mount'], flT:x[p+'FlT'], bcd:x[p+'Bcd'], nH:x[p+'NH'], hD:x[p+'HD'], mdep:x[p+'Dep'], mag:x[p+'Mag'] }; }
 // which extra drivers this design carries on its baffle
 function mntWays(id){ try{ if(typeof FLOW==='undefined' || !FLOW || !FLOW.ready || FLOW.spk!==id || !flowHasXo()) return { tw:false, mid:false, half:false }; return { tw:true, mid:FLOW.ways >= 3, up:FLOW.ways==4, half:FLOW.ways==2.5 || FLOW.ways==3.5 }; }catch(e){ return { tw:false, mid:false, half:false }; } }
 // the layout on a box: x from the centre line, y up from the bottom of the box (outside); panel coordinates are added for the cut list
@@ -10031,7 +10085,7 @@ function mntBkCheck(backs, warn){ for(let i=0;i<backs.length;i++) for(let j=i+1;
 // one driver or passive radiator, facing +z in g's frame
 function mntDrawOne(g, o, zF){ const zf = o.depth > 0 && o.od > 0 ? zF - o.depth : zF;
   if(o.kind==='pr') return gPR(g, o.od, o.x, o.y, zf + 4);
-  DRV_TAG = { role:posRole(o.who), x:o.x, y:o.y, who:o.who }; try{ if(o.tw) gTweeter(g, o.od, o.dome || 26, o.x, o.y, zf + Math.max(2, o.depth || 3), o.depth || 3); else gDriver(g, o.od, o.x, o.y, zf + 4); } finally{ DRV_TAG = null; } }
+  DRV_TAG = { role:posRole(o.who), x:o.x, y:o.y, who:o.who }; try{ if(o.tw) gTweeter(g, o.od, o.dome || 26, o.x, o.y, zf + Math.max(2, o.depth || 3), o.depth || 3); else gDriver(g, o.od, o.x, o.y, zF, o); } finally{ DRV_TAG = null; } }
 function mntDrawFaced(g, L){ if(!L.hw || L.shaped) return; const one = (list, rot, z)=> (list || []).forEach(o=>{ if(o.kind!=='drv' && o.kind!=='pr') return; const sub = new THREE.Group(); sub.rotation.y = rot; g.add(sub); mntDrawOne(sub, o, z); });
   one(L.left, -Math.PI/2, L.hw); one(L.right, Math.PI/2, L.hw); one(L.back, Math.PI, L.hd); }
 // a passive radiator: a surround and a flat diaphragm, no magnet
@@ -10608,34 +10662,114 @@ function boxModeMaths(d, s, id){ const M = boxModes(d, s, id); if(!M) return '';
 // ---- v3.76 bracing: window braces across the height, sized and placed from the panel resonances, in the cut list and the model
 var BRACE_SHEETS = { mdf:['MDF', 3.5e9, 750], ply:['Birch plywood', 9e9, 680] };
 function panelF(a, b, t, sheet){ const m = BRACE_SHEETS[sheet] || BRACE_SHEETS.mdf, E = m[1], rho = m[2], nu = 0.25; return Math.PI/2*(t/1000)*Math.sqrt(E/(12*rho*(1 - nu*nu)))*(1/Math.pow(a/1000, 2) + 1/Math.pow(b/1000, 2)); }   // first mode of a simply supported plate
-function bracePanels(b, t, sheet, seg){ return [['front / back', b.w, seg], ['side', b.d, seg], ['top / bottom', b.w, b.d]].map(([nm, x, y])=> ({ nm, a:x, b:y, f:panelF(x, y, t, sheet) })).sort((p, q)=> p.f - q.f); }
-function braceLay(b, s, N, id){ const t = +s.t || 18, sheet = s.sheet || 'mdf', h = b.h, target = +s.braceF || 400;
-  const fAt = n=> bracePanels(b, t, sheet, h/(n + 1))[0].f; let n = s.brace==='auto' ? 0 : Math.max(0, Math.min(4, parseInt(s.brace, 10) || 0));
-  if(s.brace==='auto'){ while(n < 4 && fAt(n) < target) n++; }
-  const e = Math.max(30, Math.min(60, 0.18*Math.min(b.w, b.d))), blocked = []; let warn = [];
-  try{ mntBoxLayout(id, { box:b, N, Lp:10 }, s).front.forEach(o=>{ const r = Math.max(o.cut || 0, o.pd || 0, o.kind==='drv' && !(o.cut > 0) ? (o.od || 0)*0.85 : 0)/2; if(r > 0) blocked.push([o.y - r - 10, o.y + r + 10]); }); }catch(er){}
-  const free = y=> y - t/2 > t && y + t/2 < h - t && !blocked.some(([lo, hi])=> y + t/2 > lo && y - t/2 < hi), ys = [];
-  for(let i = 1; i <= n; i++){ const y0 = h*i/(n + 1); let y = null; for(let dy = 0; dy < h/2 && y===null; dy += 2){ [y0 + dy, y0 - dy].forEach(c=>{ if(y===null && free(c) && ys.every(q=> Math.abs(q - c) > 3*t)) y = c; }); } if(y!==null) ys.push(y); else warn.push('one brace has no room clear of the drivers and ports'); }
-  ys.sort((p, q)=> p - q); const segs = [0].concat(ys, [h]), seg = Math.max(...segs.slice(1).map((v, i)=> v - segs[i])), pn = bracePanels(b, t, sheet, seg), f0 = bracePanels(b, t, sheet, h)[0].f;
-  const V = ys.length*t*(b.w*b.d - (b.w - 2*e)*(b.d - 2*e))/1e6;
-  return { n:ys.length, want:n, ys, e, t, V, f:pn[0].f, worst:pn[0], f0, target, sheet, warn }; }
+function bracePanels(b, t, sheet, seg){ return [['front / back', b.w, seg], ['side', b.d, seg], ['top / bottom', b.w, b.d]].map(([nm, x, y])=> ({ nm, a:x, b:y, f:panelF(x, y, t, sheet) })).sort((p, q)=> p.f - q.f); }   // the whole panels (unbraced)
+// v0.390 window braces as builders make them: a side-to-side brace (A) across the inside at mid-depth, and a front-to-back brace (B) down the middle; both are boards with ribs round the edges and between
+// windows with rounded corners, and they cross on the centre with half-lap slots (A slotted from the top, B from the bottom). B is notched clear of anything on the centre line that reaches into the box.
+function braceMode(s){ const b = String(s.brace || 'none'); return b==='none' || b==='0' ? 'none' : b==='x' || b==='xb' || b==='auto' ? b : 'xb'; }
+function braceSpans(b, A, B, zAf){ const dA = A ? Math.max(zAf, b.d - zAf) : b.d, wB = B ? b.w/2 : b.w;
+  return [['front / back', wB, b.h], ['side', dA, b.h], ['top / bottom', wB, dA]]; }
+function braceFreq(b, t, sheet, A, B, zAf){ return braceSpans(b, A, B, zAf).map(([nm, a, c])=> ({ nm, a, b:c, f:panelF(a, c, t, sheet) })).sort((p, q)=> p.f - q.f)[0]; }
+function braceLp(s, b){ if(!(s.Fb > 0) || !(s.Vb > 0)) return 0; const k = { free:0.614, one:0.732, both:0.85 }[s.ends] || 0.732, slot = s.pType==='slot', sw = Math.min(s.sW > 0 ? s.sW : (b.wF || b.w), b.wF || b.w), Dv = slot ? 2*Math.sqrt(sw*(+s.sH || 50)/100/Math.PI) : +s.Dp || 5, Np = slot ? 1 : +s.Np || 1;
+  return Math.max(2, 23562.5*Dv*Dv*Np/(s.Fb*s.Fb*s.Vb) - k*Dv)*10; }   // mm, the usual end-corrected length
+function braceObst(b, s, N, id){ const t = +s.t || 18, w0 = b.wY0 || 0, out = []; let L = null; try{ L = mntBoxLayout(id, { box:b, N, Lp:10 }, s); }catch(e){ return out; }
+  const lp = id==='ported' ? braceLp(s, b) : 0;
+  [['front', 1], ['back', -1]].forEach(([face, sg])=> (L[face] || []).forEach(o=>{ if(o.kind==='term') return; const v = o.y - t - w0; let fr = 0, dep = 0;
+    if(o.kind==='drv'){ fr = (o.od || 100)/2; dep = (o.mdep > 0 ? o.mdep : drvDepEst(o)) - t + (o.depth > 0 ? o.depth : 0) + 6; }
+    else if(o.kind==='port'){ fr = (o.pd || 50)/2 + 6; dep = lp - t + 5; }
+    else if(o.kind==='slot'){ fr = (o.h || 50)/2 + t + 4; dep = lp - t + 5; }
+    else { fr = Math.max(o.od || 0, o.cut || 0, o.pd || 0)/2 + 4; dep = Math.max(o.od || 0, o.cut || 0, 120)*0.35; }
+    if(fr > 0 && dep > 0) out.push({ face, x:o.kind==='slot' ? 0 : o.x || 0, v, fr, dep, kind:o.kind, who:o.who || o.kind }); }));
+  return out; }
+function drvDepEst(o){ return o.tw ? 30 : Math.round((o.od || 170)*0.42); }
+function braceLay(b, s, N, id){ const t = +s.t || 18, sheet = s.sheet || 'mdf', target = +s.braceF || 400, r = Math.max(10, Math.min(80, +s.rib || 25)), rc = Math.max(0, Math.min(40, s.bRad===undefined ? 12 : +s.bRad));
+  const wi = b.w, hi = b.h, di = b.d, rs = Math.max(r, t + 20), warn = [], obs = braceObst(b, s, N, id);
+  const wantB = ['xb','auto'].includes(braceMode(s)), ctr = o=> Math.abs(o.x) < o.fr + t/2, need = o=> o.dep + 12 + (wantB && ctr(o) ? r : 0);   // a centre-line obstacle also leaves room for B's rib in front of A
+  const fr = obs.filter(o=> o.face==='front'), bk = obs.filter(o=> o.face==='back'), fNeed = Math.max(0, ...fr.map(need)), bNeed = Math.max(0, ...bk.map(need));
+  let zAf = Math.max(di/2, fNeed + t/2); if(di - zAf < bNeed + t/2) zAf = Math.max(fNeed + t/2, di - bNeed - t/2);
+  const roomA = zAf - t/2 >= fNeed - 0.5 && di - zAf - t/2 >= bNeed - 0.5 && zAf > rs && di - zAf > rs;
+  const f0 = braceFreq(b, t, sheet, false, false, zAf); let mode = braceMode(s);
+  if(mode==='auto') mode = f0.f >= target ? 'none' : braceFreq(b, t, sheet, roomA, false, zAf).f >= target && roomA ? 'x' : 'xb';
+  if(mode!=='none' && !roomA){ warn.push('the side-to-side brace has no room between the drivers or ports on the front and back, so it is left out'); }
+  const hasA = mode!=='none' && roomA, hasB = mode==='xb';
+  const cols0 = Math.max(1, Math.min(6, parseInt(s.bCols, 10) || 2)), cols = hasB && cols0 % 2 ? cols0 + 1 : cols0, rowsAuto = !s.bRows || s.bRows==='auto';
+  const rows = rowsAuto ? Math.max(1, Math.min(6, Math.round(hi/Math.max(120, (wi - (cols + 1)*r)/cols + r)) || 1)) : Math.max(1, Math.min(6, parseInt(s.bRows, 10) || 2));
+  const seq = (lo, hi2, n, ribW)=>{ const free = hi2 - lo - ribW.reduce((a, w)=> a + w, 0), w = free/n, out = []; let x = lo; for(let k = 0; k < n; k++){ out.push([x, x + w]); x += w + (ribW[k] || 0); } return out; };   // equal windows between the ribs
+  const rowsIv = seq(r, hi - r, rows, Array(rows - 1).fill(r));
+  const colIv = seq(-wi/2 + r, wi/2 - r, cols, Array.from({ length:cols - 1 }, (_, k)=> hasB && k===cols/2 - 1 ? rs : r));   // with both braces the middle rib (on the centre line) is wide enough for the slot
+  const winA = []; if(hasA) colIv.forEach(([a, c])=> rowsIv.forEach(([p, q])=>{ if(c - a > 30 && q - p > 30) winA.push([a, p, c, q]); }));
+  // B: u runs front (+di/2) to back (-di/2); the rib at A's place takes the slot; notches clear the drivers and ports on the centre line
+  const zA = di/2 - zAf, cut = ctr, notF = [], notB = [];
+  const mk = (L, face)=> L.filter(cut).map(o=> [Math.max(0, o.v - o.fr - 8), Math.min(hi, o.v + o.fr + 8), face==='front' ? Math.max(di/2 - o.dep - 6, zA + t/2 + r) : Math.min(-di/2 + o.dep + 6, zA - t/2 - r)]).filter(n=> n[1] > n[0]).sort((p, q)=> p[0] - q[0])
+    .reduce((a, n)=>{ const l = a[a.length - 1]; if(l && n[0] <= l[1] + 2*r){ l[1] = Math.max(l[1], n[1]); l[2] = face==='front' ? Math.min(l[2], n[2]) : Math.max(l[2], n[2]); } else a.push(n.slice()); return a; }, []);
+  if(hasB){ notF.push(...mk(fr, 'front')); notB.push(...mk(bk, 'back')); }
+  const uLo = hasA ? zA + rs/2 : -di/2 + r, uHi = hasA ? zA - rs/2 : di/2 - r, winB = [];
+  if(hasB) rowsIv.forEach(([p, q])=>{ const hitF = notF.filter(n=> n[1] > p - r && n[0] < q + r), hitB = notB.filter(n=> n[1] > p - r && n[0] < q + r);
+    const fEnd = Math.min(di/2 - r, ...hitF.map(n=> n[2] - r)), bEnd = Math.max(-di/2 + r, ...hitB.map(n=> n[2] + r));
+    if(hasA){ if(fEnd - uLo > 30) winB.push([uLo, p, fEnd, q]); if(uHi - bEnd > 30) winB.push([bEnd, p, uHi, q]); } else if(fEnd - bEnd > 30) winB.push([bEnd, p, fEnd, q]); });
+  const winArea = W=> W.reduce((a, w)=> a + (w[2] - w[0])*(w[3] - w[1]) - (4 - Math.PI)*Math.pow(Math.min(rc, (w[2] - w[0])/2, (w[3] - w[1])/2), 2), 0);
+  const notArea = (L)=> L.reduce((a, n)=> a + (n[1] - n[0])*Math.abs((n[2] > 0 ? di/2 : -di/2) - n[2]), 0);
+  const aA = hasA ? wi*hi - winArea(winA) - (hasB ? t*hi/2 : 0) : 0, aB = hasB ? di*hi - winArea(winB) - notArea(notF) - notArea(notB) - (hasA ? t*hi/2 : 0) : 0;
+  const V = t*(aA + aB)/1e6, worst = braceFreq(b, t, sheet, hasA, hasB, zAf);
+  const n = (hasA ? 1 : 0) + (hasB ? 1 : 0);
+  return { n, mode, want:braceMode(s), hasA, hasB, r, rc, rs, rows, rowsAuto, cols, zAf, zA, wi, hi, di, winA, winB, notF, notB, t, V, f:worst.f, worst, f0:f0.f, f0p:f0, target, sheet, warn, e:r, ys:[] }; }
 function boxBraced(Vb, s0, frameD, t, N, below, id){ const up = id ? drvSeq(id).length - 1 : 0, Nf = N*(id && (mntWays(id) || {}).half ? 2 : 1), P = id ? chPlan(id, s0) : { wRoles:[] }; let tAuto = false;
-  const wr = P.wRoles.concat(P.wBelow || []), sh = V=>{ const b = boxShape(V, s0, frameD, t, Nf, below); if(wr.length && b.h - (24 + Nf*(frameD || 0) + (Nf - 1)*15 + (below || 0)) < chNeed(wr, s0.clr || 0) + 10*wr.length) tAuto = true; if(tAuto) b.tAuto = true; if(up) b.headPending = true; return b; }, b0 = sh(Vb);   // v3.85 the tweeter sits on the woofer chamber's front if there is room, else in a small space of its own on top   // v3.83 the woofers' chamber, then the others' above it
-  if(!s0.brace || s0.brace==='none') return boxHead(b0, s0, t, id);
+  const wr = P.wRoles.concat(P.wBelow || []), sh = V=>{ const b = boxShape(V, s0, frameD, t, Nf, below); if(wr.length && b.h - (24 + Nf*(frameD || 0) + (Nf - 1)*15 + (below || 0)) < chNeed(wr, s0.clr || 0) + 10*wr.length) tAuto = true; if(tAuto) b.tAuto = true; if(up) b.headPending = true; return b; }, b0 = sh(Vb);
+  if(braceMode(s0)==='none') return boxHead(b0, s0, t, id);
   if(b0.shape!=='rect'){ b0.br = { skip:true }; return boxHead(b0, s0, t, id); }
-  const l0 = braceLay(b0, s0, N, id); if(!(l0.V > 0)){ b0.br = l0; return boxHead(b0, s0, t, id); } const b = sh(Vb + l0.V); b.br = braceLay(b, s0, N, id); return boxHead(b, s0, t, id); }
-function braceRows(d, s){ const B = d.box && d.box.br; if(!B || B.skip || !B.n) return []; const b = d.box, r = Math.round;
-  return [{ part:'Window brace', qty:B.n, a:r(b.w), b:r(b.d), thk:B.t, note:`a frame ${r(B.e)} mm wide: cut a ${r(b.w - 2*B.e)} × ${r(b.d - 2*B.e)} mm window out of the middle; glue to all four walls at ${B.ys.map(y=> r(y)).join(', ')} mm above the inside floor (centre of the brace)` }]; }
+  const lay = b=> braceLay(b.hW ? Object.assign({}, b, { h:b.hW }) : b, s0, N, id), l0 = lay(b0); if(!(l0.V > 0)){ b0.br = l0; return boxHead(b0, s0, t, id); }
+  const b = sh(Vb + l0.V); b.br = lay(b); return boxHead(b, s0, t, id); }
+function braceShapes(B){ const T = B.t, wi = B.wi, hi = B.hi, di = B.di, out = {};
+  const shp = (pts, wins)=>{ const S = new THREE.Shape(); pts.forEach(([x, y], i)=> i ? S.lineTo(x, y) : S.moveTo(x, y)); S.closePath(); wins.forEach(w=>{ const h = new THREE.Path(), rc = Math.max(0, Math.min(B.rc, (w[2] - w[0])/2 - 0.5, (w[3] - w[1])/2 - 0.5)), [x0, y0, x1, y1] = w;
+    h.moveTo(x0 + rc, y0); h.lineTo(x1 - rc, y0); h.quadraticCurveTo(x1, y0, x1, y0 + rc); h.lineTo(x1, y1 - rc); h.quadraticCurveTo(x1, y1, x1 - rc, y1); h.lineTo(x0 + rc, y1); h.quadraticCurveTo(x0, y1, x0, y1 - rc); h.lineTo(x0, y0 + rc); h.quadraticCurveTo(x0, y0, x0 + rc, y0); S.holes.push(h); }); return S; };
+  if(B.hasA) out.A = shp(B.hasB ? [[-wi/2, 0], [wi/2, 0], [wi/2, hi], [T/2, hi], [T/2, hi/2], [-T/2, hi/2], [-T/2, hi], [-wi/2, hi]] : [[-wi/2, 0], [wi/2, 0], [wi/2, hi], [-wi/2, hi]], B.winA);
+  if(B.hasB){ const zA = B.zA, pts = B.hasA ? [[-di/2, 0], [zA - T/2, 0], [zA - T/2, hi/2], [zA + T/2, hi/2], [zA + T/2, 0], [di/2, 0]] : [[-di/2, 0], [di/2, 0]];
+    B.notF.forEach(([lo, h2, u])=> pts.push([di/2, lo], [u, lo], [u, h2], [di/2, h2])); pts.push([di/2, hi], [-di/2, hi]); B.notB.slice().reverse().forEach(([lo, h2, u])=> pts.push([-di/2, h2], [u, h2], [u, lo], [-di/2, lo]));
+    out.B = shp(pts.filter((p, i, a)=> !i || p[0]!==a[i - 1][0] || p[1]!==a[i - 1][1]), B.winB); }
+  return out; }
+function gBraces(g, B, y0, mat){ const S = braceShapes(B), ex = { depth:B.t, bevelEnabled:false, curveSegments:6 }, out = [];
+  if(S.A){ const geo = new THREE.ExtrudeGeometry(S.A, ex); geo.translate(0, 0, -B.t/2); const m = new THREE.Mesh(geo, mat); m.position.set(0, y0, B.zA); m.userData.brace = 'A'; g.add(m); gEdges(m, g); out.push(m); }
+  if(S.B){ const geo = new THREE.ExtrudeGeometry(S.B, ex); geo.translate(0, 0, -B.t/2); const m = new THREE.Mesh(geo, mat); m.rotation.y = -Math.PI/2; m.position.set(0, y0, 0); m.userData.brace = 'B'; g.add(m); gEdges(m, g); out.push(m); }
+  return out; }
+function braceRows(d, s){ const B = d.box && d.box.br; if(!B || B.skip || !B.n) return []; const r = Math.round, rows = [], win = W=> W.length ? `${W.length} window${W.length > 1 ? 's' : ''} (${[...new Set(W.map(w=> r(w[2] - w[0]) + ' × ' + r(w[3] - w[1])))].join(', ')} mm, R${r(B.rc)} corners)` : 'no windows';
+  if(B.hasA) rows.push({ part:'Brace, side to side', qty:1, a:r(B.wi), b:r(B.hi), thk:B.t, note:`${r(B.r)} mm ribs; ${win(B.winA)}; stands ${r(B.zAf)} mm behind the inside of the front baffle` + (B.hasB ? `; a ${B.t} mm slot down the centre from the top, ${r(B.hi/2)} mm deep` : '') + '; glue to the sides, top and bottom' });
+  if(B.hasB) rows.push({ part:'Brace, front to back', qty:1, a:r(B.di), b:r(B.hi), thk:B.t, note:`${r(B.r)} mm ribs; ${win(B.winB)}` + (B.hasA ? `; a ${B.t} mm slot up from the bottom ${r(B.zAf)} mm from its front edge, ${r(B.hi/2)} mm deep, to interlock` : '') + (B.notF.length ? `; front edge cut back clear of the drivers / ports (${B.notF.map(n=> r(n[0]) + '–' + r(n[1]) + ' mm up, ' + r(B.di/2 - n[2]) + ' mm deep').join('; ')})` : '') + (B.notB.length ? `; back edge cut back (${B.notB.map(n=> r(n[0]) + '–' + r(n[1]) + ' mm up, ' + r(n[2] + B.di/2) + ' mm deep').join('; ')})` : '') + '; glue to the back, top, bottom and the baffle where it meets it' });
+  return rows; }
 function braceNotes(id, d, s, n){ const B = d.box && d.box.br, b = d.box; if(!b) return;
-  if(!B){ if(b.shape==='rect' && (!s.brace || s.brace==='none')){ const f0 = bracePanels(b, +s.t || 18, s.sheet || 'mdf', b.hW || b.h)[0]; if(f0.f < 300) n.push(['warn', `The ${f0.nm} panels (${Math.round(f0.a)} × ${Math.round(f0.b)} mm) ring at about ${Math.round(f0.f)} Hz, inside the woofer's range: brace them.`, ['Brace it (Auto)', o=>{ o.brace = 'auto'; }]]); } return; }
-  if(B.skip){ n.push(['warn', 'Bracing is worked out for a rectangular box only: brace a shaped box by hand (a shelf brace at mid-height is a good start).']); return; }
-  n.push([B.f < B.target ? 'warn' : '', (B.n ? `${B.n} window brace${B.n > 1 ? 's' : ''} at ${B.ys.map(y=> Math.round(y + (b.wY0 || 0))).join(', ')} mm above the inside floor: the largest free panel (${B.worst.nm}, ${Math.round(B.worst.a)} × ${Math.round(B.worst.b)} mm) now rings at about ${Math.round(B.f)} Hz (${Math.round(B.f0)} Hz unbraced). They take ${gFix(B.V, 2)} L, so the box has grown by that much to keep the net volume.` : `No brace needed: the largest panel already rings at about ${Math.round(B.f)} Hz.`) + (B.f < B.target ? ` Still below the ${B.target} Hz target: use thicker or stiffer sheet, or add a brace front to back.` : '')]);
+  if(!B){ if(b.shape==='rect' && braceMode(s)==='none'){ const f0 = bracePanels(b, +s.t || 18, s.sheet || 'mdf', b.hW || b.h)[0]; if(f0.f < 300) n.push(['warn', `The ${f0.nm} panels (${Math.round(f0.a)} × ${Math.round(f0.b)} mm) ring at about ${Math.round(f0.f)} Hz, inside the woofer's range: brace them.`, ['Brace it (Auto)', o=>{ o.brace = 'auto'; }]]); } return; }
+  if(B.skip){ n.push(['warn', 'Bracing is worked out for a rectangular box only: brace a shaped box by hand (a window brace across the middle is a good start).']); return; }
+  const what = B.hasA && B.hasB ? 'A side-to-side and a front-to-back window brace, slotted to interlock on the centre,' : B.hasA ? 'A side-to-side window brace' : B.hasB ? 'A front-to-back window brace' : '';
+  n.push([B.f < B.target ? 'warn' : '', (B.n ? `${what} ${B.n > 1 ? 'tie' : 'ties'} the walls (${B.rows} × ${B.cols} windows, ${Math.round(B.r)} mm ribs): the largest free panel (${B.worst.nm}, ${Math.round(B.worst.a)} × ${Math.round(B.worst.b)} mm) now rings at about ${Math.round(B.f)} Hz (${Math.round(B.f0)} Hz unbraced). The braces take ${gFix(B.V, 2)} L, so the box has grown by that much to keep the net volume.` : `No brace needed: the largest panel already rings at about ${Math.round(B.f)} Hz.`) + (B.f < B.target ? ` Still below the ${B.target} Hz target: use thicker or stiffer sheet${B.hasB ? '' : ', or add the front-to-back brace'}.` : '')]);
   B.warn.forEach(w=> n.push(['warn', 'Bracing: ' + w + '.'])); }
 function braceMaths(d, s){ const B = d.box && d.box.br; if(!B || B.skip) return ''; const m = BRACE_SHEETS[B.sheet] || BRACE_SHEETS.mdf;
-  return `<div class="mth"><h4>Panel resonance and bracing</h4><div class="formula">f₁₁ = (π/2) · t · √(E / (12 ρ (1 − ν²))) · (1/a² + 1/b²)\n${m[0]}: E = ${gFix(m[1]/1e9, 1)} GPa, ρ = ${m[2]} kg/m³, ν = 0.25, t = ${B.t} mm\nunbraced: ${Math.round(B.f0)} Hz;  with ${B.n} brace${B.n===1 ? '' : 's'} (largest free span ${Math.round(B.worst.b)} mm): ${Math.round(B.f)} Hz\nbrace volume = n · t · (w·d − (w − 2e)(d − 2e)) = ${gFix(B.V, 2)} L,  e = ${Math.round(B.e)} mm</div><p>Simply supported edges (a glued panel is stiffer, so this errs low). Each window brace ties all four walls together at its height, splitting the front, back and side spans; Auto adds braces until the lowest panel clears the target, keeping them off the drivers and ports.</p></div>`; }
+  return `<div class="mth"><h4>Panel resonance and bracing (v0.390)</h4><div class="formula">f₁₁ = (π/2) · t · √(E / (12 ρ (1 − ν²))) · (1/a² + 1/b²)\n${m[0]}: E = ${gFix(m[1]/1e9, 1)} GPa, ρ = ${m[2]} kg/m³, ν = 0.25, t = ${B.t} mm\nunbraced: ${Math.round(B.f0)} Hz;  braced (largest free panel ${Math.round(B.worst.a)} × ${Math.round(B.worst.b)} mm): ${Math.round(B.f)} Hz\nbrace volume = t × (board area − windows − notches − slots) = ${gFix(B.V, 2)} L</div><p>Simply supported edges (a glued panel is stiffer, so this errs low). The side-to-side brace is glued to the sides, top and bottom ${Math.round(B.zAf)} mm behind the baffle, splitting the side and top panels front to back; the front-to-back brace down the middle splits the front, back, top and bottom across their width. Windows keep the air moving and the braces light: ${B.rows} row${B.rows > 1 ? 's' : ''} by ${B.cols} column${B.cols > 1 ? 's' : ''}${B.rowsAuto ? ' (rows set to keep the windows about square)' : ''}, ${Math.round(B.r)} mm ribs and ${Math.round(B.rc)} mm corners. The side-to-side brace sits behind the deepest driver or port; the front-to-back one is cut back where a driver or port on the centre line reaches into the box.</p></div>`; }
+// v0.390 a driver drawn from its datasheet sizes: flange with its screw holes, surround, cone, dust cap, basket spokes, magnet and back plate
+function drvSpec(o){ o = o || {}; const od = +o.od || 170, fr = od/2, cut = +o.cut > 0 ? +o.cut : od*0.85, ft = +o.depth > 0 ? +o.depth : Math.max(3, Math.min(8, od*0.035));
+  const dep = +o.mdep > 0 ? +o.mdep : od*0.42, mr = (+o.mag > 0 ? +o.mag : od*0.5)/2, cr = Math.min(cut/2 - 4, +o.sd > 0 ? Math.sqrt(+o.sd*100/Math.PI) : fr*0.72);
+  return { od, fr, cut, ft, flush:+o.depth > 0, dep, mr:Math.min(mr, cut/2 - 6), cr:Math.max(10, cr), bcd:+o.bcd || 0, nH:+o.nH || 0, hD:+o.hD || 4 }; }
+var DRV_MATS = null;
+function drvMats(){ if(DRV_MATS) return DRV_MATS; DRV_MATS = { metal:new THREE.MeshStandardMaterial({ color:0x2b2e34, roughness:0.55, metalness:0.3 }), rub:new THREE.MeshStandardMaterial({ color:0x1b1d21, roughness:0.95 }), cone:new THREE.MeshStandardMaterial({ color:0x3b3f47, roughness:0.85, side:THREE.DoubleSide }), cap:new THREE.MeshStandardMaterial({ color:0x1d2025, roughness:0.95, metalness:0 }), mag:new THREE.MeshStandardMaterial({ color:0x4a4e55, roughness:0.45, metalness:0.5 }) }; return DRV_MATS; }
+function drvModel(sp){ const G = new THREE.Group(), M = drvMats(), fr = sp.fr, ft = sp.ft, dep = sp.dep, mr = sp.mr, cr = sp.cr, zb = sp.flush ? -ft : 0, zf = zb + ft;   // z = 0 is the baffle's front face; flush flanges sit in their recess
+  const fs = new THREE.Shape(); fs.absarc(0, 0, fr, 0, Math.PI*2, false); const inn = new THREE.Path(); inn.absarc(0, 0, cr + 7, 0, Math.PI*2, true); fs.holes.push(inn);
+  if(sp.nH > 0 && sp.bcd > 0) for(let i = 0; i < sp.nH; i++){ const a = (i + 0.5)*2*Math.PI/sp.nH, h = new THREE.Path(); h.absarc(Math.cos(a)*sp.bcd/2, Math.sin(a)*sp.bcd/2, sp.hD/2, 0, Math.PI*2, true); fs.holes.push(h); }
+  const fl = new THREE.Mesh(new THREE.ExtrudeGeometry(fs, { depth:ft, bevelEnabled:false, curveSegments:Math.max(16, Math.min(48, Math.round(fr/3))) }), M.metal); fl.position.z = zb; G.add(fl);
+  const sur = new THREE.Mesh(new THREE.TorusGeometry(cr + 1, Math.max(2.5, Math.min(9, fr*0.06)), 10, 64), M.rub); sur.scale.z = 0.9; sur.position.z = zf - 2; G.add(sur);
+  const cd = Math.min(dep*0.42, cr*0.9), cn = new THREE.Mesh(new THREE.LatheGeometry([[cr - 3, 0], [cr*0.7, -cd*0.45], [cr*0.42, -cd*0.8], [Math.max(6, mr*0.55), -cd]].map(([x, y])=> new THREE.Vector2(x, y)), 48), M.cone); cn.rotation.x = Math.PI/2; cn.position.z = zf - 2; G.add(cn);
+  const capR = cr*0.32, dc = new THREE.Mesh(new THREE.SphereGeometry(capR, 32, 6, 0, Math.PI*2, 0, 0.6), M.cap); dc.rotation.x = Math.PI/2; dc.scale.y = 0.55; dc.position.z = zf - 2 - cd*0.8 - capR*Math.cos(0.6)*0.55 + 1; G.add(dc);
+  const bz1 = zb - dep*0.62, ns = sp.od < 120 ? 4 : 6; for(let i = 0; i < ns; i++){ const a = i*2*Math.PI/ns, p0 = new THREE.Vector3(Math.cos(a)*(cr + 5), Math.sin(a)*(cr + 5), zb), p1 = new THREE.Vector3(Math.cos(a)*mr*0.85, Math.sin(a)*mr*0.85, bz1), len = p0.distanceTo(p1), m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(4, fr*0.08), 3, len), M.metal); m.position.copy(p0.clone().add(p1).multiplyScalar(0.5)); m.lookAt(p1); G.add(m); }
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(mr*0.9, mr*0.9, 4, 40, 1, true), M.metal); ring.rotation.x = Math.PI/2; ring.position.z = bz1; G.add(ring);
+  const mh = dep*0.2, tp = new THREE.Mesh(new THREE.CylinderGeometry(mr, mr, 6, 40), M.metal); tp.rotation.x = Math.PI/2; tp.position.z = bz1 - 3; G.add(tp);
+  const mg = new THREE.Mesh(new THREE.CylinderGeometry(mr, mr, mh, 40), M.mag); mg.rotation.x = Math.PI/2; mg.position.z = bz1 - 6 - mh/2; G.add(mg);
+  const bl = Math.max(2, dep - dep*0.62 - 6 - mh), bp = new THREE.Mesh(new THREE.CylinderGeometry(mr*0.96, mr*0.96, bl, 40), M.metal); bp.rotation.x = Math.PI/2; bp.position.z = zb - dep + bl/2; G.add(bp);
+  G.traverse(m=>{ if(m.isMesh){ m.userData.drvModel = true; m.material = m.material.clone(); drvFront(m); } }); G.userData.drvSpec = sp; return G; }
+// the reference driver the model was checked against (SB Acoustics' drawing): frame Ø234, 8 × Ø4.3 on Ø219, 8.5 mm flange, 80.7 mm mounting depth, Ø120 magnet, Sd 216 cm²
+function drvRefFill(r){ if(!r || !/SB23NRXS45-8/i.test((r.model || '') + ' ' + (r.name || ''))) return r; const o = Object.assign({}, r); ['frameD','cutout','flangeT','bcd','nH','hD','depth','magD'].forEach(k=>{ if(!(o[k] > 0)) o[k] = DRV_REF[k]; }); return o; }   // the reference driver's sizes fill any gaps in a Library copy
+var DRV_REF = { id:'w-sb23nrxs45-8', kind:'woofer', brand:'SB Acoustics', model:'SB23NRXS45-8', name:'SB Acoustics SB23NRXS45-8', sizeIn:8, Fs:27, Qts:0.38, Qes:0.41, Qms:5.4, Vas:94, Sd:216, Re:5.6, Le:0.6, BL:7.5, Mms:24.5, SPL:88.5, Znom:8, frameD:234, cutout:205, flangeT:8.5, bcd:219, nH:8, hD:4.3, depth:80.7, magD:120, mntConf:'mid', src:'https://sbacoustics.com/wp-content/uploads/2026/05/8-inch-SB23NRXS45-8.pdf' };
+// the phone step bar: a fade and an arrow when there are more steps off to the side
+function wsMoreSync(){ const R = $('ws-rail'), btn = $('ws-more'); if(!R || !btn) return; const mob = document.body.classList.contains('ws-mob'), over = R.scrollWidth - R.clientWidth > 4, atEnd = R.scrollLeft >= R.scrollWidth - R.clientWidth - 4, atStart = R.scrollLeft <= 4;
+  R.classList.toggle('more-r', mob && over && !atEnd); R.classList.toggle('more-l', mob && over && !atStart); btn.hidden = !(mob && over); btn.classList.toggle('back', atEnd); btn.textContent = atEnd ? '‹' : '›'; btn.setAttribute('aria-label', atEnd ? 'Back to the first steps' : 'More steps'); btn.dataset.tip = atEnd ? 'Back to the first steps' : 'More steps'; }
 // the braces and the mode planes in the model (rectangular boxes)
 function boxExtras(t){ if(!t || !['sealed','ported'].includes(t.id) || !t.d || !t.d.box || t.d.box.shape!=='rect') return; const b0 = t.d.box, b = b0.hW ? Object.assign({}, b0, { h:b0.hW }) : b0, T = +t.s.t || 18, g = t.group, B = b.br;
-  if(B && !B.skip && B.n){ const mat = gMat(0xd9c9a6, Math.max(0.6, APP.panelOp)), e = B.e; B.ys.forEach(yi=>{ const y = T + (b.wY0 || 0) + yi; gPanelBox(g, b.w, T, e, 0, y, b.d/2 - e/2, mat); gPanelBox(g, b.w, T, e, 0, y, -(b.d/2 - e/2), mat); gPanelBox(g, e, T, b.d - 2*e, -(b.w/2 - e/2), y, 0, mat); gPanelBox(g, e, T, b.d - 2*e, b.w/2 - e/2, y, 0, mat); }); }
+  if(B && !B.skip && B.n) gBraces(g, B, T + (b.wY0 || 0), gMat(0xd9c9a6, Math.max(0.85, APP.panelOp)));   // v0.390 window braces
   if(t.s.view==='modes'){ const M = boxModes(t.d, t.s, t.id); if(!M) return; const mat = new THREE.MeshBasicMaterial({ color:0xb5702f, transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false });
     M.list.filter(m=> m.inBand).slice(0, 6).forEach(m=>{ for(let k = 1; k <= m.n; k++){ const at = m.L*(2*k - 1)/(2*m.n);
       const pl = m.a==='y' ? new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.d), mat) : m.a==='x' ? new THREE.Mesh(new THREE.PlaneGeometry(b.d, b.h), mat) : new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.h), mat);
@@ -10645,7 +10779,7 @@ function boxExtras(t){ if(!t || !['sealed','ported'].includes(t.id) || !t.d || !
   T.cut = (d, s)=> c0(d, s).concat(braceRows(d, s));
   T.notes = (d, s)=>{ const n = n0(d, s); if(d.box){ try{ braceNotes(id, d, s, n); boxModeNotes(id, d, s, n); }catch(e){} } return n; };
   T.maths = (d, s)=> m0(d, s) + braceMaths(d, s) + boxModeMaths(d, s, id);
-  T.guide += `<ul><li><b>Graph → Group delay</b>: how late each frequency arrives (ms); a ported box delays the bass round its tuning more than a sealed one. The faint line is one period (1/f), a common rule of thumb for when bass starts to sound late. <b>Step</b>: the box's answer to a sudden step, as a % of the mid-band level: a fast fall and little ringing below zero is a tight bass. <b>Inside modes</b>: the standing waves between the walls, with the planes where the air moves most (where the fill works best) drawn in the model.</li><li><b>Bracing</b> (under the Enclosure): Auto adds window braces across the height until the largest free panel rings above the target (400 Hz by default), placing them clear of the drivers and ports; the box grows by the volume they take, and they go in the cut list and the model. Rectangular boxes only.</li></ul>`; });
+  T.guide += `<ul><li><b>Graph → Group delay</b>: how late each frequency arrives (ms); a ported box delays the bass round its tuning more than a sealed one. The faint line is one period (1/f), a common rule of thumb for when bass starts to sound late. <b>Step</b>: the box's answer to a sudden step, as a % of the mid-band level: a fast fall and little ringing below zero is a tight bass. <b>Inside modes</b>: the standing waves between the walls, with the planes where the air moves most (where the fill works best) drawn in the model.</li><li><b>Bracing</b> (under the Enclosure, v0.390): window braces as builders make them. <b>Single</b> is one board across the inside, glued to the sides, top and bottom, standing behind the deepest driver or port. <b>Pair</b> adds a board from front to back down the middle; the two cross on the centre with half-lap slots (one slotted from the top, the other from the bottom), and the front-to-back one is cut back clear of any driver or port on the centre line. Ribs (25 mm by default) run round the edges and between windows with rounded corners; set the rows (Auto keeps the windows about square), columns, rib width and corner radius. Auto picks none, one or both to get the largest free panel above the target (400 Hz by default). The box grows by the volume they take; both are in the cut list with their sizes, windows, slots and notches. Rectangular boxes only.</li></ul>`; });
 // ---- v3.83 the drivers above the woofer: their order on the front (top first, set under Speaker type) and, in a box, a sealed chamber for each
 var DRV_ROLES = { t:'Tweeter', u:'Upper mid', m:'Midrange', w:'Woofer' }, DRV_TITLES = { t:'Tweeter', u:'Upper midrange', m:'Midrange', w:'Woofer' };
 // v3.87 the order of every driver on the front, the woofer included (top first)
@@ -11139,7 +11273,7 @@ GT.xo = { title:'Crossover', short:'XO', credit:'passive network solved into Thi
     const qms = r.Qms > 0 ? +r.Qms : (r.Qts > 0 && r.Qes > r.Qts ? 1/(1/r.Qts - 1/r.Qes) : 0), cl = (k, v)=> gClampK(GT.xo, k, v);
     if(r.Fs > 0) s[p+'Fs'] = cl(p+'Fs', +(+r.Fs).toFixed(1)); if(qms > 0) s[p+'Qms'] = cl(p+'Qms', +qms.toFixed(2)); if(r.Qes > 0) s[p+'Qes'] = cl(p+'Qes', +(+r.Qes).toFixed(3)); if(r.Re > 0) s[p+'Re'] = cl(p+'Re', +(+r.Re).toFixed(2)); if(r.Le >= 0 && r.Le!=null) s[p+'Le'] = cl(p+'Le', +(+r.Le).toFixed(3));
     if(r.SPL > 0) s[p+'Sens'] = cl(p+'Sens', +(+r.SPL + 10*Math.log10(8/z)).toFixed(1)); s[p+'Name'] = (typeof libLabel==='function' ? libLabel(r) : '') || r.name || '';
-    if(p!=='w'){ s[p+'OD'] = r.frameD > 0 ? Math.round(+r.frameD*2)/2 : p==='t' ? 100 : Math.round(r.sizeIn > 0 ? r.sizeIn*25.4*1.15 : 120); s[p+'Chk'] = !!r.mntConf && r.mntConf!=='high'; s[p+'ODest'] = !(r.frameD > 0); s[p+'Cut'] = r.cutout > 0 ? +r.cutout : 0; s[p+'FlT'] = r.flangeT > 0 ? +r.flangeT : 0; s[p+'Bcd'] = r.bcd > 0 ? +r.bcd : 0; if(r.nH > 0) s[p+'NH'] = +r.nH; if(r.hD > 0) s[p+'HD'] = +r.hD; }
+    if(p!=='w'){ s[p+'OD'] = r.frameD > 0 ? Math.round(+r.frameD*2)/2 : p==='t' ? 100 : Math.round(r.sizeIn > 0 ? r.sizeIn*25.4*1.15 : 120); s[p+'Chk'] = !!r.mntConf && r.mntConf!=='high'; s[p+'ODest'] = !(r.frameD > 0); s[p+'Cut'] = r.cutout > 0 ? +r.cutout : 0; s[p+'FlT'] = r.flangeT > 0 ? +r.flangeT : 0; s[p+'Bcd'] = r.bcd > 0 ? +r.bcd : 0; if(r.nH > 0) s[p+'NH'] = +r.nH; if(r.hD > 0) s[p+'HD'] = +r.hD; s[p+'Dep'] = r.depth > 0 ? +r.depth : 0; s[p+'Mag'] = r.magD > 0 ? +r.magD : 0; }
     s.adj = null; return null; },
   sections:[
     { h:'Midrange', show:s=> s.ways >= 3, tip:'The midrange driver. From driver data: its Thiele/Small values (the Library fills these when you Use a midrange). Sensitivity is at 2.83 V / 1 m.', f:[
@@ -11590,10 +11724,7 @@ function gRoom(g, s, d){
 function gMat(color, op){ return new THREE.MeshStandardMaterial({ color:0x9aa1ab, metalness:0, roughness:0.95, transparent:op<1, opacity:op, depthWrite:op>=1, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 }); }
 function gEdges(m, g){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 20), new THREE.LineBasicMaterial({ color:0x1b1d21, transparent:true, opacity:0.85 })); e.raycast = ()=>{}; e.position.copy(m.position); e.rotation.copy(m.rotation); g.add(e); }
 function gPanelBox(g, w, h, d, x, y, z, mat){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); gEdges(m, g); return m; }
-function gDriver(g, dia, x, y, z){ if(APP.showDrv===false) return; const r = dia/2;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(r*0.92, r*0.08, 12, 48), new THREE.MeshStandardMaterial({ color:0x2a2d33, roughness:0.6 })); ring.position.set(x, y, z); g.add(ring);
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(r*0.85, r*0.5, 40, 1, true), new THREE.MeshStandardMaterial({ color:0x3b3f47, roughness:0.9, side:THREE.DoubleSide })); cone.rotation.x = -Math.PI/2; cone.position.set(x, y, z - r*0.25); g.add(cone);
-  const dust = new THREE.Mesh(new THREE.SphereGeometry(r*0.22, 20, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color:0x1d2025 })); dust.rotation.x = Math.PI/2; dust.position.set(x, y, z - r*0.45); g.add(dust); [ring, cone, dust].forEach(drvFront); }
+function gDriver(g, dia, x, y, z, o){ if(APP.showDrv===false) return; const M = drvModel(drvSpec(o || { od:dia })); M.position.set(x, y, o ? z : z - 4); g.add(M); return M; }   // v0.390 the driver from its sizes (o: the mounting entry; without it, z is 4 mm in front of the baffle)
 // v3.61 the cone reaches back into the enclosure, behind the see-through volume colour and the stuffing (neither writes depth): draw the driver's
 // visible faces in the late pass, after them, so they cover it; it still depth-tests against the solid panels
 function drvFront(m){ m.material.transparent = true; m.material.opacity = 1; m.material.depthWrite = true; m.renderOrder = 30; m.userData.drvFront = true; if(DRV_TAG) m.userData.drvDrag = DRV_TAG; }
@@ -13339,7 +13470,7 @@ function uiHl(t, parts){ uiHlClear(t); if(!t || !t.scene || !t.d || !t.d.box || 
   parts.forEach(p=>{
     if(p==='walls') boxAt(W, H, D, 0, H/2, 0, false);
     if(p==='air') boxAt(iw, ih, id, 0, T + ih/2, 0, true);
-    if(p==='braces'){ const B = b.br; if(B && !B.skip && B.n) B.ys.forEach(yi=> boxAt(iw, T, id, 0, T + (b.wY0 || 0) + yi, 0, true)); else boxAt(iw, 2, id, 0, T + ih/2, 0, false); }
+    if(p==='braces'){ const B = b.br; if(B && !B.skip && B.n){ const y0 = T + (b.wY0 || 0); if(B.hasA) boxAt(B.wi, B.hi, B.t, 0, y0 + B.hi/2, B.zA, true); if(B.hasB) boxAt(B.t, B.hi, B.di, 0, y0 + B.hi/2, 0, true); } else boxAt(iw, 2, id, 0, T + ih/2, 0, false); }
     if(p==='lining'){ const Lm = linModel(t.s), th = Lm.on ? Math.max(3, Lm.th) : 12, c = Lm.on ? Lm.cov : 'bs'; boxAt(iw, ih, th, 0, T + ih/2, -id/2 + th/2, true);
       if(c!=='back'){ boxAt(th, ih, id, -iw/2 + th/2, T + ih/2, 0, true); boxAt(th, ih, id, iw/2 - th/2, T + ih/2, 0, true); }
       if(c==='all'){ boxAt(iw, th, id, 0, T + th/2, 0, true); boxAt(iw, th, id, 0, T + ih - th/2, 0, true); } }
@@ -13566,6 +13697,7 @@ document.addEventListener('click', e=>{ const st = e.target.closest && e.target.
 function lvX(x){ return !(x > 0) ? '' : x > 1.5 ? 'bad' : x > 1 ? 'warn' : 'good'; }
 function lvMap(l){ return l==='close' ? 'warn' : l; }
 function gRefresh(t){
+  if(t && t.s && /^[1-4]$/.test(String(t.s.brace))) t.s.brace = 'xb';   // v0.390 the old 1-4 shelf braces become the interlocked pair
   if(typeof airApply==='function') airApply();
   if(['sealed','ported','ob'].includes(t.id)) try{ posInit(t.id); }catch(e){}   // v3.63
   gSync(t);
@@ -14190,7 +14322,7 @@ function flowSum(tab, title){ const S = id=> GT[id] ? GT[id].s : {}, D = id=> GT
     case 'Enclosure & port': { const s = S('ported'); return j([gFix(s.Vb, 1) + ' L', gFix(s.Fb, 0) + ' Hz']); }
     case 'Box': { if(tab==='print'){ const d = D('print'); return d && d.ok ? j([gFix(d.cavL, 1) + ' L', d.A && d.A.Qtc > 0 ? 'Qtc ' + gFix(d.A.Qtc, 2) : flowOpt('print', 'size', S('print').size)]) : flowOpt('print', 'size', S('print').size); } if(tab==='ported'){ const s = S('ported'); return j([gFix(s.Vb, 1) + ' L', 'Q' + 'L ' + s.Ql]); } const d = D('sealed'), s = S('sealed'); return j([gFix(d && d.VbE > 0 ? d.VbE : s.Vb, 1) + ' L', 'Qtc ' + gFix(d && d.Qtc > 0 ? d.Qtc : s.Qtc, 2)]); }
     case 'Lining': { const L = linModel(S(tab==='print' ? 'print' : 'ported')); return L.on ? j([L.name[0].toUpperCase() + L.name.slice(1), Math.round(L.th) + ' mm']) : 'Bare'; }
-    case 'Bracing': { const s = S(tab), b = String(s.brace); return b==='none' || b==='0' || !s.brace ? 'No braces' : b==='auto' ? 'Auto · above ' + s.braceF + ' Hz' : b + (b==='1' ? ' brace' : ' braces'); }
+    case 'Bracing': { const s = S(tab), m = braceMode(s), B = GT[tab] && GT[tab].d && GT[tab].d.box && GT[tab].d.box.br; return m==='none' ? 'No braces' : j([m==='auto' ? 'Auto · ' + s.braceF + ' Hz' : m==='x' ? 'Single' : 'Interlocked pair', B && B.n ? B.rows + ' × ' + B.cols + ' windows' : '']); }
     case 'Driver positions': return flowOpt(tab, 'posMode', S(tab).posMode);
     case 'Woofer model': { const x = S('xo'); return j(['Fs ' + gFix(x.wFs, 0) + ' Hz', x.wSens ? gFix(x.wSens, 1) + ' dB' : '']); }
     case 'Impedance & baffle step': { const x = S('xo'); return j([x.zob ? 'Zobel' : '', x.bscL > 0 ? 'BSC ' + x.bscL + ' mH' : '']) || 'none'; }
@@ -14554,7 +14686,9 @@ function wsRailStep(){ const t = window.appTab; return WS.step==='main' ? (t==='
 function wsLabel(k){ if(k==='main'){ const t = window.appTab; return t==='ob' ? 'Baffle' : t==='meh' ? 'Horn' : (t==='esl' || t==='planar') ? 'Panel' : 'Enclosure'; } return (WS_STEPS.find(q=> q[0]===k) || [k, k])[1]; }
 function wsRail(){ let r = $('ws-rail'); if(r) return r; r = document.createElement('nav'); r.id = 'ws-rail'; r.setAttribute('aria-label', 'Design steps');
   r.innerHTML = WS_STEPS.map(([k])=> `${k==='display' ? '<div class="ws-sp"></div>' : ''}<button type="button" class="ws-ri" data-ws="${k}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${WS_ICON[k]}</svg><span>${k==='main' ? 'Enclosure' : (WS_STEPS.find(q=> q[0]===k) || [])[1]}</span></button>`).join('');
-  $('app').appendChild(r); r.addEventListener('click', e=>{ const b = e.target.closest('.ws-ri'); if(!b || b.disabled) return; const mob = !wsOn(), B = document.body; let k = b.dataset.ws, again = mob && b.classList.contains('on') && B.classList.contains('side-open');
+  $('app').appendChild(r); const mo = document.createElement('button'); mo.type = 'button'; mo.id = 'ws-more'; mo.hidden = true; $('app').appendChild(mo);   // v0.390 more steps off to the side
+  mo.addEventListener('click', ()=>{ const end = mo.classList.contains('back'); r.scrollBy({ left:end ? -r.scrollWidth : r.clientWidth*0.7, behavior:'smooth' }); }); r.addEventListener('scroll', wsMoreSync, { passive:true }); window.addEventListener('resize', wsMoreSync); setTimeout(wsMoreSync, 0);
+  r.addEventListener('click', e=>{ const b = e.target.closest('.ws-ri'); if(!b || b.disabled) return; const mob = !wsOn(), B = document.body; let k = b.dataset.ws, again = mob && b.classList.contains('on') && B.classList.contains('side-open');
     if(k==='display'){ const on = r.querySelector('.ws-ri.on'), cur = on && on.dataset.ws; if(cur==='display'){ k = WS_BACK || 'main'; again = false; } else WS_BACK = cur || null; }   // v0.389 a second click on Display goes back
     wsGo(k); if(mob) B.classList.toggle('side-open', !again); }); return r; }   // v3.70 on a phone a step opens (or closes) the panel
 // go to a step: the Crossover and Room steps open their tabs, Enclosure from there goes back to the speaker

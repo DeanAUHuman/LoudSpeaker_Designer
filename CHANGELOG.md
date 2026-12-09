@@ -2,6 +2,14 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.390 — 2026-12-09
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Still a beta. Bracing is rebuilt the way braces are really made: a window brace across the inside from side to side, and (Pair) a second one from front to back that interlocks with it on the centre with half-lap slots. Ribs run round the edges and between windows with rounded corners; rib width, corner radius, rows (Auto keeps the windows about square) and columns are yours to set. The side-to-side brace stands behind the deepest driver or port, and the front-to-back one is cut back where a driver or port on the centre line reaches into the box. Both go in the cut list with their windows, slots and notches. Older 1–4 shelf-brace settings become the interlocked pair.
+- Drivers are drawn from their sizes: flange with its screw holes, surround, cone, a dark dust cap, basket, magnet and back plate, as deep as the datasheet says. The SB Acoustics SB23NRXS45-8 is the reference it was checked against (frame Ø234, 8 × Ø4.3 on Ø219, 8.5 mm flange, 80.7 mm deep, Ø120 magnet); a Library copy of it gets those sizes filled in. Mounting depth and magnet size now come over from the Library.
+- Phones: the step bar along the bottom fades out at the edge and shows an arrow when there are more steps to scroll to.
+
 ## v0.389 — 2026-12-09
 
 Requested by Dean Hawes · built by Claude (Anthropic)
