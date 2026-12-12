@@ -2,6 +2,13 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.393 — 2026-12-12
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Still a beta. Typing a number updates the graph and the model as you type (a moment after each key), not only when you press Enter; a half-typed or out-of-range number waits for Enter, which keeps it within limits and says so.
+- Click a name under the graph (in the box, driver alone, band…) to hide or show that line in the small graph too, not only in the expanded window. Your choice is remembered.
+
 ## v0.392 — 2026-12-12
 
 Requested by Dean Hawes · built by Claude (Anthropic)

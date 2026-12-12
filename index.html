@@ -564,6 +564,8 @@ section.grp.collapsed > *:not(h2){display:none !important;}
 .edm-cell.k-box{font-weight:700;border-color:var(--text-dim);} .edm-cell.k-port{color:var(--accent);} .edm-cell.k-size,.edm-cell.k-info{color:var(--text-dim);border-color:var(--border);cursor:default;}
 .edm-cell.k-ok{color:var(--good);border-color:var(--good);cursor:default;} .edm-cell.k-bad{color:var(--danger);border-color:var(--danger);background:var(--danger-soft);cursor:default;}
 .edm-cell:focus{outline:2px solid var(--accent);outline-offset:1px;}
+.fp-legend > span.leg-tog{cursor:pointer;user-select:none;border-radius:5px;padding:1px 4px;margin:-1px -4px;} .fp-legend > span.leg-tog:hover{background:var(--panel-2);color:var(--text);}   /* v0.393 */
+.fp-legend > span.leg-tog.off{opacity:.45;text-decoration:line-through;} .leg-hid{display:none !important;}
 .iconbtn.g-edit.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 .pop{position:relative;}
 h2 .pop{margin-left:auto;}
@@ -1284,7 +1286,7 @@ body.ws[data-ws-step="checks"] .sidepane > .optbox .optbtn{font-size:16px;paddin
     <svg class="spl-spk" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="var(--panel)" stroke="var(--border)" stroke-width="2"/>
       <g class="spl-cone"><circle cx="48" cy="48" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><circle cx="48" cy="48" r="26" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".45"/><circle cx="48" cy="48" r="11" fill="var(--accent)"/></g>
       <circle cx="10" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="86" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="10" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="86" r="2.2" fill="var(--text-faint)"/></svg></div>
-  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.392 beta</div>
+  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.393 beta</div>
 </div>
 <script>document.documentElement.setAttribute('data-theme', 'dark');   /* v3.84 dark from the first frame (a saved light choice applies as the app loads) */
 setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s.dataset.done){ s.dataset.done = '1'; s.classList.add('out'); setTimeout(function(){ s.hidden = true; }, 450); } }, 12000);   /* v3.84 never left up if the app stalls */</script>
@@ -1294,7 +1296,7 @@ setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s
     <div class="hbrand">
       <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10v4h3l5 4V6L6 10H3z" fill="var(--accent)"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
-        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.392<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.392<span class="bn-beta">beta</span></span></span>
+        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.393<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.393<span class="bn-beta">beta</span></span></span>
         <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
       </button>
       <div class="hmenu" id="hm-menu" role="menu" hidden>
@@ -1930,7 +1932,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '0.392';
+const APP_VERSION = '0.393';
 const APP_KEY = 'lsd-app';
 const APP = { grid:false, gridOpacity:0.5, flags:{}, showNums:false, showStuff:true, showVol:true, showField:false, showMap:false, mapF:40, showDrv:true, showDims:true, units:'metric' };
 try{ const o = JSON.parse(lsdLS.getItem(APP_KEY)||'{}'); if(typeof o.grid==='boolean') APP.grid = o.grid; ['showNums','showStuff','showVol','showDrv','showParts','showDims','chkMin'].forEach(k=>{ if(typeof o[k]==='boolean') APP[k] = o[k]; }); if(typeof o.chkH==='number' && o.chkH >= 0 && o.chkH < 3000) APP.chkH = o.chkH; if(typeof o.gridOpacity==='number' && o.gridOpacity>=0.05 && o.gridOpacity<=1) APP.gridOpacity = o.gridOpacity; if(o.flags && typeof o.flags==='object') Object.keys(o.flags).forEach(k=>{ if(typeof o.flags[k]==='boolean') APP.flags[k] = o.flags[k]; }); }catch(e){}
@@ -6059,6 +6061,9 @@ function toolBtn(tools, label, fn, cls){ const b = document.createElement('butto
 
 // ---------------- CHANGELOG (newest first; add an entry with every release) ----------------
 const CHANGELOG = [
+  { v:'0.393', date:'2026-12-12', req:WHO_REQ, by:WHO_BUILT, items:[
+    'Still a beta. Typing a number updates the graph and the model as you type (a moment after each key), not only when you press Enter; a half-typed or out-of-range number waits for Enter, which keeps it within limits and says so.',
+    'Click a name under the graph (in the box, driver alone, band…) to hide or show that line in the small graph too, not only in the expanded window. Your choice is remembered.' ] },
   { v:'0.392', date:'2026-12-12', req:WHO_REQ, by:WHO_BUILT, items:[
     'Still a beta. Edit mode: the box handles are yellow arrows (faces and corners; the edge handles are gone), and a drag now follows the mouse along the arrow at half speed in 5 mm steps (hold Ctrl for quarter speed in 1 mm steps), so a small move is a small change.',
     'Edit mode: each driver has a blue move handle at its centre. Hold Shift to move it only across or only up and down; it clicks onto the centre line when within 5 mm.',
@@ -8553,6 +8558,26 @@ tAdd('Function','v392.dims','Edit mode sizes (v0.392): the box width, height and
     finally{ t.s = JSON.parse(s0); gRefresh(t); clearTimeout(t.timer); } }
   finally{ APP.showDims = A; edit3dSet(false); back(); keepAll(); setAppTab(keepTab); }
   return res(!bad.length, bad.join('; ') || det, '.edm-layer'); });
+tAdd('Function','v393.live','Typing a number updates the design and graph while typing (v0.393): a valid value is used without Enter; a half-typed or out-of-range one, or an empty box, is left until Enter', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, bad = []; let det = '';
+  try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('ported'); wsGo('main'); const t = GT.ported, s0 = JSON.stringify(t.s); try{ const el = t.pane.querySelector('input[data-g="Qts"][type="number"]'); if(!el) bad.push('no Qts box'); else {
+      const f = gFieldDef(t, 'Qts'), sc = f && f.scale || 1, v0 = t.s.Qts, c0 = JSON.stringify(t.chart(t.d, t.s).curves[0].d.slice(0, 8)), v1 = +Math.min(f.max/sc, v0 + 0.08).toFixed(3); el.focus(); el.value = String(+(v1*sc).toFixed(4)); el.dispatchEvent(new Event('input', { bubbles:true })); gLiveFlush(t); clearTimeout(t.timer);
+      if(Math.abs(t.s.Qts - v1) > 1e-6) bad.push(`typed ${v1}, Qts is ${t.s.Qts}`); if(JSON.stringify(t.chart(t.d, t.s).curves[0].d.slice(0, 8))===c0) bad.push('the graph did not follow');
+      el.value = String(f.max*3); el.dispatchEvent(new Event('input', { bubbles:true })); gLiveFlush(t); clearTimeout(t.timer); if(Math.abs(t.s.Qts - v1) > 1e-6) bad.push('a value past the limit was used while typing: ' + t.s.Qts);
+      el.value = ''; el.dispatchEvent(new Event('input', { bubbles:true })); gLiveFlush(t); clearTimeout(t.timer); if(Math.abs(t.s.Qts - v1) > 1e-6) bad.push('an empty box changed Qts');
+      el.value = '0'; el.dispatchEvent(new Event('input', { bubbles:true })); gLiveFlush(t); clearTimeout(t.timer); if(Math.abs(t.s.Qts - v1) > 1e-6) bad.push('a half-typed "0" was used'); el.blur(); det = `Qts ${v0} → ${v1} while typing`; } }
+    finally{ t.s = JSON.parse(s0); gRefresh(t); clearTimeout(t.timer); } }
+  finally{ back(); keepAll(); setAppTab(keepTab); }
+  return res(!bad.length, bad.join('; ') || det); });
+tAdd('Function','v393.legend','The names under the small graph switch their lines off and on (v0.393), the choice survives a redraw, and the band and curves are handled separately', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, bad = [], keepL = JSON.stringify(GLEG);
+  try{ if(FLOW.spk==='print') encMaterial('sheets'); flowType('ported'); wsGo('main'); const t = GT.ported; GLEG = {}; gRefresh(t); clearTimeout(t.timer); const p = t.pane.querySelector('.g-fp'), svg = p.querySelector('.g-svg'), sp = [...p.querySelectorAll('.fp-legend > span')];
+    if(!sp.length || sp.some(s=> !s.classList.contains('leg-tog'))) bad.push('the names are not switches');
+    const drv = sp.find(s=> /driver alone/.test(s.textContent)); if(!drv) bad.push('no driver-alone name'); else { const els = gLegEls(svg, drv); if(!els.length) bad.push('no line found for driver alone');
+      drv.click(); if(!els.every(x=> getComputedStyle(x).display==='none') || !drv.classList.contains('off')) bad.push('clicking did not hide the line');
+      const box = sp.find(s=> /^in the box/.test(s.textContent.trim())); if(box && gLegEls(svg, box).some(x=> getComputedStyle(x).display==='none')) bad.push('hiding one line hid another');
+      gRefresh(t); clearTimeout(t.timer); const drv2 = [...p.querySelectorAll('.fp-legend > span')].find(s=> /driver alone/.test(s.textContent)), els2 = gLegEls(p.querySelector('.g-svg'), drv2); if(!drv2.classList.contains('off') || !els2.every(x=> getComputedStyle(x).display==='none')) bad.push('the hidden line came back after a redraw');
+      drv2.click(); if(els2.some(x=> getComputedStyle(x).display==='none') || drv2.classList.contains('off')) bad.push('clicking again did not show it'); } }
+  finally{ GLEG = JSON.parse(keepL); try{ lsdLS.setItem('lsd-leg', keepL); }catch(e){} back(); keepAll(); setAppTab(keepTab); }
+  return res(!bad.length, bad.join('; ') || 'driver alone hides, stays hidden through a redraw, and comes back', '.g-fp .fp-legend'); });
 // the crossover drawing: parse the SVG, then no visible wire may cross a number or a part
 function xoSvgCheck(svg){ const doc = new DOMParser().parseFromString(svg, 'image/svg+xml'), el = [...doc.documentElement.querySelectorAll('*')], bad = [];
   const tr = e=>{ let dx = 0, dy = 0; for(let p = e.parentNode; p && p.getAttribute; p = p.parentNode){ const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(p.getAttribute('transform') || ''); if(m){ dx += +m[1]; dy += +m[2]; } } return [dx, dy]; };
@@ -13732,6 +13757,7 @@ Object.keys(GT).forEach(id=>{
     if(el.type!=='checkbox'){ if(!isFinite(v)) return; if(f){ const typed = v; v = Math.min(f.max, Math.max(f.min, v)); if(v!==typed) gClampNote(el, f, typed, v); if(f.scale) v = v/f.scale; } }
     const prev = t.s[k]; t.s[k] = v; if(t.onSet){ try{ t.onSet(k, t.s, prev); }catch(e){} } gChanged(t);
   }));
+  pane.querySelectorAll('input[data-g][type="number"], input[data-g][inputmode]').forEach(el=>{ if(el.type!=='checkbox' && el.type!=='range') el.addEventListener('input', ()=> gLiveQueue(t, el)); });   // v0.393 live
   pane.querySelectorAll('[data-gseg]').forEach(sg=> sg.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=>{ t.lastFix = null; const k = sg.dataset.gseg, prev = t.s[k]; t.s[k] = typeof t.defaults[k]==='number' ? +b.dataset.v : b.dataset.v; if(t.onSet){ try{ t.onSet(k, t.s, prev); }catch(e){} } gChanged(t); })));   // v3.78 onSet: a tab can follow one setting with others
   pane.querySelectorAll('[data-gact]').forEach(b=> b.addEventListener('click', ()=>{ t.lastFix = null; t.action(b.dataset.gact, t.s); gChanged(t); }));
   pane.querySelector('[data-greset]').addEventListener('click', ()=>{ const before = Object.assign({}, t.s); t.s = Object.assign({}, t.defaults); const ch = Object.keys(t.s).filter(k=> t.s[k]!==before[k]); t.lastFix = ch.length ? { label:'Reset to the starting design', was:ch.map(k=> [k, before[k]]), now:ch.map(k=> [k, t.s[k]]) } : null; gChanged(t); });
@@ -13748,6 +13774,26 @@ if(GT.print){ prtPlateMigrate(GT.print.s); GT.print.s.explode = false; GT.print.
 Object.keys(GT).forEach(k=>{ try{ gRefresh(GT[k]); }catch(e){ if(window.lsdLog) lsdLog('start '+k, e); } });
 function gFieldDef(t, k){ for(const s of t.sections) for(const f of s.f) if(f.k===k) return f; return null; }
 function gSnap(t){ return JSON.stringify(t.s); }
+// ---- v0.393 the graph follows typing, and its lines can be switched off in the small panel
+var GLIVE = {};
+function gLiveQueue(t, el){ clearTimeout(GLIVE[t.id]); GLIVE[t.id] = setTimeout(()=> gLiveApply(t, el), 180); GLIVE[t.id + ':el'] = el; }
+function gLiveFlush(t){ const el = GLIVE[t.id + ':el']; clearTimeout(GLIVE[t.id]); GLIVE[t.id + ':el'] = null; if(el) gLiveApply(t, el); }
+function gLiveApply(t, el){ GLIVE[t.id + ':el'] = null; const k = el.dataset.g, f = gFieldDef(t, k); let v = parseFloat(el.value); if(!isFinite(v)) return;
+  if(f && (v < f.min || v > f.max)) return;   // half-typed or out of range: wait for Enter, which clamps and says so
+  if(f && f.scale) v = v/f.scale; if(t.s[k]===v) return; const prev = t.s[k]; t.lastFix = null; t.s[k] = v; if(t.onSet){ try{ t.onSet(k, t.s, prev); }catch(e){} } gChanged(t); }
+var GLEG = (()=>{ try{ return JSON.parse(lsdLS.getItem('lsd-leg') || '{}') || {}; }catch(e){ return {}; } })();
+function gLegKey(p){ return (p.closest('[id^="tab-"]') || {}).id || 'x'; }
+function gLegEls(svg, span){ const lab = span.textContent.trim(), i = span.querySelector('i'), col = i ? getComputedStyle(i).backgroundColor : '';
+  if(/^band/i.test(lab)) return [...svg.querySelectorAll('.fq-band')];
+  return [...svg.querySelectorAll('path, polyline, line')].filter(x=>{ const c = x.getAttribute('class') || ''; if(/fq-(band|grid|mark|null|bw)/.test(c) || x.closest('.meas')) return false; const cs = getComputedStyle(x); return c==='fq-area' ? cs.fill===col : cs.stroke===col; }); }
+function gLegApply(p){ const lg = p.querySelector('.fp-legend'), svg = p.querySelector('.g-svg, svg'); if(!lg || !svg) return; const off = GLEG[gLegKey(p)] || [];
+  [...lg.querySelectorAll(':scope > span')].forEach(s=>{ const lab = s.textContent.trim(), hid = off.includes(lab); s.classList.add('leg-tog'); s.classList.toggle('off', hid); s.setAttribute('role', 'button'); s.tabIndex = 0; s.title = (hid ? 'Show ' : 'Hide ') + lab; s.setAttribute('aria-pressed', hid ? 'false' : 'true'); });
+  svg.querySelectorAll('.leg-hid').forEach(x=>{ x.classList.remove('leg-hid'); }); [...lg.querySelectorAll(':scope > span.off')].forEach(s=> gLegEls(svg, s).forEach(x=> x.classList.add('leg-hid'))); }
+function gLegToggle(s){ const p = s.closest('.g-fp, #freqpanel, #meh-freqpanel'); if(!p) return; const key = gLegKey(p), lab = s.textContent.trim(), L = GLEG[key] = GLEG[key] || [], i = L.indexOf(lab); if(i >= 0) L.splice(i, 1); else L.push(lab);
+  try{ lsdLS.setItem('lsd-leg', JSON.stringify(GLEG)); }catch(e){} gLegApply(p); }
+document.addEventListener('click', e=>{ const s = e.target.closest && e.target.closest('.fp-legend > span.leg-tog'); if(s){ e.stopPropagation(); gLegToggle(s); } }, true);
+document.addEventListener('keydown', e=>{ const s = e.target.closest && e.target.closest('.fp-legend > span.leg-tog'); if(s && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); gLegToggle(s); } });
+
 function gChanged(t){ gRefresh(t); clearTimeout(t.timer); t.timer = setTimeout(()=> gCommit(t), 400); }
 function gCommit(t){ t.timer = null; const s = gSnap(t); if(s===t.last) return; t.hist.push(t.last); if(t.hist.length>100) t.hist.shift(); t.fut = []; t.last = s; try{ lsdLS.setItem(G_KEY+t.id, s); }catch(e){} gHistUI(t); }
 function gHistUI(t){ t.pane.querySelector('[data-gh=undo]').disabled = !t.hist.length; t.pane.querySelector('[data-gh=redo]').disabled = !t.fut.length; }
@@ -13865,7 +13911,7 @@ function gRefresh(t){
   t.noteList = notes; t.bad = notes.filter(x=> x[0]==='bad').length; if(typeof tabBadges==='function') tabBadges();
   const c = t.chart(d, t.s);
   p.querySelector('.fp-title').textContent = c.title; p.querySelector('.fp-legend').innerHTML = (c.legend||[]).map(([col,l])=> `<span><i style="background:${col}"></i>${l}</span>`).join('');
-  gChart(p.querySelector('.g-svg'), c); if(!c.noMeas) measDraw(p.querySelector('.g-svg'), t.id);
+  gChart(p.querySelector('.g-svg'), c); if(!c.noMeas) measDraw(p.querySelector('.g-svg'), t.id); try{ gLegApply(p.querySelector('.g-fp')); }catch(e){}   // v0.393 lines you switched off stay off
   const rows = t.cut(d, t.s);
   const cell = (r, i)=>{ if(i===0) return `<td>${escH(r.part)}${r.note ? `<div style="color:var(--text-faint);font-size:10px;margin-top:2px">${escH(r.note)}</div>` : ''}</td>`; const v = [r.part, r.qty, r.a, r.b, r.thk][i]; return `<td class="mono">${typeof v==='number' ? v.toFixed(0) : escH(v)}</td>`; };
   p.querySelector('.g-cut tbody').innerHTML = rows.map(r=> '<tr>'+t.cols.map(i=> cell(r, i)).join('')+'</tr>').join('');
