@@ -2,6 +2,21 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.392 — 2026-12-12
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Still a beta. Edit mode: the box handles are yellow arrows (faces and corners; the edge handles are gone), and a drag now follows the mouse along the arrow at half speed in 5 mm steps (hold Ctrl for quarter speed in 1 mm steps), so a small move is a small change.
+- Edit mode: each driver has a blue move handle at its centre. Hold Shift to move it only across or only up and down; it clicks onto the centre line when within 5 mm.
+- Edit mode: the sizes are drawn on the model and follow every drag: the box width, height and depth, each driver and port centre height, the distance across from the left edge, the port Ø and cut-out Ø, the gaps between holes and to the top edge (red when tight). Click a size, type a new one and press Enter; Esc cancels. Show dimensions (under Show drivers in Speaker type) turns them off, and is remembered.
+
+## v0.391 — 2026-12-12
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Speaker type: Ways is now called Bands, and the switch that shows or hides the drivers sits just under it (it was on the Woofer row).
+- Still a beta. The driver model is rebuilt as one joined profile: the surround rolls from the cone edge onto the frame with no gap, the cone runs down to a voice-coil former that reaches back to the magnet, the dust cap sits on the cone, and a spider sits behind the cone. Every part is solid from both sides.
+
 ## v0.390 — 2026-12-09
 
 Requested by Dean Hawes · built by Claude (Anthropic)
