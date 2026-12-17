@@ -2,6 +2,131 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.411 — 2026-12-18
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Cut list is now Lists, with a driver list and the crossover parts. The crossover board keeps all its buttons on the right, and List goes to the parts. The graph hide arrow stays at the right end. Start here and Beginner mode are gone from the app menu; Which box is in the Library.
+
+## v0.410 — 2026-12-18
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Crossover Solve now reads SOLVE after you change a part and solves it; AUTO switched on solves too. Smaller amp block, tools grouped as Edit, Wire, Parts and Add, snap choices shown only with Wire or Split, smaller graph curve buttons, and no view name in the header.
+
+## v0.409 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Crossover step: the drivers are the same menu rows as on the Type step, with their parts under Xover. SOLVE is in the top bar. Repeated readouts and buttons over the drawing are gone. Fixed the Xover fold arrow landing off its row.
+- Beta: the Crossover step is now a drawing board. Add, move, wire, trim and delete parts and the response, impedance, parts list and Xover menu follow live
+- Each driver has its own Xover row on the Crossover step, with every part value editable; editing turns that driver to Custom
+- Warnings for a driver that is not connected, a shorted amplifier, or bass reaching a tweeter
+- Every part is a value you can buy: common capacitor, coil and resistor values, two combined when one is not close enough
+- Each coil has its own wire gauge and DCR
+- Fix: 2.5 and 3.5-way with a baffle-step coil now list one for each woofer
+
+## v0.408 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: fixed the Xover row under a driver not opening when clicked.
+
+## v0.407 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: with the graph swapped to the right, the settings along the bottom can be dragged taller or shorter.
+- Smaller Solve and Optimise buttons in the top bar.
+
+## v0.406 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Solve and Optimise moved to the top bar (a slim row under it on phones).
+- The model now stays centred and scaled into the space the graph does not cover.
+
+## v0.405 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Swap Graph / Settings is now a switch at the top of Display.
+- When swapped, the Solve and Optimise buttons stay pinned below the settings.
+
+## v0.404 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Display has a button that swaps the graph and the settings on a wide screen, with the graph on the right and the settings along the bottom.
+
+## v0.403 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: a second click on the current step hides the right menu so the model and graph fill the space, and a handle on the top edge of the graph sets its height.
+
+## v0.402 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: graph divisions can be set from a grid button beside the graph title (dB per line, fine frequency lines, fine lines on other graphs). The full screen icon now sits left of the fold arrow.
+
+## v0.401 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the full screen graph window has the same curve buttons as the small graph panel. Each curve that is on gets its own graph, with zoom, readout, data copy and downloads, and the 2D or 3D response once solved.
+
+## v0.400 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: description lines are gone from the menus, Xover opens like a driver row, the graph header is one short line, the full screen button is a crossed-arrows icon at the top right, and the curve buttons are narrower.
+
+## v0.399 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the driver Connector is now called Xover, sits close under each driver, lines up with the driver name and model, and has its drop-down arrow.
+
+## v0.398 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: 1D, 2D, 3D, Solve and the Auto switch are now one bar; Solve and Optimise are in capitals; each driver shows its Connector without opening it.
+
+## v0.397 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: each driver under Type has a Connector choice: none (direct to amp), the crossover, or a custom filter.
+- 2D edit opens on the Enclosure step, groups its tools, names each driver (double-click for the Library) and adds new drivers to the driver list. A midrange tool is new.
+- Solver sits above Optimise with Auto-solve on; the Optimise explanation now shows on hover.
+
+## v0.396 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- New, beta: 2D edit, a side-profile drawing board with panels, curves, drivers, ports, open ends, braces, damping, dimensions, snapping, trim, extend, split, undo and redo, 3D preview, cut list and SVG export.
+- The Edit button on the model is now called 3D edit.
+
+## v0.395 — 2026-12-17
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Open baffle: the bass level is now worked out from the real outline, wings and plate. It was about 9 dB too high, so the boost and cone travel shown are much larger than before. The dipole peak and ripple are unchanged.
+- Beta: not yet checked against a built open baffle.
+- The default power on the ported box and the built-in 2-way is now 2 W: without the high-pass, more than that drives the cone past Xmax below tuning. The default open baffle is wider, at 1000 mm, and aims for 93 dB.
+- The 30 Hz high-pass preset is gone from the ported box, the built-in 2-way and older saved designs. The high-pass filter setting itself remains.
+
+## v0.394 — 2026-12-16
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- New, beta: a Solver switch (1D / 2D / 3D), SOLVE button and Auto-solve under Optimise for Transmission Line, Sealed and Ported; curve switches on every graph; one woofer across designs; the starting TL woofer now shows its name.
+- New: boundary elements work out the sound outside the box, including box diffraction, with a polar plot.
+- New: pressure field maps, and FRD and ZMA export. Not yet checked against measurement; stuffing, lean, tweeter and Le are not modelled.
+
 ## v0.393 — 2026-12-12
 
 Requested by Dean Hawes · built by Claude (Anthropic)
@@ -709,7 +834,7 @@ Requested by Dean Hawes · built by Claude (Anthropic)
 - Seven new design tabs on one shared layout (undo / redo / save / load, collapsible sections, readouts, response graph, 3D model or schematic, cut or parts list, maths and guide windows, tests): Sealed Box, Ported Box, Open Baffle, Electrostatic, Planar Magnetic, Crossover and Room & Placement.
 - Sealed: Qtc / volume alignment, stuffing, F3, efficiency. Ported: Thiele / Small vented response with box losses, QB3 suggestion (Keele), port length with end correction, port air speed and pipe-resonance checks.
 - Open Baffle: dipole cancellation from all four edge paths, wings and driver offset, EQ needed. Electrostatic: drive pressure, capacitance and amplifier load, breakdown margin, membrane resonance, safety warnings. Planar: Re, BL, moving mass and sensitivity from the trace layout.
-- Crossover: Butterworth / Linkwitz-Riley 2nd-4th order values for 2 or 3 ways, L-pads, Zobel, polarity, summed response, schematic and nearest E24 parts. Room: modes, Schroeder frequency, Bonello check, front-wall dip and a modal response at the seat, with a placement suggestion.
+- Crossover: Butterworth / Linkwitz-Riley 2nd-4th order values for 2 or 3 ways, L-pads, Zobel, polarity, summed response, a drawing board and buyable parts. Room: modes, Schroeder frequency, Bonello check, front-wall dip and a modal response at the seat, with a placement suggestion.
 - Library USE works on the box and open-baffle tabs; tabs shorten and fold into a menu as the window narrows.
 
 ## v3.12 — 2026-09-30
