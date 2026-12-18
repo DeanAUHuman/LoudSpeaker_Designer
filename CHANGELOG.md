@@ -2,6 +2,42 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.415 — 2026-12-18
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: 2D edit now updates the design live as you draw. Use in design is gone: the volume, the port tuning, the width and height of the front and the driver heights go into the Sealed or Ported design after every change, and the editor Undo and Redo take them back. The tile at the bottom reads Live when the design holds what you drew.
+- The normal 3D model shows the drawn profile (a stepped or L-shaped box, sloped panels, curves) while the design still holds what the drawing wrote; change the volume or proportions in the settings and the model goes back to its own box, so a drawing never shows something the numbers no longer match. The response, baffle step and driver layout follow the drawn front and the drawn volume; the depth used by the maths is the volume divided by the front area.
+- The 3D preview side panels are cut to the drawn outline instead of its bounding rectangle, and the toolbar wraps so no button is cut off.
+- Not done yet: stuffing and the number labels still use the plain box, and a drawing with the port on a side or a slot port is not shown in the model.
+
+## v0.414 — 2026-12-18
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: measurements on the graph. In the full screen graph window, Import puts a REW text export, a DATS impedance file or an FRD / ZMA file on the graph as a dotted curve, level matched to the model, with a line saying how far the model is from it (RMS dB) or where the impedance peaks are. Match level and Clear measured sit beside it. Nothing changes the Modelled only label: one measurement in one room is not a verdict.
+- Two reference systems in the Library: the House Party Speaker as measured (Bianco 12MW200, original 17 mm slot port) with its real REW sweep and DATS impedance, and as now built (new 30 mm port); and the MJK open baffle (Goldwood GW-1858 in an H frame, from Martin King's paper). Against the real DATS file the model puts the two box resonances within 1 Hz and the port length within 2% of what was built.
+- Fixed: the Delay, Phase, Impedance, Cone travel and Port speed curves used a fixed port leakage of 7; they now use your Ql. The House Party DATS file fits Ql about 30, and the modelled impedance peaks (51 and 97 ohm) then match the measured ones (51 and 96 ohm).
+- Crossover drawing board: type a part value and the graphs and the parts on the right follow as you type; after a change a round undo button (and, after an undo, a round redo button) appears on the part card.
+- Type step: each driver now shows its crossover as one link, such as LP_LR4 or HP_LR4. The drop-down and the values are gone from there; tap the link to go to the Crossover step.
+- Fixed: the readouts over the 3D view (Summed ripple, Lowest impedance and the others) no longer wrap or spill out of their boxes when the space is narrow.
+- Not done yet: the SS15 tapped horn (the app has no tapped horn model, so it is on the roadmap rather than shown with a made-up curve), and the horn driver measurements (the crossover tab fits standard filters; it cannot take the as-built component values yet).
+
+## v0.413 — 2026-12-18
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: every graph in the full screen window now carries a "Modelled only" label. Tap it to see what that graph uses, what it ignores, what it assumes and what it has been checked against. Nothing has been checked against an outside source yet, so no graph claims more.
+- New wiring tests change each setting and confirm the graph moves when it should, and that a graph which ignores a setting says so. They found that the Impedance, Cone travel and Port speed graphs ignore the Ql setting (a fixed value is used) and that these curves ignore baffle size, driver position and edge roundover; the register now says so.
+- Smoothing selector (Off, 1/24, 1/12, 1/6, 1/3 octave) at the bottom of the curve buttons in the full screen graph. Curve buttons are more compact on a computer; phones keep the taller buttons.
+- An AUTO switch on the Optimise button runs Optimise again about a second after you stop changing the design.
+
+## v0.412 — 2026-12-18
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: smoother scrolling through several graphs on a phone. The whole graph window now scrolls as one page with the curve buttons staying at the top, and an up or down swipe on a graph only scrolls (it no longer drags the graph). Swipe sideways to move along the frequencies and pinch to zoom.
+
 ## v0.411 — 2026-12-18
 
 Requested by Dean Hawes · built by Claude (Anthropic)

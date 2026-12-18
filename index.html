@@ -1,10 +1,11 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.d2{position:absolute;z-index:40;background:var(--bg);color:var(--text);display:flex;overflow:hidden;font-size:13px;user-select:none;}
 .d2-svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;}
-.d2-top{position:absolute;left:6px;right:6px;top:6px;display:flex;gap:5px;overflow-x:auto;z-index:2;scrollbar-width:none;}
+.d2-top{position:absolute;left:6px;right:6px;top:6px;display:flex;flex-wrap:wrap;gap:5px;z-index:2;}
+@media(max-width:620px){.d2-top .d2-b{padding:4px 8px;min-height:28px;font-size:12px;}}
 .d2-b{flex:none;white-space:nowrap;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;min-height:32px;}
 .d2-b:disabled{opacity:.4;} .d2-b.on,.d2-t.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
 .d2-b[data-a=done]{border-color:var(--accent);font-weight:700;}
-.d2-tools{position:absolute;right:6px;top:46px;max-height:calc(100% - 170px);display:flex;flex-direction:column;gap:9px;overflow-y:auto;z-index:2;scrollbar-width:thin;}
+.d2-tools{position:absolute;right:6px;top:var(--d2t,46px);max-height:calc(100% - var(--d2t,46px) - 124px);display:flex;flex-direction:column;gap:9px;overflow-y:auto;z-index:2;scrollbar-width:thin;}
 .d2-grp{flex:none;display:grid;grid-template-columns:repeat(2,34px);gap:3px;padding:4px;border:1px solid var(--border);border-radius:11px;background:var(--bg);}
 .d2-t{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:9px;cursor:pointer;padding:0;}
 .d2-bottom{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;gap:4px;z-index:2;pointer-events:none;}
@@ -1322,7 +1323,7 @@ body.ws[data-ws-step="checks"] .sidepane > .optbox .optbtn{font-size:16px;paddin
     <svg class="spl-spk" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="var(--panel)" stroke="var(--border)" stroke-width="2"/>
       <g class="spl-cone"><circle cx="48" cy="48" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><circle cx="48" cy="48" r="26" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".45"/><circle cx="48" cy="48" r="11" fill="var(--accent)"/></g>
       <circle cx="10" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="86" cy="48" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="10" r="2.2" fill="var(--text-faint)"/><circle cx="48" cy="86" r="2.2" fill="var(--text-faint)"/></svg></div>
-  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.411 beta</div>
+  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.415 beta</div>
 </div>
 <script>document.documentElement.setAttribute('data-theme', 'dark');   /* v3.84 dark from the first frame (a saved light choice applies as the app loads) */
 setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s.dataset.done){ s.dataset.done = '1'; s.classList.add('out'); setTimeout(function(){ s.hidden = true; }, 450); } }, 12000);   /* v3.84 never left up if the app stalls */</script>
@@ -1332,7 +1333,7 @@ setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s
     <div class="hbrand">
       <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10v4h3l5 4V6L6 10H3z" fill="var(--accent)"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
-        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.411<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.411<span class="bn-beta">beta</span></span></span>
+        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.415<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.415<span class="bn-beta">beta</span></span></span>
         <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
       </button>
       <div class="hmenu" id="hm-menu" role="menu" hidden>
@@ -1965,7 +1966,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '0.411';
+const APP_VERSION = '0.415';
 const APP_KEY = 'lsd-app';
 const APP = { grid:false, gridOpacity:0.5, flags:{}, showNums:false, showStuff:true, showVol:true, showField:false, showMap:false, mapF:40, showDrv:true, showDims:true, units:'metric' };
 try{ const o = JSON.parse(lsdLS.getItem(APP_KEY)||'{}'); if(typeof o.grid==='boolean') APP.grid = o.grid; ['showNums','showStuff','showVol','showDrv','showParts','showDims','chkMin'].forEach(k=>{ if(typeof o[k]==='boolean') APP[k] = o[k]; }); if(typeof o.chkH==='number' && o.chkH >= 0 && o.chkH < 3000) APP.chkH = o.chkH; if(typeof o.gridOpacity==='number' && o.gridOpacity>=0.05 && o.gridOpacity<=1) APP.gridOpacity = o.gridOpacity; if(o.flags && typeof o.flags==='object') Object.keys(o.flags).forEach(k=>{ if(typeof o.flags[k]==='boolean') APP.flags[k] = o.flags[k]; }); }catch(e){}
@@ -6094,6 +6095,10 @@ function toolBtn(tools, label, fn, cls){ const b = document.createElement('butto
 
 // ---------------- CHANGELOG (newest first; add an entry with every release) ----------------
 const CHANGELOG = [
+  {v:'0.415',date:'2026-12-18',req:WHO_REQ, by:WHO_BUILT, items:['Beta: 2D edit now updates the design live as you draw. Use in design is gone: the volume, the port tuning, the width and height of the front and the driver heights go into the Sealed or Ported design after every change, and the editor Undo and Redo take them back. The tile at the bottom reads Live when the design holds what you drew.','The normal 3D model shows the drawn profile (a stepped or L-shaped box, sloped panels, curves) while the design still holds what the drawing wrote; change the volume or proportions in the settings and the model goes back to its own box, so a drawing never shows something the numbers no longer match. The response, baffle step and driver layout follow the drawn front and the drawn volume; the depth used by the maths is the volume divided by the front area.','The 3D preview side panels are cut to the drawn outline instead of its bounding rectangle, and the toolbar wraps so no button is cut off.','Not done yet: stuffing and the number labels still use the plain box, and a drawing with the port on a side or a slot port is not shown in the model.']},
+  {v:'0.414',date:'2026-12-18',req:WHO_REQ, by:WHO_BUILT, items:['Beta: measurements on the graph. In the full screen graph window, Import puts a REW text export, a DATS impedance file or an FRD / ZMA file on the graph as a dotted curve, level matched to the model, with a line saying how far the model is from it (RMS dB) or where the impedance peaks are. Match level and Clear measured sit beside it. Nothing changes the Modelled only label: one measurement in one room is not a verdict.','Two reference systems in the Library: the House Party Speaker as measured (Bianco 12MW200, original 17 mm slot port) with its real REW sweep and DATS impedance, and as now built (new 30 mm port); and the MJK open baffle (Goldwood GW-1858 in an H frame, from Martin King\'s paper). Against the real DATS file the model puts the two box resonances within 1 Hz and the port length within 2% of what was built.','Fixed: the Delay, Phase, Impedance, Cone travel and Port speed curves used a fixed port leakage of 7; they now use your Ql. The House Party DATS file fits Ql about 30, and the modelled impedance peaks (51 and 97 ohm) then match the measured ones (51 and 96 ohm).','Crossover drawing board: type a part value and the graphs and the parts on the right follow as you type; after a change a round undo button (and, after an undo, a round redo button) appears on the part card.','Type step: each driver now shows its crossover as one link, such as LP_LR4 or HP_LR4. The drop-down and the values are gone from there; tap the link to go to the Crossover step.','Fixed: the readouts over the 3D view (Summed ripple, Lowest impedance and the others) no longer wrap or spill out of their boxes when the space is narrow.','Not done yet: the SS15 tapped horn (the app has no tapped horn model, so it is on the roadmap rather than shown with a made-up curve), and the horn driver measurements (the crossover tab fits standard filters; it cannot take the as-built component values yet).']},
+  {v:'0.413',date:'2026-12-18',req:WHO_REQ, by:WHO_BUILT, items:['Beta: every graph in the full screen window now carries a "Modelled only" label. Tap it to see what that graph uses, what it ignores, what it assumes and what it has been checked against. Nothing has been checked against an outside source yet, so no graph claims more.','New wiring tests change each setting and confirm the graph moves when it should, and that a graph which ignores a setting says so. They found that the Impedance, Cone travel and Port speed graphs ignore the Ql setting (a fixed value is used) and that these curves ignore baffle size, driver position and edge roundover; the register now says so.','Smoothing selector (Off, 1/24, 1/12, 1/6, 1/3 octave) at the bottom of the curve buttons in the full screen graph. Curve buttons are more compact on a computer; phones keep the taller buttons.','An AUTO switch on the Optimise button runs Optimise again about a second after you stop changing the design.']},
+  {v:'0.412',date:'2026-12-18',req:WHO_REQ, by:WHO_BUILT, items:['Beta: smoother scrolling through several graphs on a phone. The whole graph window now scrolls as one page with the curve buttons staying at the top, and an up or down swipe on a graph only scrolls (it no longer drags the graph). Swipe sideways to move along the frequencies and pinch to zoom.']},
   {v:'0.411',date:'2026-12-18',req:WHO_REQ, by:WHO_BUILT, items:['Beta: Cut list is now Lists, with a driver list and the crossover parts. The crossover board keeps all its buttons on the right, and List goes to the parts. The graph hide arrow stays at the right end. Start here and Beginner mode are gone from the app menu; Which box is in the Library.']},
   {v:'0.410',date:'2026-12-18',req:WHO_REQ, by:WHO_BUILT, items:['Beta: Crossover Solve now reads SOLVE after you change a part and solves it; AUTO switched on solves too. Smaller amp block, tools grouped as Edit, Wire, Parts and Add, snap choices shown only with Wire or Split, smaller graph curve buttons, and no view name in the header.']},
   { v:'0.409', date:'2026-12-17', req:WHO_REQ, by:WHO_BUILT, items:['Crossover step: the drivers are the same menu rows as on the Type step, with their parts under Xover. SOLVE is in the top bar. Repeated readouts and buttons over the drawing are gone. Fixed the Xover fold arrow landing off its row.', 'Beta: the Crossover step is now a drawing board. Add, move, wire, trim and delete parts and the response, impedance, parts list and Xover menu follow live','Each driver has its own Xover row on the Crossover step, with every part value editable; editing turns that driver to Custom','Warnings for a driver that is not connected, a shorted amplifier, or bass reaching a tweeter','Every part is a value you can buy: common capacitor, coil and resistor values, two combined when one is not close enough','Each coil has its own wire gauge and DCR','Fix: 2.5 and 3.5-way with a baffle-step coil now list one for each woofer'] },
@@ -6624,6 +6629,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 // kind 'flag' = built behind a switch (Apply turns it on or off);
 // kind 'idea' = not built yet (Apply queues it and makes a build request for Claude).
 const ROADMAP = [
+  { id:'tappedhorn', kind:'idea', size:'L', t:'Tapped horn model (SS15 and the like)', why:'A tapped horn is a horn with the driver part way along it and both ends open. The app has no tapped horn solver, so the SS15 (jbell, 15 inch) cannot be shown with a solved curve yet. Needs the transmission line solver extended to a driver in the middle of a line, then checked against the published Hornresp results for the SS15.', src:'Dean, 18 Dec 2026' },
+  { id:'builtxo', kind:'idea', size:'M', t:'Enter the crossover as built', why:'Type in the real inductors, capacitors and resistors of a passive crossover (for example the House Party Speaker final network) and see the response, instead of fitting a standard filter. Then compare with a sweep of the finished speaker.', src:'Dean, 18 Dec 2026' },
+  { id:'dxfnest', kind:'idea', size:'L', t:'Nested DXF export for CNC cutting', why:'Export the cut list nested onto sheets as DXF, with material inputs (sheet size, thickness, grain, tool diameter and kerf, part spacing, dogbones) and the other things manufacturing needs: a layer per operation, part labels, cut order, offcut reuse, tabs and a cut summary.', src:'Dean Hawes request' },
+  { id:'solver20k', kind:'idea', size:'L', t:'Robust and efficient 3D solver to 20 kHz', why:'Take the 3D solver from 400 Hz up to 20 kHz with a method that stays stable and fast (for example adaptive meshing or a fast multipole BEM), covered by the wiring tests and outside reference checks.', src:'Dean Hawes request' },
   { id:'testWatch', kind:'flag', t:'Re-run quick checks after every change', why:'Runs the maths and layout checks each time a design changes and shows a red count on the header menu when something breaks.', src:'Test-battery request (v3.12)' },
   { id:'calm', kind:'flag', t:'Still woofer (no breathing animation)', why:'Stops the gentle woofer motion in the TL view, for reduced motion and lower power use.', src:'Accessibility practice (reduced motion)' },
   { id:'tlHistory', kind:'idea', size:'M', t:'Undo / Redo / Save / Load on the Transmission Line tab', why:'The same history and file tools the MEH tab has, so both tabs work alike.', src:'Consistency across tabs' },
@@ -8760,6 +8769,22 @@ tAdd('Maths','v395.ob','Open baffle: the bass solve matches the square-plate fig
 tAdd('Function','v395.hp','No box design or built-in system presets a 30 Hz high-pass, and an old saved 30 is cleared once', ()=>{ const bad = [];
   ['sealed','ported'].forEach(k=>{ if(GT[k].defaults.hpf===30) bad.push(k + ' default'); }); SYS_BUILTIN.forEach(y=> Object.values(y.gt||{}).forEach(g=>{ if(g.hpf===30) bad.push(y.id); }));
   if(hpf30Clean({ hpf:30 }).hpf!==0 || hpf30Clean({ hpf:30, hpfV:1 }).hpf!==30) bad.push('saved-design clean-up'); return res(!bad.length, bad.join(', ') || 'none'); });
+tAdd('Function','v412.swipe','Several graphs on a touch screen: an up or down swipe leaves the graph alone (so the page scrolls), a sideways swipe moves along it, and on a phone the window is the only scroller', ()=>{
+  const keep = window.appTab, bad = [], C = window.lsdCurves; let was = null;
+  try { window.setAppTab('sealed'); was = Object.assign({}, C.on); ['resp','gd','ph','Z','xc','pv'].forEach(k=>{ if(!!C.on[k] !== (k==='resp' || k==='gd' || k==='Z')) C.toggle(k); });
+    GV.panel = document.querySelector('#sealed-main .g-fp'); openOvl('graph'); gvZoom(null, 1/2, 'x');
+    const svg = document.querySelector('#ovl-body .gv-stack.multi .gv-svg');
+    if(!svg) bad.push('no stack of graphs');
+    else { const box = svg.getBoundingClientRect(), x = box.left + box.width/2, y = box.top + box.height/2;
+      const ev = (type, dx, dy)=> svg.dispatchEvent(new PointerEvent(type, { pointerId:77, pointerType:'touch', isPrimary:true, bubbles:true, clientX:x+dx, clientY:y+dy }));
+      const snap = ()=> JSON.stringify([GV.view, GV.cv]);
+      let a = snap(); ev('pointerdown',0,0); ev('pointermove',2,-30); ev('pointermove',40,-90); ev('pointercancel',40,-90); if(snap()!==a) bad.push('an up swipe moved the graph');
+      const y0 = JSON.stringify(GV.cv), f0 = GV.view.f0; ev('pointerdown',0,0); ev('pointermove',30,3); ev('pointermove',60,25); ev('pointerup',60,25);
+      if(GV.view.f0===f0) bad.push('a sideways swipe did not move the graph'); if(JSON.stringify(GV.cv)!==y0) bad.push('a sideways swipe moved the level'); }
+    if(innerWidth <= 700){ const st = document.querySelector('#ovl-body .gv-stack'); if(st && getComputedStyle(st).overflowY!=='visible') bad.push('the graphs scroll in their own box'); }
+    closeOvl(); }
+  finally { if(was) Object.keys(was).forEach(k=>{ if(!!C.on[k] !== !!was[k]) C.toggle(k); }); if(ovlCur) closeOvl(); window.setAppTab(keep); }
+  return res(!bad.length, bad.join('; ') || 'up and down scrolls, sideways moves the graph', '#ovl-body'); });
 tAdd('Function','v363.lib','Library: no "Driver library" left; a Drivers / Systems switch; Systems list our 2-way first, Open puts it in (ported 2-way, 18.3 L at 38 Hz, SB26 at 2.1 kHz), Save this design adds one, and the app opened on it', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, keepL = JSON.stringify(LIBU), bad = []; let det = '';
   try{ if(/driver library/i.test(document.body.innerText + ' ' + (OVL.library.title || ''))) bad.push('"Driver library" still shown');
     if(!window.lsdBootSys || window.lsdBootSys.id!=='sys-our-2way' || window.lsdBootSys.spk!=='ported' || window.lsdBootSys.ways!==2) bad.push('the app did not open on our 2-way: ' + JSON.stringify(window.lsdBootSys));
@@ -10666,7 +10691,18 @@ var SYS_BUILTIN = [{ id:'sys-our-2way', builtin:true, name:'Our 2-way: SB17NBAC3
       tName:'SB Acoustics SB26ADC-C000-4', tChk:true, coil:'air16', caps:'film', tolBand:true, tOD:100, tCut:71, tMount:'flush', tFlT:3, tBcd:88.5, tNH:4, tHD:4, tDome:26, tODest:false } } },
   { id:'sys-pt2522-wg', builtin:true, name:'Planar waveguide: GRS PT2522-4, double-sided (3D print)', spk:'print', ways:1, step:'main',   // v3.74
     note:'Our symmetrical front + back waveguide for the GRS PT2522-4 open-back planar in the open baffle: two identical 3D-printed halves clamp the tweeter, 60° × 40° coverage (half angles), 35 mm deep with a 25 mm rim, M3 clamp screws 79 mm apart. Print two halves.',
-    gt:{ print:{ shape:'pwg', pwgDbl:true, wgTW:18, wgTH:50, wgFW:89.3, wgFH:67.5, wgFT:9.4, wgHole:79, wgAH:60, wgAV:40, wgL:35, wgK:1, wgR:25, wgName:'GRS PT2522-4', plate:'medium', split:true } } }];
+    gt:{ print:{ shape:'pwg', pwgDbl:true, wgTW:18, wgTH:50, wgFW:89.3, wgFH:67.5, wgFT:9.4, wgHole:79, wgAH:60, wgAV:40, wgL:35, wgK:1, wgR:25, wgName:'GRS PT2522-4', plate:'medium', split:true } } },
+  { id:'sys-hps-orig', builtin:true, name:'House Party Speaker, original port (as measured): Bianco 12MW200 + Rosso 44CD-PK', spk:'ported', ways:2, meas:['hps-woof','hps-woofz'],
+    note:'Dean\'s house party speaker as it was when swept on 10 Dec 2026: SB Audience BIANCO-12MW200 in a 72 L ported box (400 x 300 x 800 mm outside, 15 mm ply), 370 x 17 mm slot port 65 mm long, tuned about 45 Hz, with the Rosso 44CD-PK on a Dayton H6512 waveguide. Comes with the real REW sweep of the woofer (1 m, in a room) and the DATS impedance of the woofer in the box. The crossover shown is a standard LR2 at 1.8 kHz as a stand-in: the built network is different and the app cannot take its parts yet.',
+    gt:{ ported:{ Fs:51, Qts:0.49, Qes:0.51, Vas:62.9, Sd:543.3, Xmax:6.97, Re:5.3, Pe:200, drvName:'SB Audience BIANCO-12MW200', frameD:306, Vb:72, Fb:45, Dp:4, Np:1, ends:'one', Ql:30, t:15, pType:'slot', sW:370, sH:17, view:'resp', Pin:2, hpf:0 },
+      xo:{ ways:2, half:false, type:'LR2', f1:1800, Rw:8, Rt:8, padT:11, invT:false, zob:true, mode:'ts', wFs:51, wQms:14.33, wQes:0.51, wRe:5.3, wLe:0.83, wSens:99, tFs:664, tQms:9.142, tQes:1.245, tRe:5.76, tLe:0.04, tSens:107, auto:true, tName:'SB Audience ROSSO-44CD-PK on Dayton H6512', tChk:true } } },
+  { id:'sys-hps-now', builtin:true, name:'House Party Speaker, as now built (30 mm port): Bianco 12MW200 + Rosso 44CD-PK', spk:'ported', ways:2,
+    note:'The same speaker after the port change of 17 Dec 2026: a 370 x 30 mm slot, 200 mm long, tuned about 40 Hz, so the box has 2.2 L less air. No measurements are attached: the sweeps in the folder were taken with the original port. Sweep it with the new port and import the file with Import in the graph window.',
+    gt:{ ported:{ Fs:51, Qts:0.49, Qes:0.51, Vas:62.9, Sd:543.3, Xmax:6.97, Re:5.3, Pe:200, drvName:'SB Audience BIANCO-12MW200', frameD:306, Vb:69.8, Fb:40, Dp:4, Np:1, ends:'one', Ql:30, t:15, pType:'slot', sW:370, sH:30, view:'resp', Pin:2, hpf:0 },
+      xo:{ ways:2, half:false, type:'LR2', f1:1800, Rw:8, Rt:8, padT:11, invT:false, zob:true, mode:'ts', wFs:51, wQms:14.33, wQes:0.51, wRe:5.3, wLe:0.83, wSens:99, tFs:664, tQms:9.142, tQes:1.245, tRe:5.76, tLe:0.04, tSens:107, auto:true, tName:'SB Audience ROSSO-44CD-PK on Dayton H6512', tChk:true } } },
+  { id:'sys-mjk-ob', builtin:true, name:'MJK open baffle: Goldwood GW-1858 in an H frame (Martin J. King, 2008)', spk:'ob', ways:1,
+    note:'The bass half of Martin King\'s Jordan JX92S + Goldwood GW-1858 dipole: the 18 inch woofer on a 20 inch square baffle with side wings (the paper\'s H frame is 21 x 21 x 16 inches; the app\'s wings fold back only, so the 7 inch front part is left out). His published results: resonance 30 Hz on the test baffle and about 28 Hz in the H frame, Qts 0.905 rising to 1.04, first frame resonance near 250 Hz, response down at about 30 Hz. His own simulation put the tuning at 24 Hz against a measured 28 Hz.',
+    gt:{ ob:{ Fs:30, Qts:0.905, Sd:1277, Xmax:2, drvName:'Goldwood GW-1858 18 inch', W:508, H:508, y:254, x:0, wing:229, t:19, Nd:1, shape:'rect', spl:85 } } }];
 var SYS_START_KEY = 'lsd-startsys';
 function sysAll(){ return SYS_BUILTIN.concat(Array.isArray(LIBU.systems) ? LIBU.systems : []); }
 function sysStartId(){ let v = null; try{ v = lsdLS.getItem(SYS_START_KEY); }catch(e){} return v===null || v===undefined ? 'sys-our-2way' : String(v); }
@@ -14161,7 +14197,7 @@ function gRefresh(t){
 }
 function gDraw(t){
   while(t.group.children.length){ const o = t.group.children.pop(); o.traverse(c=>{ if(c.geometry) c.geometry.dispose(); if(c.material) (Array.isArray(c.material)?c.material:[c.material]).forEach(m=> m.dispose()); }); }
-  t.draw(t.group, t.d, t.s); try{ boxHandles(t); }catch(e){} try{ boxExtras(t); }catch(e){} try{ edmDraw(t); }catch(e){ EDM.cells = []; } try{ gLean(t); }catch(e){} gApplySection(t); try{ edmCellsBuild(t); }catch(e){}   // v0.392 move handles and dimensions   // v3.75 lean back   // v3.66 resize handles
+  t.draw(t.group, t.d, t.s); try{ if(window.lsdD2 && window.lsdD2.main) window.lsdD2.main(t); }catch(e){} try{ boxHandles(t); }catch(e){} try{ boxExtras(t); }catch(e){} try{ edmDraw(t); }catch(e){ EDM.cells = []; } try{ gLean(t); }catch(e){} gApplySection(t); try{ edmCellsBuild(t); }catch(e){}   // v0.392 move handles and dimensions   // v3.75 lean back   // v3.66 resize handles
   if(t.first){ t.first = false; gFrame(t); }
   else if(t.frameSz > 0 && t.d && t.d.ok!==false && !(typeof BXD!=='undefined' && BXD.on)){ try{ const b = new THREE.Box3(); t.group.children.forEach(c=>{ if(!(c.userData && (c.userData.boxHandles || c.userData.edm))) b.expandByObject(c); }); if(!b.isEmpty()){ const sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if(m > 1.4*t.frameSz || m < t.frameSz/1.4) gFrame(t); } }catch(e){} }   // v3.51: a model that grows or shrinks a lot is framed again
 }
@@ -15596,7 +15632,7 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
       let Zc = [0, 0], Za = [0, 0], Zp = null;
       if (Cab) { Zc = [0, -1 / (w * Cab)]; Za = Zc;
         if (ported) { const wb = 2 * Math.PI * s.Fb, Map = 1 / (wb * wb * Cab); Zp = [wb * Map / 30, w * Map];
-          const leak = 7 / (wb * Cab), y = cd([1, 0], Zc), yp = cd([1, 0], Zp); Za = cd([1, 0], [y[0] + yp[0] + 1 / leak, y[1] + yp[1]]); } }
+          const leak = (s.Ql > 0 ? s.Ql : 7) / (wb * Cab), y = cd([1, 0], Zc), yp = cd([1, 0], Zp); Za = cd([1, 0], [y[0] + yp[0] + 1 / leak, y[1] + yp[1]]); } }
       const Zm = [drv.Rms + drv.Bl * drv.Bl / Re + Sd * Sd * Za[0], w * drv.Mms - 1 / (w * drv.Cms) + Sd * Sd * Za[1]];
       const u = cd([drv.Bl * V / Re, 0], Zm), cur = [(V - drv.Bl * u[0]) / Re, -drv.Bl * u[1] / Re];
       let U = [Sd * u[0], Sd * u[1]], Up = null;
@@ -15951,16 +15987,17 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
   function extend(o, items, p) { if (o.type === 'curve' || o.pts.length < 2) return false; const end = dist(p, o.pts[0]) < dist(p, o.pts[1]) ? 0 : 1, a = o.pts[1 - end], b = o.pts[end]; let best = Infinity;
     lineSegs(items, o).forEach(([c, d]) => { const x = cross(a, b, c, d); if (x && x.t > 1.001 && x.u >= -0.001 && x.u <= 1.001 && x.t < best) best = x.t; }); if (best === Infinity) return false; o.pts[end] = lerp(a, b, best); return true; }
   // enclosed side area: paint the walls on a grid, flood in from outside, count what the flood cannot reach
-  function enclosed(items) {
-    const walls = items.filter(o => o.type === 'panel' || o.type === 'curve' || o.type === 'open'); if (!walls.length) return { area: 0, cell: 4 };
+  function gridOf(items) {
+    const walls = items.filter(o => o.type === 'panel' || o.type === 'curve' || o.type === 'open'); if (!walls.length) return null;
     const P = walls.flatMap(poly), x0 = Math.min(...P.map(p => p[0])) - 40, y0 = Math.min(...P.map(p => p[1])) - 40, x1 = Math.max(...P.map(p => p[0])) + 40, y1 = Math.max(...P.map(p => p[1])) + 40;
     const cell = Math.max(2, Math.sqrt((x1 - x0) * (y1 - y0) / 180000)), nx = Math.ceil((x1 - x0) / cell), ny = Math.ceil((y1 - y0) / cell), G = new Uint8Array(nx * ny);
     walls.forEach(o => { const h = o.type === 'open' ? cell : Math.max((o.t || 18) / 2, cell * 0.75); segs(o).forEach(([a, b]) => {
       const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - h - x0) / cell)), i1 = Math.min(nx - 1, Math.ceil((Math.max(a[0], b[0]) + h - x0) / cell)), j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - h - y0) / cell)), j1 = Math.min(ny - 1, Math.ceil((Math.max(a[1], b[1]) + h - y0) / cell));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const p = [x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell]; if (dist(p, nearSeg(p, a, b)) <= h) G[j * nx + i] = 1; } }); });
     const st = [0]; G[0] = 2; while (st.length) { const k = st.pop(), i = k % nx, j = (k / nx) | 0; [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < nx && b < ny && !G[b * nx + a]) { G[b * nx + a] = 2; st.push(b * nx + a); } }); }
-    let n = 0; for (let k = 0; k < G.length; k++) if (!G[k]) n++; return { area: n * cell * cell, cell };
+    return { G, nx, ny, x0, y0, cell };
   }
+  function enclosed(items) { const g = gridOf(items); if (!g) return { area: 0, cell: 4 }; let n = 0; for (let k = 0; k < g.G.length; k++) if (!g.G[k]) n++; return { area: n * g.cell * g.cell, cell: g.cell }; }
   function volume(D) {
     const walls = D.items.filter(o => o.type === 'panel'), t = walls.length ? walls[0].t || 18 : 18, wi = Math.max(0, D.W - 2 * t), A = enclosed(D.items).area;
     const port = D.items.filter(o => o.type === 'port').reduce((s, o) => s + Math.PI * Math.pow(o.d / 2, 2) * pathLen(o) * (o.n || 1), 0);
@@ -16007,9 +16044,9 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
   const KEY = id => 'lsd-gt-dr2d' + id;
   const save = () => { try { lsdLS.setItem(KEY(E.id), JSON.stringify(E.D)); } catch (e) {} };
   const snapShot = () => JSON.stringify(E.D);
-  const mark = before => { if (before === snapShot()) return; E.hist.push(before); if (E.hist.length > 200) E.hist.shift(); E.fut = []; save(); };
+  const mark = before => { if (before === snapShot()) return; E.hist.push(before); if (E.hist.length > 200) E.hist.shift(); E.fut = []; save(); live(); };
   const change = fn => { const b = snapShot(); fn(); mark(b); paint(); };
-  function undo(redo) { const from = redo ? E.fut : E.hist, to = redo ? E.hist : E.fut; if (!from.length) return; to.push(snapShot()); E.D = JSON.parse(from.pop()); E.sel = -1; E.start = E.curve = null; save(); paint(); }
+  function undo(redo) { const from = redo ? E.fut : E.hist, to = redo ? E.hist : E.fut; if (!from.length) return; to.push(snapShot()); E.D = JSON.parse(from.pop()); E.sel = -1; E.start = E.curve = null; save(); live(); paint(); }
 
   const host = id => id === 'tl' ? document.getElementById('viewport') : document.getElementById(id + '-viewport');
   const q = s => E.el.querySelector(s);
@@ -16018,7 +16055,8 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
   const size = () => { const r = q('.d2-svg').getBoundingClientRect(); return { w: r.width || 600, h: r.height || 400, r }; };
   function fit() {
     const P = E.D.items.flatMap(o => o.type === 'curve' ? poly(o) : o.pts), s = size(), x0 = P.length ? Math.min(...P.map(p => p[0])) : 0, x1 = P.length ? Math.max(...P.map(p => p[0])) : 400, y0 = P.length ? Math.min(...P.map(p => p[1])) : 0, y1 = P.length ? Math.max(...P.map(p => p[1])) : 600;
-    const L = 56, R = (s.w < 620 ? 96 : 110), T = 76, B = (q('.d2-bottom').offsetHeight || 110) + 24, k = Math.max(0.05, Math.min((s.w - L - R) / Math.max(100, x1 - x0 + 60), (s.h - T - B) / Math.max(100, y1 - y0 + 60)));
+    const tbH = (q('.d2-top') || {}).offsetHeight || 34; E.el.style.setProperty('--d2t', (tbH + 12) + 'px');
+    const L = 56, R = (s.w < 620 ? 96 : 110), T = tbH + 42, B = (q('.d2-bottom').offsetHeight || 110) + 24, k = Math.max(0.05, Math.min((s.w - L - R) / Math.max(100, x1 - x0 + 60), (s.h - T - B) / Math.max(100, y1 - y0 + 60)));
     E.view = { k, x: L + (s.w - L - R) / 2 - k * (x0 + x1) / 2, y: T + (s.h - T - B) / 2 + k * (y0 + y1) / 2 };
   }
 
@@ -16074,7 +16112,7 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
     E.el.querySelectorAll('[data-snap]').forEach(b => { const on = !!E.snaps[b.dataset.snap]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     q('[data-a=undo]').disabled = !E.hist.length; q('[data-a=redo]').disabled = !E.fut.length;
     const T = TOOLS.find(t => t[0] === E.tool); q('.d2-hint').textContent = E.msg || `${T[1]}: ${T[2]}`;
-    const v = volume(E.D); q('.d2-stat').textContent = v.litres > 0.05 ? `Inside ${v.litres.toFixed(1)} L` : 'Not closed';
+    const v = volume(E.D); q('.d2-stat').textContent = statText();
     props();
   }
   function props() {
@@ -16238,41 +16276,100 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
     return rows;
   }
   function cutList() { const R = cutRows(E.D); sheet('Cut list from the drawing', R.length ? `<table class="cutlist"><tr><th>Part</th><th>Qty</th><th>Width</th><th>Length</th><th>Thick</th></tr>${R.map(r => `<tr><td>${r.part}</td><td>${r.qty}</td><td>${f0(r.a)}</td><td>${f0(r.b)}</td><td>${r.t ? f0(r.t) : ''}</td></tr>`).join('')}</table><p>Sizes in mm, before mitres and joints. Panel lengths run end to end of the drawn line plus one thickness, so trim one panel of each corner to suit your joint.</p>` : '<p>Draw some panels first.</p>'); }
-  function preview() {
-    const b = sheet('3D preview', '<div class="d2-gl"></div>'), el = b.querySelector('.d2-gl'), W = E.D.W, w = el.clientWidth || 320, h = el.clientHeight || 280;
-    let ren; try { ren = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { el.textContent = '3D is not available here.'; return; }
-    ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(w, h); el.appendChild(ren.domElement);
-    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, w / h, 1, 40000), g = new THREE.Group(); sc.add(g); sc.add(new THREE.AmbientLight(0xffffff, 0.65)); const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(1, 2, 1.5); sc.add(sun);
-    const mat = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, transparent: o < 1, opacity: o, depthWrite: o === 1, side: THREE.DoubleSide });
-    const edge = m => m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 20), new THREE.LineBasicMaterial({ color: 0x1b1d21 })));
+  // ---- v0.415 the drawn profile: outline, 3D parts, live link to the design ----
+  // the outer and inner outlines of the drawing, found from the same grid the volume uses (walls painted at their thickness, outside flooded in)
+  function rdp(P, tol) { if (P.length < 3) return P; const a = P[0], b = P[P.length - 1]; let mi = -1, md = 0; for (let i = 1; i < P.length - 1; i++) { const d = dist(P[i], nearSeg(P[i], a, b)); if (d > md) { md = d; mi = i; } } if (md <= tol) return [a, b]; return rdp(P.slice(0, mi + 1), tol).slice(0, -1).concat(rdp(P.slice(mi), tol)); }
+  function contour(g, keep) {
+    const { G, nx, ny, x0, y0, cell } = g, on = (i, j) => i >= 0 && j >= 0 && i < nx && j < ny && keep(G[j * nx + i]), out = new Map(), key = p => p[0] + ',' + p[1];
+    const add = (a, b) => { const k = key(a); let l = out.get(k); if (!l) { l = []; out.set(k, l); } l.push(b); };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (!on(i, j)) continue;
+      if (!on(i, j - 1)) add([i, j], [i + 1, j]); if (!on(i + 1, j)) add([i + 1, j], [i + 1, j + 1]); if (!on(i, j + 1)) add([i + 1, j + 1], [i, j + 1]); if (!on(i - 1, j)) add([i, j + 1], [i, j]); }
+    let best = null, ba = 0;
+    out.forEach((l0, k0) => { while (l0.length) { const s = k0.split(',').map(Number), pts = [s]; let cur = l0.pop(), guard = 0;
+      while ((cur[0] !== s[0] || cur[1] !== s[1]) && guard++ < 400000) { pts.push(cur); const l = out.get(key(cur)); if (!l || !l.length) break; cur = l.pop(); }
+      let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; }
+      if (Math.abs(a) > ba) { ba = Math.abs(a); best = pts; } } });
+    if (!best || best.length < 3) return null;
+    let P = best.map(p => [x0 + p[0] * cell, y0 + p[1] * cell]);
+    P = P.filter((p, i) => { const a = P[(i - 1 + P.length) % P.length], c = P[(i + 1) % P.length]; return Math.abs((p[0] - a[0]) * (c[1] - p[1]) - (p[1] - a[1]) * (c[0] - p[0])) > 1e-6; });
+    let k = 0, md = 0; P.forEach((p, i) => { const d = dist(p, P[0]); if (d > md) { md = d; k = i; } });
+    const A = rdp(P.slice(0, k + 1), cell * 0.8), B = rdp(P.slice(k).concat([P[0]]), cell * 0.8), R = A.slice(0, -1).concat(B.slice(0, -1));
+    return R.length >= 3 ? R : null;
+  }
+  const PC = { k: '', v: null };
+  function profile(D) {
+    const k = JSON.stringify(D.items); if (PC.k === k) return PC.v; PC.k = k; PC.v = null;
+    const g = gridOf(D.items); if (!g) return null; let n = 0; for (let i = 0; i < g.G.length; i++) if (!g.G[i]) n++; if (!n) return null;
+    const outer = contour(g, v => v !== 2), inner = contour(g, v => v === 0); if (outer && inner) PC.v = { outer, inner };
+    return PC.v;
+  }
+  // the 3D parts of a drawing, drawn with the drawing's depth along -z and its height along y (width centred on x = 0)
+  function buildProfile(D, o) {
+    o = o || {}; const g = new THREE.Group(), W = D.W, op = o.op == null ? APP.panelOp : o.op, bop = o.main ? op : 0.85;
+    const mat = (c, p) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, transparent: p < 1, opacity: p, depthWrite: p === 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const edge = m => m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 20), new THREE.LineBasicMaterial({ color: 0x1b1d21, transparent: true, opacity: 0.85 })));
     const V = p => new THREE.Vector3(0, p[1], -p[0]);
     const bar = (a, c, width, th, m) => { const l = dist(a, c); if (l < 1) return; const x = new THREE.Mesh(new THREE.BoxGeometry(width, th, l + th * 0.9), m); x.position.copy(V(lerp(a, c, 0.5))); x.rotation.x = Math.atan2(c[1] - a[1], c[0] - a[0]); edge(x); g.add(x); };
     const tube = (a, c, r, m, x) => { const l = dist(a, c) || 2, u = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 32, 1, true), m); u.position.copy(V(lerp(a, c, 0.5))); u.position.x = x || 0; u.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), V(c).sub(V(a)).normalize()); edge(u); g.add(u); };
-    const solid = E.D.items.filter(o => o.type === 'panel' || o.type === 'curve'), t = solid.length ? solid[0].t : 18, wi = Math.max(10, W - 2 * t);
-    solid.forEach(o => segs(o).forEach(([a, c]) => bar(a, c, wi, o.t, mat(0x9aa1ab, 0.85))));
-    E.D.items.forEach(o => {
-      if (o.type === 'brace') bar(o.pts[0], o.pts[1], wi, 12, mat(0xb8a47a, 1));
-      if (o.type === 'port') for (let n = 0; n < (o.n || 1); n++) tube(o.pts[0], o.pts[1], o.d / 2, mat(0x5fb0b6, 0.9), (n - ((o.n || 1) - 1) / 2) * o.d * 1.3);
-      if (o.size) { const r = o.ang * Math.PI / 180, p = o.pts[0], n = [Math.cos(r), Math.sin(r)]; tube(add(p, mul(n, 6)), sub(p, mul(n, o.size * (o.type === 'tweeter' ? 0.2 : 0.4))), o.size / 2 * (o.type === 'tweeter' ? 0.8 : 0.92), mat(0x3a3f47, 1)); }
+    const solid = D.items.filter(q => q.type === 'panel' || q.type === 'curve'), t = solid.length ? solid[0].t : 18, wi = Math.max(10, W - 2 * t);
+    solid.forEach(q => segs(q).forEach(([a, c]) => bar(a, c, wi, q.t, mat(0x9aa1ab, bop))));
+    D.items.forEach(q => {
+      if (q.type === 'brace') bar(q.pts[0], q.pts[1], wi, 12, mat(0xb8a47a, 1));
+      if (q.type === 'port') for (let n = 0; n < (q.n || 1); n++) tube(q.pts[0], q.pts[1], q.d / 2, mat(0x5fb0b6, 0.9), (n - ((q.n || 1) - 1) / 2) * q.d * 1.3);
+      if (q.size && !o.noDrv) { const r = q.ang * Math.PI / 180, p = q.pts[0], n = [Math.cos(r), Math.sin(r)]; tube(add(p, mul(n, 6)), sub(p, mul(n, q.size * (q.type === 'tweeter' ? 0.2 : 0.4))), q.size / 2 * (q.type === 'tweeter' ? 0.8 : 0.92), mat(0x3a3f47, 1)); }
     });
-    const P = solid.flatMap(poly);
-    if (P.length) { const x0 = Math.min(...P.map(p => p[0])) - t / 2, x1 = Math.max(...P.map(p => p[0])) + t / 2, y0 = Math.min(...P.map(p => p[1])) - t / 2, y1 = Math.max(...P.map(p => p[1])) + t / 2;
-      if (volume(E.D).litres > 0.05) [-1, 1].forEach(s => { const m = new THREE.Mesh(new THREE.BoxGeometry(t, y1 - y0, x1 - x0), mat(0x9aa1ab, APP.panelOp)); m.position.set(s * (W - t) / 2, (y0 + y1) / 2, -(x0 + x1) / 2); edge(m); g.add(m); }); }
+    // the two side panels are cut to the outline of the drawing, so a stepped or sloped profile is not squared off
+    const pf = profile(D);
+    if (pf && volume(D).litres > 0.05) [-1, 1].forEach(s => { const m = new THREE.Mesh(prism(pf.outer, t, s * (W - t) / 2 - t / 2), mat(0x9aa1ab, op)); edge(m); g.add(m); });
+    return { g, pf, t, wi };
+  }
+  // a polygon in the drawing's plane (depth, height) pushed across the width from x0 to x0 + th
+  function prism(poly, th, x0) { const sh = new THREE.Shape(poly.map(p => new THREE.Vector2(p[0], p[1]))), geo = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false, curveSegments: 1 }); geo.rotateY(Math.PI / 2); geo.translate(x0, 0, 0); return geo; }
+  const sigOf = s => [s.Vb, s.prop, s.rH, s.rD, s.shape].join('|');
+  // the Sealed or Ported model shows the drawing when the design still holds what the drawing last wrote into it
+  function mainDraw(t) {
+    const id = t.id; if (id !== 'sealed' && id !== 'ported') return; const b = t.d && t.d.box; if (!b || t.d.ok === false || !(b.shape === undefined || b.shape === 'rect')) return;
+    let D = E.on && E.id === id ? E.D : null; if (!D) { try { D = JSON.parse(lsdLS.getItem(KEY(id)) || 'null'); } catch (e) {} }
+    if (!D || !D.live || !Array.isArray(D.items) || D.sig !== sigOf(t.s) || (id === 'ported' && t.s.pType !== 'round')) return;
+    const pf = profile(D); if (!pf) return;
+    const ox = Math.min(...pf.outer.map(p => p[0])), oy = Math.min(...pf.outer.map(p => p[1])), zF = b.D / 2;
+    t.group.children.slice().forEach(c => { const col = c.material && c.material.color ? c.material.color.getHex() : -1;
+      if (c.isSprite || (c.isMesh && !c.userData.volume && (col === 0x9aa1ab || col === 0x55595f)) || (c.isLineSegments && col === 0x1b1d21)) c.visible = false; });
+    const bp = buildProfile(D, { main: true, noDrv: true }); bp.g.position.set(0, -oy, zF + ox); bp.g.userData.d2custom = true; t.group.add(bp.g);
+    t.group.children.forEach(c => { if (c.userData && c.userData.volume && c.geometry) { const geo = prism(pf.inner, bp.wi, -bp.wi / 2); geo.translate(0, -oy, zF + ox); c.geometry.dispose(); c.geometry = geo; } });
+  }
+  // the design follows the drawing as it is drawn
+  let liveT = 0;
+  function live() { E.dirty = true; clearTimeout(liveT); liveT = setTimeout(liveNow, 140); }
+  function liveNow() { clearTimeout(liveT); liveT = 0; if (!E.on || !E.dirty || !E.D || !E.D.items.length) return; try { useDesign(true); } catch (e) { try { lsdLog('2D edit: live', e, true); } catch (x) {} } const st = E.el && E.el.querySelector('.d2-stat'); if (st) st.textContent = statText(); }
+  function statText() { const v = volume(E.D), T = GT[E.id]; return v.litres > 0.05 ? (E.D.live && T && T.s && E.D.sig === sigOf(T.s) ? 'Live · ' : 'Inside ') + v.litres.toFixed(1) + ' L' : 'Not closed'; }
+  function useDesign(silent) {
+    const id = E.id, v = volume(E.D), I = E.D.items, say = m => { if (!silent) { E.msg = m; paint(); } return m; };
+    if (id === 'ob') { const P = I.filter(o => o.type === 'panel').flatMap(o => o.pts); if (!P.length) return say('Draw the baffle first.'); const t = GT.ob, w = I.find(o => o.type === 'woofer'); Object.assign(t.s, { H: Math.round(Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1]))), W: Math.round(E.D.W) }); if (w) t.s.y = Math.round(w.pts[0][1]); gChanged(t); return say('Baffle width, height and driver height follow the drawing.'); }
+    if (id === 'tl') return say('A transmission line cannot take a drawing yet. Use the cut list, 3D preview and export here.');
+    if (!(v.litres > 0.05)) return say('The panels do not close up a space yet, so there is no volume to use.');
+    const t = GT[id], ch = { Vb: Math.round(v.litres * 10) / 10, shape: 'rect' }; let extra = '';
+    if (id === 'sealed') ch.vbMode = 'vb';
+    const p = I.find(o => o.type === 'port');
+    if (id === 'ported' && p && t.s.pType === 'round') { const Dp = p.d / 10, k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.Dp = Math.round(Dp * 10) / 10; ch.Np = p.n || 1; ch.Fb = Math.round(Math.sqrt(23562.5 * Math.pow(GC / 343, 2) * Dp * Dp * ch.Np / ((pathLen(p) / 10 + k * Dp) * ch.Vb)) * 10) / 10; extra = `, tuning ${ch.Fb} Hz from the port`; }
+    // the front of the drawing is the front of the box: its width and height set the baffle, the depth makes up the volume
+    const pf = profile(E.D), wt = (I.find(o => o.type === 'panel') || {}).t || 18;
+    if (pf) { const iw = Math.max(50, E.D.W - 2 * wt), ys = pf.outer.map(q => q[1]), ih = Math.max(50, Math.max(...ys) - Math.min(...ys) - 2 * wt), dd = ch.Vb * 1e6 / (iw * ih);
+      ch.prop = 'custom'; ch.rH = Math.round(Math.min(4, Math.max(0.5, ih / iw)) * 1000) / 1000; ch.rD = Math.round(Math.min(2.5, Math.max(0.3, dd / iw)) * 1000) / 1000;
+      const y0 = Math.min(...ys), roles = { woofer: 'w', mid: 'm', tweeter: 't' }; let moved = false;
+      Object.keys(roles).forEach(k => { const r = roles[k], list = I.filter(o => o.type === k && o.size); if (!list.length || typeof posHas !== 'function' || !posHas(r)) return; ch[r + 'PY'] = Math.round(list.reduce((a, o) => a + o.pts[0][1], 0) / list.length - y0); ch[r + 'PX'] = 0; moved = true; });
+      if (moved) ch.posMode = 'custom'; }
+    Object.assign(t.s, ch); E.D.live = true; E.D.sig = sigOf(t.s); save(); gChanged(t); say(`Design follows the drawing: ${ch.Vb} L inside${extra}.`);
+  }
+  function preview() {
+    const b = sheet('3D preview', '<div class="d2-gl"></div>'), el = b.querySelector('.d2-gl'), w = el.clientWidth || 320, h = el.clientHeight || 280;
+    let ren; try { ren = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { el.textContent = '3D is not available here.'; return; }
+    ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(w, h); el.appendChild(ren.domElement);
+    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, w / h, 1, 40000), g = buildProfile(E.D).g; sc.add(g); sc.add(new THREE.AmbientLight(0xffffff, 0.65)); const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(1, 2, 1.5); sc.add(sun);
     const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(new THREE.Vector3()), R = bb.getSize(new THREE.Vector3()).length() || 600;
     cam.position.set(c.x + R * 1.1, c.y + R * 0.5, c.z + R * 1.3);
     const ctl = new THREE.OrbitControls(cam, ren.domElement); ctl.target.copy(c); ctl.update();
     E.gl = { ren, ctl, raf: 0 }; const loop = () => { if (!E.gl) return; ren.render(sc, cam); E.gl.raf = requestAnimationFrame(loop); }; loop();
-  }
-  function useDesign() {
-    const id = E.id, v = volume(E.D), I = E.D.items, say = m => { E.msg = m; paint(); };
-    if (id === 'ob') { const P = I.filter(o => o.type === 'panel').flatMap(o => o.pts); if (!P.length) return say('Draw the baffle first.'); const t = GT.ob, w = I.find(o => o.type === 'woofer'); Object.assign(t.s, { H: Math.round(Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1]))), W: Math.round(E.D.W) }); if (w) t.s.y = Math.round(w.pts[0][1]); gChanged(t); return say('Baffle width, height and driver height copied to the design. Undo on the Type page puts it back.'); }
-    if (id === 'tl') return say('A transmission line cannot take a drawing yet. Use the cut list, 3D preview and export here.');
-    if (!(v.litres > 0.05)) return say('The panels do not close up a space yet, so there is no volume to use.');
-    const t = GT[id], ch = { Vb: Math.round(v.litres * 10) / 10 }; let extra = '';
-    if (id === 'sealed') ch.vbMode = 'vb';
-    const p = I.find(o => o.type === 'port');
-    if (id === 'ported' && p && t.s.pType === 'round') { const Dp = p.d / 10, k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.Dp = Math.round(Dp * 10) / 10; ch.Np = p.n || 1; ch.Fb = Math.round(Math.sqrt(23562.5 * Math.pow(GC / 343, 2) * Dp * Dp * ch.Np / ((pathLen(p) / 10 + k * Dp) * ch.Vb)) * 10) / 10; extra = `, tuning ${ch.Fb} Hz from the port`; }
-    Object.assign(t.s, ch); gChanged(t); say(`Design updated: ${ch.Vb} L inside${extra}. The app keeps its own box proportions.`);
   }
   function svgOut() { const P = E.D.items.flatMap(o => o.type === 'curve' ? poly(o) : o.pts); if (!P.length) return ''; const x0 = Math.min(...P.map(p => p[0])) - 50, x1 = Math.max(...P.map(p => p[0])) + 50, y0 = Math.min(...P.map(p => p[1])) - 50, y1 = Math.max(...P.map(p => p[1])) + 50, F = p => [+(p[0] - x0).toFixed(1), +(y1 - p[1]).toFixed(1)];
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${x1 - x0}mm" height="${y1 - y0}mm" viewBox="0 0 ${x1 - x0} ${y1 - y0}" fill="none" stroke="#000">` + E.D.items.filter(o => o.type !== 'dim').map(o => o.size ? `<circle cx="${F(o.pts[0])[0]}" cy="${F(o.pts[0])[1]}" r="${o.size / 2}"/>` : `<polyline points="${poly(o).map(F).join(' ')}" stroke-width="${o.t || (o.type === 'port' ? o.d : 1)}" opacity="${o.type === 'port' ? 0.3 : 1}"/>`).join('') + '</svg>'; }
@@ -16289,7 +16386,6 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
     if (a === 'copy' || a === 'mirror') { const o = E.D.items[E.sel]; if (!o) { E.msg = 'Select a part first.'; return paint(); } return change(() => { const c = JSON.parse(JSON.stringify(o)); if (a === 'copy') c.pts = c.pts.map(p => add(p, [3 * E.step, -3 * E.step])); else { const P = E.D.items.filter(w => w.type === 'panel').flatMap(w => w.pts), X = P.length ? (Math.min(...P.map(p => p[0])) + Math.max(...P.map(p => p[0]))) / 2 : 0; c.pts = c.pts.map(p => [2 * X - p[0], p[1]]); if (c.size) c.ang = 180 - c.ang; } E.D.items.push(c); E.sel = E.D.items.length - 1; }); }
     if (a === 'cut') return cutList();
     if (a === '3d') return preview();
-    if (a === 'use') return useDesign();
     if (a === 'svg') { const s = svgOut(); if (!s) return; lsdSave('speaker-profile.svg', s, btn); }
   }
 
@@ -16298,7 +16394,7 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
     const el = document.createElement('div'); el.className = 'd2'; el.setAttribute('role', 'application'); el.setAttribute('aria-label', '2D drawing board');
     const B = (a, l, title) => `<button type="button" class="d2-b" data-a="${a}" title="${title || l}">${l}</button>`;
     el.innerHTML = `<svg class="d2-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-      <div class="d2-top">${B('done', 'Done', 'Back to the 3D view')}${B('undo', 'Undo')}${B('redo', 'Redo')}${B('fit', 'Fit', 'Fit the drawing to the view')}${B('big', 'Full size', 'Use the whole area')}${B('3d', '3D preview')}${B('use', 'Use in design')}${B('cut', 'Cut list')}${B('copy', 'Copy')}${B('mirror', 'Mirror', 'Mirrored copy, front to back')}${B('dims', 'Sizes', 'Show or hide the overall sizes')}${B('from', 'From design', 'Start again from the current design')}${B('clear', 'Clear')}${B('svg', 'Export SVG')}</div>
+      <div class="d2-top">${B('done', 'Done', 'Back to the 3D view')}${B('undo', 'Undo')}${B('redo', 'Redo')}${B('fit', 'Fit', 'Fit the drawing to the view')}${B('big', 'Full size', 'Use the whole area')}${B('3d', '3D preview')}${B('cut', 'Cut list')}${B('copy', 'Copy')}${B('mirror', 'Mirror', 'Mirrored copy, front to back')}${B('dims', 'Sizes', 'Show or hide the overall sizes')}${B('from', 'From design', 'Start again from the current design')}${B('clear', 'Clear')}${B('svg', 'Export SVG')}</div>
       <div class="d2-tools" role="toolbar" aria-label="Drawing tools">${GROUPS.map(g => `<div class="d2-grp" role="group" aria-label="${g[0]}">${g[1].map(k => TOOLS.find(t => t[0] === k)).map(t => `<button type="button" class="d2-t" data-tool="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${ic(t[3])}</button>`).join('')}</div>`).join('')}</div>
       <div class="d2-bottom"><div class="d2-hint" aria-live="polite"></div><div class="d2-props"></div><div class="d2-snaps"><span class="d2-stat"></span>${SNAPS.map(s => `<button type="button" class="d2-b d2-sn" data-snap="${s[0]}" title="Snap to ${s[1].toLowerCase()}">${s[1]}</button>`).join('')}</div></div>`;
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; E.msg = ''; if (b.dataset.tool) { E.tool = b.dataset.tool; E.start = E.curve = E.hover = null; paint(); } else if (b.dataset.snap) { E.snaps[b.dataset.snap] = !E.snaps[b.dataset.snap]; paint(); } else if (b.dataset.a) action(b.dataset.a, b); });
@@ -16307,18 +16403,18 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
     return el;
   }
   function d2Set(on, id) {
-    if (E.on) { closeSheet(); save(); E.el.remove(); E.on = false; if (E.ro) E.ro.disconnect(); }
+    if (E.on) { closeSheet(); liveNow(); save(); E.el.remove(); E.on = false; if (E.ro) E.ro.disconnect(); }
     document.querySelectorAll('.g-edit2d').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
     if (!on) return;
     id = id || window.appTab; if (!TABS.includes(id) || !host(id)) return;
-    edit3dSet(false); E.on = true; E.id = id; E.sel = -1; E.tool = 'select'; E.start = E.curve = E.hover = E.drag = null; E.ptr.clear(); E.hist = []; E.fut = []; E.msg = '';
+    edit3dSet(false); E.on = true; E.id = id; E.sel = -1; E.tool = 'select'; E.start = E.curve = E.hover = E.drag = null; E.ptr.clear(); E.hist = []; E.fut = []; E.msg = ''; E.dirty = false;
     let D = null; try { D = JSON.parse(lsdLS.getItem(KEY(id)) || 'null'); } catch (e) {} E.D = D && Array.isArray(D.items) ? D : fromDesign(id);
     E.el = build(); E.full = host(id).offsetWidth < 620 || host(id).offsetHeight < 420; place(); paint(); fit(); paint();
     E.el.querySelector('[data-a=dims]').classList.toggle('on', E.dims);
     if (window.ResizeObserver) { let w = 0, h = 0; E.ro = new ResizeObserver(() => { const H = host(id); if (!E.on || !H.offsetWidth) return; if (w && (w !== H.offsetWidth || h !== H.offsetHeight)) { place(); fit(); paint(); } w = H.offsetWidth; h = H.offsetHeight; }); E.ro.observe(host(id)); }
     const b = document.querySelector(`[data-d2="${id}"]`); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
   }
-  window.d2Set = d2Set; window.lsdD2.E = E; window.lsdD2.act = action;
+  window.d2Set = d2Set; window.lsdD2.E = E; window.lsdD2.act = action; window.lsdD2.profile = profile; window.lsdD2.build = buildProfile; window.lsdD2.main = mainDraw; window.lsdD2.liveNow = liveNow;
   window.addEventListener('keydown', keys, true);
 
   // the two buttons; 2D edit first turns the model to its side profile
@@ -16347,7 +16443,31 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
     return res(!bad.length, bad.join(', ') || v.toFixed(1) + ' L'); });
   tAdd('Function', 'v396.undo', '2D edit opens with a drawing of the design, and undo and redo step through changes', () => { const keep = window.appTab, was = lsdLS.getItem(KEY('ported')), bad = []; try { window.setAppTab('ported'); d2Set(true, 'ported'); action('from'); const n = E.D.items.length; if (n < 5) bad.push('only ' + n + ' parts'); if (E.el.querySelectorAll('[data-tool]').length !== TOOLS.length) bad.push('tools missing'); action('clear'); if (E.D.items.length) bad.push('clear'); undo(); if (E.D.items.length !== n) bad.push('undo'); undo(true); if (E.D.items.length) bad.push('redo'); }
     finally { d2Set(false); if (was === null) lsdLS.removeItem(KEY('ported')); else lsdLS.setItem(KEY('ported'), was); window.setAppTab(keep); } return res(!bad.length, bad.join(', ') || 'open, clear, undo, redo'); });
-  const G = `<h4>2D edit</h4><p><b>2D edit</b> (next to <b>3D edit</b>) turns the model side on and opens a drawing board: front on the left, floor at the bottom, sizes in mm. Opening it shows the Enclosure step. Pick a tool on the right. The groups are edit, lines and shapes, drivers, and parts: panels, box, curves, drivers, ports, open ends, braces, damping, dimensions, and trim, extend, split and delete. Snap switches are along the bottom. Each driver shows its name; double-click a driver (or its name) to choose another from the Library. A tweeter or midrange you add joins the driver list under Type, a second woofer raises the number of drivers, and a passive radiator switches Ported to passive radiator. Deleting a driver here does not remove it from the list. Select a part to type its exact length, angle, thickness or size. Joined panel ends move together. <b>3D preview</b> shows the drawing at the box width, <b>Cut list</b> lists its panels, and <b>Use in design</b> copies the inside volume (and a round port) to Sealed or Ported, or the baffle size to Open baffle. The drawing is kept separately from the design until you press that.</p><p>Inside volume = enclosed side area (panel thickness taken off) × (box width − 2 × thickness) − port tubes. Passive radiators, shaped tops and a transmission line's path are not simulated from the drawing.</p>`;
+  tAdd('Function', 'v415.d2prev', '2D edit: the 3D preview side panels are cut to the drawn outline, not squared off to its bounding box', () => { const bad = [], P = (a, b) => ({ type: 'panel', pts: [a, b], t: 18 });
+    const L = [P([9, 9], [9, 421]), P([9, 421], [210, 421]), P([210, 421], [210, 300]), P([210, 300], [321, 300]), P([321, 300], [321, 9]), P([321, 9], [9, 9])], D = { items: L, W: 280 }, pf = profile(D);
+    if (!pf) return res(false, 'no outline found for a closed drawing');
+    const area = Math.abs(polyArea(pf.outer)), want = 330 * 430 - 111 * 121, box = 330 * 430; if (Math.abs(area - want) / want > 0.02) bad.push(`outline area ${area.toFixed(0)}, expected ${want}`); if (!(area < box * 0.95)) bad.push('the outline is the bounding rectangle');
+    const bp = buildProfile(D), sides = bp.g.children.filter(c => c.geometry && c.geometry.type === 'ExtrudeGeometry'); if (sides.length !== 2) bad.push(sides.length + ' side panels');
+    sides.forEach(m => { const sz = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()); if (Math.abs(sz.x - 18) > 1) bad.push('side panel thickness ' + sz.x.toFixed(1)); });
+    const sq = { items: [P([9, 9], [9, 421]), P([9, 421], [321, 421]), P([321, 421], [321, 9]), P([321, 9], [9, 9])], W: 280 }, ps = profile(sq); if (!ps || Math.abs(Math.abs(polyArea(ps.outer)) - 330 * 430) / (330 * 430) > 0.02) bad.push('a plain box outline is wrong');
+    return res(!bad.length, bad.join(', ') || 'outline ' + area.toFixed(0) + ' mm² of ' + box); });
+  tAdd('Function', 'v415.d2live', '2D edit follows the drawing live: no Use in design button, no toolbar button cut off, the design takes the drawn volume, and the model shows the drawn profile while it matches', () => {
+    const keep = window.appTab, was = lsdLS.getItem(KEY('ported')), s0 = JSON.stringify(GT.ported.s), bad = [], t = GT.ported;
+    try {
+      window.setAppTab('ported'); d2Set(true, 'ported');
+      if (E.el.querySelector('[data-a=use]')) bad.push('Use in design is still there');
+      const host = E.el.getBoundingClientRect(); E.el.querySelectorAll('.d2-top .d2-b').forEach(b => { const r = b.getBoundingClientRect(); if (r.right > host.right + 1 || r.left < host.left - 1) bad.push('cut off: ' + b.textContent); });
+      const P = (a, b) => ({ type: 'panel', pts: [a, b], t: 18 });
+      E.D.items = [P([9, 9], [9, 421]), P([9, 421], [210, 421]), P([210, 421], [210, 300]), P([210, 300], [321, 300]), P([321, 300], [321, 9]), P([321, 9], [9, 9])]; E.D.W = 280; E.dirty = true; liveNow();
+      const v = volume(E.D).litres; if (Math.abs(t.s.Vb - Math.round(v * 10) / 10) > 0.06) bad.push(`Vb ${t.s.Vb} against drawn ${v.toFixed(1)}`); if (t.s.prop !== 'custom') bad.push('the drawn front was not taken');
+      gRefresh(t); clearTimeout(t.timer); gDraw(t);
+      const cg = t.group.children.find(c => c.userData && c.userData.d2custom); if (!cg) bad.push('the model does not show the drawn profile');
+      else { const pf = profile(E.D), sz = new THREE.Box3().setFromObject(cg).getSize(new THREE.Vector3()), dp = Math.max(...pf.outer.map(p => p[0])) - Math.min(...pf.outer.map(p => p[0])); if (Math.abs(sz.z - dp) > 3) bad.push(`model depth ${sz.z.toFixed(0)}, drawn ${dp.toFixed(0)}`); if (!(Math.abs(polyArea(pf.outer)) < sz.z * sz.y * 0.95)) bad.push('the model side is a plain rectangle'); }
+      if (t.group.children.some(c => c.isMesh && c.visible && c.material.color && c.material.color.getHex() === 0x9aa1ab && !(c.parent !== t.group))) bad.push('the plain box is still drawn under it');
+      t.s.Vb += 5; gRefresh(t); clearTimeout(t.timer); gDraw(t); if (t.group.children.some(c => c.userData && c.userData.d2custom)) bad.push('an old drawing is still shown after the design moved on');
+    } finally { d2Set(false); if (was === null) lsdLS.removeItem(KEY('ported')); else lsdLS.setItem(KEY('ported'), was); Object.keys(t.s).forEach(k => delete t.s[k]); Object.assign(t.s, JSON.parse(s0)); gRefresh(t); clearTimeout(t.timer); window.setAppTab(keep); }
+    return res(!bad.length, bad.join(', ') || 'live, drawn profile shown, detaches when the design moves on'); });
+  const G = `<h4>2D edit</h4><p><b>2D edit</b> (next to <b>3D edit</b>) turns the model side on and opens a drawing board: front on the left, floor at the bottom, sizes in mm. Opening it shows the Enclosure step. Pick a tool on the right. The groups are edit, lines and shapes, drivers, and parts: panels, box, curves, drivers, ports, open ends, braces, damping, dimensions, and trim, extend, split and delete. Snap switches are along the bottom. Each driver shows its name; double-click a driver (or its name) to choose another from the Library. A tweeter or midrange you add joins the driver list under Type, a second woofer raises the number of drivers, and a passive radiator switches Ported to passive radiator. Deleting a driver here does not remove it from the list. Select a part to type its exact length, angle, thickness or size. Joined panel ends move together. <b>3D preview</b> shows the drawing at the box width, <b>Cut list</b> lists its panels, and the design follows the drawing live, with nothing to press: the inside volume (and a round port) go into Sealed or Ported, the drawn front sets the baffle width and height, drivers you move on the front keep their heights, and Open baffle takes the baffle size. <b>Undo</b> and <b>Redo</b> step the drawing and the design together. The normal 3D model shows the drawn profile while the design still holds what the drawing wrote; if you change the volume or the proportions in the settings, the model goes back to its own box and the tile reads Inside instead of Live.</p><p>Inside volume = enclosed side area (panel thickness taken off) × (box width − 2 × thickness) − port tubes. The depth used by the response maths is the volume divided by the drawn front area. Passive radiators, a slot port and a transmission line's path are not simulated from the drawing; stuffing and the number labels still use the plain box.</p>`;
   TABS.forEach(id => { if (GT[id]) GT[id].guide += G; });
   try { TL_GUIDE += G; } catch (e) {}
 })();
@@ -16375,7 +16495,10 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
   const OPEN = new Set(), TYN = { BW2: 'BW 2nd', LR2: 'LR 2nd', BW3: 'BW 3rd', LR4: 'LR 4th' };
   const xKeys = (s, K) => K === 'W' ? [s.ways === 4 ? 'f3' : s.ways === 3 ? 'f2' : 'f1'] : K === 'T' ? ['f1'] : K === 'M' ? [s.ways === 4 ? 'f3' : 'f2', s.ways === 4 ? 'f2' : 'f1'] : ['f2', 'f1'];
   function value(s, K) { const c = xoConOf(s, K); if (window.xoWiredK && window.xoWiredK(s, K)) return 'Custom'; if (c === 'none') return 'None (direct)'; if (c === 'custom') return 'Custom ' + s['con' + K + 'T'] + ' @ ' + hz(s['con' + K + 'F']); return xoverLabel(s, K); }
+  function tag(s, K) { const c = xoConOf(s, K); if (window.xoWiredK && window.xoWiredK(s, K)) return 'Custom'; if (c === 'none') return 'None'; return (K === 'W' ? 'LP_' : K === 'T' ? 'HP_' : 'BP_') + (c === 'custom' ? s['con' + K + 'T'] : s.type); }
+  function linkHtml(s, K) { return `<div class="xo-head xo-link" role="button" tabindex="0" data-xok="${K}" data-go="xo" title="Open the Crossover step" aria-label="${NAME[K]} crossover ${tag(s, K)}: open the Crossover step"><span class="xo-lab">Xover</span><span class="xo-val">${tag(s, K)}</span><span class="chev xo-chev">▾</span></div>`; }
   function html(s, K) {
+    if (window.appTab !== 'xo') return linkHtml(s, K);
     const c = xoConOf(s, K), opt = (v, l, on) => `<option value="${v}"${on ? ' selected' : ''}>${l}</option>`;
     const row = (l, ctl) => `<div class="field"><div class="field-row"><label>${l}</label>${ctl}</div></div>`;
     const sel = (attr, k, cur, label, cls) => `<select ${attr}="${k}" class="${cls || ''}" aria-label="${NAME[K]} ${label}">${TY.map(x => opt(x[0], TYN[x[0]], cur === x[0])).join('')}</select>`;
@@ -16414,7 +16537,7 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
     if (el.tagName === 'INPUT') { v = parseFloat(v); if (!isFinite(v)) return paint(); v = own ? Math.max(20, Math.min(20000, v)) : gClampK(GT.xo, k, v); }
     s[k] = v; if (own) window.xoUnwire(s, k.slice(3, 4)); s.adj = null; GT.xo.lastFix = null; el.blur(); gChanged(GT.xo); paint();
   });
-  const flip = e => { const hd = e.target.closest && e.target.closest('.xo-head'); if (!hd) return; if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); } e.stopPropagation(); const K = hd.dataset.xok; OPEN.has(K) ? OPEN.delete(K) : OPEN.add(K); paint(); };
+  const flip = e => { const hd = e.target.closest && e.target.closest('.xo-head'); if (!hd) return; if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); } e.stopPropagation(); if (hd.dataset.go) { wsGo(hd.dataset.go); return; } const K = hd.dataset.xok; OPEN.has(K) ? OPEN.delete(K) : OPEN.add(K); paint(); };
   document.addEventListener('click', flip, true); document.addEventListener('keydown', flip, true);
   const ft = window.flowTags; window.flowTags = function () { const r = ft.apply(this, arguments); try { paint(); } catch (e) {} return r; };
   window.xoConPaint = paint; window.xoConHtml = html; window.xoConOpen = OPEN; paint();
@@ -16423,7 +16546,7 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
   try { TL_GUIDE += G; } catch (e) {}
   const m0 = GT.xo.maths; GT.xo.maths = function () { return (m0 ? m0.apply(this, arguments) : '') + '<h4>Xover drop-down</h4><p>None: the driver branch has no series or shunt parts and no level pad, so it sees the amplifier voltage (the woofer also loses its Zobel, baffle-step coil and notch). Custom: the same textbook ladder as the crossover, at that driver\'s own filter type and frequency. When any driver is not on the crossover setting, the automatic fit matches only the drivers that are, and no longer tries to flatten the sum.</p>'; };
   tAdd('Function', 'v397.con', 'Connector: none takes the parts off a driver, custom gives it its own filter, and each driver under Type has the choice', () => { const keep = window.appTab, ways = FLOW.ways, s = GT.xo.s, was = JSON.stringify(s), bad = [];
-    try { window.setAppTab('sealed'); flowSetWays(2); paint(); if (flowPane('sealed').querySelectorAll('.xo-consel').length < 2) bad.push('not on both drivers');
+    try { window.setAppTab('sealed'); flowSetWays(2); paint(); if (flowPane('sealed').querySelectorAll('.xo-con .xo-link').length < 2) bad.push('not on both drivers');
       s.conT = 'none'; let n = xoNetBy(xoModelNet(s, null), 't'); if (n.parts.length || n.pad) bad.push('direct still has parts'); s.conT = 'custom'; s.conTT = 'LR2'; s.conTF = 3000; n = xoNetBy(xoModelNet(s, null), 't'); if (n.parts.length !== 2) bad.push('custom parts ' + n.parts.length); }
     finally { Object.assign(s, JSON.parse(was)); flowSetWays(ways); window.setAppTab(keep); } return res(!bad.length, bad.join(', ') || 'none, custom, on both drivers'); });
   tAdd('Structure', 'v398.ui', 'Solver is one bar with 1D 2D 3D, Solve and Auto, the buttons are in capitals, and Connector shows on closed drivers', () => { const keep = window.appTab, ways = FLOW.ways, bad = []; try { window.setAppTab('sealed'); flowSetWays(2); paint(); const bar = document.querySelector('.p2d-bar'); if (!bar || !bar.querySelector('#p2d-dim') || !bar.querySelector('#p2d-go') || !bar.querySelector('#p2d-auto')) bad.push('not one bar');
@@ -16483,7 +16606,7 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
   let due = 0; new MutationObserver(() => { if (!due) due = requestAnimationFrame(() => { due = 0; tidy(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true }); tidy();
   window.lsdTidyLegend = tidy;
   tAdd('Visual', 'v400.clean', 'Graph header is one short line, menus have no description lines, and Xover opens like a driver row', () => { const keep = window.appTab, ways = FLOW.ways, bad = []; try { window.setAppTab('sealed'); flowSetWays(2); wsGo('type'); tidy(); if (window.xoConPaint) xoConPaint(); const sp = flowPane('sealed'), say = sp.querySelector('.flow-say'); if (say && parseFloat(getComputedStyle(say).fontSize) > 0 && say.getClientRects().length) bad.push('the description line shows');
-      const hd = document.querySelector('#sealed-main .g-fp .fp-head'); if (hd && hd.offsetParent && hd.offsetHeight > 30) bad.push('graph header ' + hd.offsetHeight + 'px'); const x = sp.querySelector('.xo-head'); if (!x || !x.querySelector('.xo-chev')) bad.push('no fold arrow on Xover'); else { const b = x.parentElement.querySelector('.xo-body'), was = !b.offsetHeight; x.click(); const b2 = sp.querySelector('.xo-con .xo-body'); if (!b2.offsetHeight === was) bad.push('Xover does not open'); sp.querySelector('.xo-head').click(); } }
+      const hd = document.querySelector('#sealed-main .g-fp .fp-head'); if (hd && hd.offsetParent && hd.offsetHeight > 30) bad.push('graph header ' + hd.offsetHeight + 'px'); const x = sp.querySelector('.xo-head'); if (!x || !x.querySelector('.xo-chev')) bad.push('no fold arrow on Xover'); else if (!x.classList.contains('xo-link')) bad.push('Xover is not a link to the Crossover step'); }
     finally { flowSetWays(ways); window.setAppTab(keep); } return res(!bad.length, bad.join(', ') || 'one line, no captions, opens'); });
 })();
 </script>
@@ -16500,6 +16623,12 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
 .gv-block .gv-svg{flex:1 1 0;height:0;min-height:200px;}
 .gv-stack .gv-hint{font-size:12px;flex:none;}
 @media (max-width:700px){ .gv-full{flex-direction:column;} .gv-rail{flex-direction:row;flex-wrap:wrap;width:auto;} }
+/* v0.412: on phones several graphs scroll with the window itself (one scroller, not a box inside a box); the curve buttons stay at the top */
+@media (max-width:700px){
+  .gv-full.multi{height:auto;min-height:0;}
+  .gv-full.multi .gv-stack{flex:none;overflow:visible;}
+  .gv-full.multi .gv-rail{position:sticky;top:-16px;z-index:3;background:var(--panel);padding:16px 0 6px;margin:-16px 0 -6px;}
+}
 </style>
 <script>
 /* v0.401: the full screen graph window has the same curve buttons and graphs as the small panel */
@@ -16592,18 +16721,22 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
     const at = px => { const g = ch.geo, v = xv(); return Ui(ch, U(ch, v.f0) + (U(ch, v.f1) - U(ch, v.f0)) * (px - g.L) / (g.W - g.L - g.R)); };
     let pts = {}, drag = null;
     svg.addEventListener('wheel', e => { e.preventDefault(); gvZoom(at(pos(e)[0]), e.deltaY > 0 ? 1.2 : 1 / 1.2, (e.shiftKey || e.ctrlKey) ? 'y' : 'x', ch); }, { passive: false });
-    const start = () => { const ids = Object.keys(pts); drag = { v: Object.assign({}, xv()), y: Object.assign({}, GV.cv[ch.id]), p: pts[ids[0]], d: null }; if (ids.length === 2) { const [a, b] = ids.map(i => pts[i]); drag.d = Math.hypot(a[0] - b[0], a[1] - b[1]); drag.mid = at((a[0] + b[0]) / 2); } };
-    svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); pts[e.pointerId] = pos(e); start(); });
+    const start = () => { const ids = Object.keys(pts); drag = { v: Object.assign({}, xv()), y: Object.assign({}, GV.cv[ch.id]), p: pts[ids[0]], d: null, dir: null }; if (ids.length === 2) { const [a, b] = ids.map(i => pts[i]); drag.d = Math.hypot(a[0] - b[0], a[1] - b[1]); drag.mid = at((a[0] + b[0]) / 2); } };
+    const several = () => !!svg.closest('.gv-stack.multi');
+    svg.addEventListener('pointerdown', e => { try { svg.setPointerCapture(e.pointerId); } catch (x) {} pts[e.pointerId] = pos(e); start(); });
     svg.addEventListener('pointermove', e => {
       const p = pos(e), ids = Object.keys(pts); if (pts[e.pointerId]) pts[e.pointerId] = p;
       if (drag && ids.length === 2 && drag.d) { const [a, b] = ids.map(i => pts[i]); Object.assign(xv(), { f0: drag.v.f0, f1: drag.v.f1 }); gvZoom(drag.mid, drag.d / Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), 'x', ch); return; }
-      if (drag && ids.length === 1) { const g = ch.geo, v = drag.v, r = (U(ch, v.f1) - U(ch, v.f0)) * (p[0] - drag.p[0]) / (g.W - g.L - g.R), dy = (drag.y.y1 - drag.y.y0) * (p[1] - drag.p[1]) / (g.H - g.T - g.B);
+      // v0.412: a finger on one of several graphs: wait to see which way it goes. Up or down scrolls the page and leaves the graph alone.
+      const swipe = e.pointerType === 'touch' && several();
+      if (swipe && drag && ids.length === 1 && drag.dir !== 'side') { const ax = Math.abs(p[0] - drag.p[0]), ay = Math.abs(p[1] - drag.p[1]); if (!drag.dir && Math.max(ax, ay) >= 8) drag.dir = ax > ay ? 'side' : 'scroll'; if (drag.dir !== 'side') return; }
+      if (drag && ids.length === 1) { const g = ch.geo, v = drag.v, r = (U(ch, v.f1) - U(ch, v.f0)) * (p[0] - drag.p[0]) / (g.W - g.L - g.R), dy = swipe ? 0 : (drag.y.y1 - drag.y.y0) * (p[1] - drag.p[1]) / (g.H - g.T - g.B);
         Object.assign(xv(), { f0: Ui(ch, U(ch, v.f0) - r), f1: Ui(ch, U(ch, v.f1) - r) }); Object.assign(GV.cv[ch.id], { y0: drag.y.y0 + dy, y1: drag.y.y1 + dy }); gvClamp(); }
       const g = ch.geo, f = (p[0] >= g.L && p[0] <= g.W - g.R) ? at(p[0]) : null; if (ch.lin) GV.curL = f; else GV.cur = f; gvDraw();
     });
     const up = e => { delete pts[e.pointerId]; if (!Object.keys(pts).length) drag = null; else start(); };
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-    svg.addEventListener('pointerleave', () => { if (!drag) { GV.cur = GV.curL = null; gvDraw(); } });
+    svg.addEventListener('pointerleave', () => { if (!drag && (GV.cur || GV.curL)) { GV.cur = GV.curL = null; gvDraw(); } });
     svg.addEventListener('dblclick', gvReset);
   }
   gvCsv = function () {
@@ -16631,14 +16764,14 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
       const { out, msg } = charts(), was = GV.charts, old = !first && GV.cv ? { view: GV.view, cv: GV.cv } : null, sig = c => c.id + ':' + c.lin + ':' + c.yu + ':' + c.title;
       GV.charts = out; GV.data = out[0] || null;
       const rail = hasRail() ? `<div class="gv-rail" aria-label="Curves to show">${C().list.map(c => `<button type="button" data-c="${c[0]}" aria-pressed="${!!C().on[c[0]]}">${c[1]}</button>`).join('')}</div>` : '';
-      const top = body.querySelector('.gv-stack'), scroll = top ? top.scrollTop : 0;
-      body.innerHTML = `<div class="gv-full">${rail}<div class="gv-stack${out.length > 1 ? ' multi' : ''}">${out.map(c => `<div class="gv-block" data-id="${c.id}"><h4>${escH(c.title)}${c.note ? ` <em>${escH(c.note)}</em>` : ''}</h4><div class="gv-legend">${c.series.map(s => { const k = c.id + '|' + s.name; return `<label class="gv-chip ${GV.hide[k] ? 'off' : ''}"><input type="checkbox" data-gvs="${escH(k)}" ${GV.hide[k] ? '' : 'checked'}><i style="background:${s.color}"></i>${escH(s.name)}</label>`; }).join('')}</div><svg class="gv-svg"></svg><div class="gv-read"></div></div>`).join('')}${msg.map(m => `<div class="ovl-empty">${escH(m)}</div>`).join('')}${out.length ? '<div class="gv-hint">Move over a graph to read values. Scroll or pinch to zoom frequency (Shift or Ctrl + scroll: level), drag to pan, double-click to reset.</div>' : ''}</div></div>`;
+      const top = body.querySelector('.gv-stack'), scroll = top ? top.scrollTop : 0, outer = first ? 0 : body.scrollTop;
+      body.innerHTML = `<div class="gv-full${out.length > 1 ? ' multi' : ''}">${rail}<div class="gv-stack${out.length > 1 ? ' multi' : ''}">${out.map(c => `<div class="gv-block" data-id="${c.id}"><h4>${escH(c.title)}${c.note ? ` <em>${escH(c.note)}</em>` : ''}</h4><div class="gv-legend">${c.series.map(s => { const k = c.id + '|' + s.name; return `<label class="gv-chip ${GV.hide[k] ? 'off' : ''}"><input type="checkbox" data-gvs="${escH(k)}" ${GV.hide[k] ? '' : 'checked'}><i style="background:${s.color}"></i>${escH(s.name)}</label>`; }).join('')}</div><svg class="gv-svg"></svg><div class="gv-read"></div></div>`).join('')}${msg.map(m => `<div class="ovl-empty">${escH(m)}</div>`).join('')}${out.length ? '<div class="gv-hint">Move over a graph to read values. Scroll or pinch to zoom frequency (Shift or Ctrl + scroll: level), drag to pan, double-click to reset.</div>' : ''}</div></div>`;
       body.querySelectorAll('[data-gvs]').forEach(c => c.addEventListener('change', () => { GV.hide[c.dataset.gvs] = !c.checked; c.closest('.gv-chip').classList.toggle('off', !c.checked); gvDraw(); }));
       body.querySelectorAll('.gv-rail button').forEach(b => b.addEventListener('click', () => { C().toggle(b.dataset.c); OVL.graph.render(body, tools, false); }));
       home();
       if (old && was) { const same = id => { const a = was.find(c => c.id === id), b = out.find(c => c.id === id); return a && b && sig(a) === sig(b); };
         if (old.view && out.some(c => !c.lin && same(c.id))) GV.view = old.view; out.forEach(c => { if (same(c.id)) GV.cv[c.id] = old.cv[c.id]; }); }
-      gvClamp(); out.forEach(c => bind(c, body.querySelector(`.gv-block[data-id="${c.id}"] svg`))); gvDraw(); body.querySelector('.gv-stack').scrollTop = scroll;
+      gvClamp(); out.forEach(c => bind(c, body.querySelector(`.gv-block[data-id="${c.id}"] svg`))); gvDraw(); body.querySelector('.gv-stack').scrollTop = scroll; body.scrollTop = outer;
     },
     close() { GV.panel = null; GV.charts = null; }
   };
@@ -16646,7 +16779,7 @@ if (typeof module !== 'undefined') module.exports = { tlBem, tlFar, tlBoxPanels,
   window.addEventListener('keydown', e => { if (ovlCur !== 'graph' || e.target.closest('input') || !/^Arrow/.test(e.key) || !GV.charts) return; e.preventDefault(); e.stopPropagation();
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const v = GV.view, r = Math.log(v.f1 / v.f0) * 0.1 * (e.key === 'ArrowLeft' ? -1 : 1); v.f0 *= Math.exp(r); v.f1 *= Math.exp(r); gvClamp(); }
     else GV.charts.forEach(c => { const v = GV.cv[c.id], d = (v.y1 - v.y0) * 0.1 * (e.key === 'ArrowUp' ? 1 : -1); v.y0 += d; v.y1 += d; }); gvDraw(); }, true);
-  if (typeof GT !== 'undefined') ['sealed', 'ported', 'ob', 'print', 'xo'].forEach(id => { if (GT[id] && typeof GT[id].guide === 'string') GT[id].guide += '<h3>Full screen graph</h3><p>Press the crossed arrows at the top right of the graph. The buttons beside it turn Response, Delay, Phase, Impedance, Cone travel and Port speed on and off, the same switches as on the small panel. Each one that is on gets its own graph. Zoom, drag, point to read values, and copy or download the data.</p>'; });
+  if (typeof GT !== 'undefined') ['sealed', 'ported', 'ob', 'print', 'xo'].forEach(id => { if (GT[id] && typeof GT[id].guide === 'string') GT[id].guide += '<h3>Full screen graph</h3><p>Press the crossed arrows at the top right of the graph. The buttons beside it turn Response, Delay, Phase, Impedance, Cone travel and Port speed on and off, the same switches as on the small panel. Each one that is on gets its own graph. Zoom, drag, point to read values, and copy or download the data. On a phone with several graphs showing, swipe up or down to scroll through them, swipe sideways on a graph to move along it, and pinch to zoom.</p>'; });
   tAdd('Function', 'v401.full', 'The full screen graph window has the same curve buttons as the small panel and draws each one that is on', () => {
     const keep = window.appTab, bad = []; let was = null;
     try { window.setAppTab('sealed'); GT.sealed.s.view = GT.sealed.s.view; const p = document.querySelector('#sealed-main .g-fp'); was = Object.assign({}, C().on);
@@ -16924,15 +17057,15 @@ body.ws-mob #run-bar .rb-opt{width:112px;}
 (function () {
   const B = document.body, hdr = document.querySelector('header'), right = hdr && hdr.querySelector('.hright'); if (!right) return;
   const bar = document.createElement('div'); bar.id = 'run-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Solve and optimise');
-  bar.innerHTML = '<div class="rb-solve"><div class="rb-dim">' + ['1D', '2D', '3D'].map(d => `<button type="button" data-v="${d}">${d}</button>`).join('') + '</div><button type="button" class="rb-go"></button><label class="rb-auto" title="Auto-solve: solve again after every change">AUTO<input type="checkbox" aria-label="Auto-solve"></label></div><button type="button" class="rb-opt">Optimise</button>';
+  bar.innerHTML = '<div class="rb-solve"><div class="rb-dim">' + ['1D', '2D', '3D'].map(d => `<button type="button" data-v="${d}">${d}</button>`).join('') + '</div><button type="button" class="rb-go"></button><label class="rb-auto" title="Auto-solve: solve again after every change">AUTO<input type="checkbox" aria-label="Auto-solve"></label></div><div class="rb-optw"><button type="button" class="rb-opt">Optimise</button><label class="rb-auto rb-oauto" title="Auto-optimise: run Optimise again after every change">AUTO<input type="checkbox" aria-label="Auto-optimise"></label></div>';
   hdr.insertBefore(bar, right); B.classList.add('run-top');
-  const q = s => bar.querySelector(s), solve = q('.rb-solve'), go = q('.rb-go'), auto = q('.rb-auto input'), opt = q('.rb-opt'), dims = [...bar.querySelectorAll('.rb-dim button')];
+  const q = s => bar.querySelector(s), optw = q('.rb-optw'), solve = q('.rb-solve'), go = q('.rb-go'), auto = q('.rb-auto input'), opt = q('.rb-opt'), dims = [...bar.querySelectorAll('.rb-dim button')];
   const src = () => { const pane = document.getElementById('tab-' + window.appTab), box = document.getElementById('p2d-box');
     return { opt: pane && pane.querySelector('.sidepane .optbtn'), box: pane && box && pane.contains(box) ? box : null }; };
   const put = (el, k, v) => { if (el[k] !== v) el[k] = v; };
   let xoBusy = 0;
   function sync() {
-    const s = src(); const xo = window.appTab==='xo' && window.xoSolve && GT.xo.d; put(opt, 'hidden', !s.opt); put(solve, 'hidden', !s.box && !xo);
+    const s = src(); const xo = window.appTab==='xo' && window.xoSolve && GT.xo.d; put(opt, 'hidden', !s.opt); put(optw, 'hidden', !s.opt); put(solve, 'hidden', !s.box && !xo);
     if (s.opt) { put(opt, 'textContent', s.opt.textContent); put(opt, 'title', s.opt.title); put(opt, 'disabled', s.opt.disabled);
       const c = 'rb-opt ' + [...s.opt.classList].filter(n => n !== 'optbtn').join(' '); put(opt, 'className', c.trim()); if (opt.style.background !== s.opt.style.background) opt.style.background = s.opt.style.background; }
     if (xo) { const X = GT.xo, can = xoTS(X.s), busy = Date.now() < xoBusy, done = !busy && (!can || window.xoSolved()); put(go, 'textContent', busy ? 'Solving…' : done ? 'Solved ✓' : 'SOLVE'); put(go, 'disabled', !can); const bg = done ? '#2f8f4e' : '#6b7280'; if (solve.dataset.bg !== bg) { solve.dataset.bg = bg; solve.style.background = bg; }
@@ -16962,6 +17095,379 @@ body.ws-mob #run-bar .rb-opt{width:112px;}
       if (bar.getBoundingClientRect().right > right.getBoundingClientRect().left + 1 && right.offsetTop === bar.offsetTop) bad.push('bar runs into the header buttons'); }
     finally { window.setAppTab(keep); sync(); }
     return res(!bad.length, bad.join(', ') || 'in the top bar and working'); }, '#run-bar');
+})();
+</script>
+<script>
+/* v0.413: graph register and trust labels (tap to open), wiring tests, smoothing, auto-optimise */
+(function () {
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(lsdLS.getItem(k)); lsdLS.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  // ---- the register: for each graph, what it uses, what it ignores, what it assumes, and what it has been checked against ----
+  // A label can never claim more than the evidence: nothing is checked against an outside source yet, so every graph says Modelled only.
+  const LABELS = { model: 'Modelled only', est: 'Estimate', ref: 'Reference-checked', meas: 'Measured-checked', none: 'Not registered' };
+  const NOTHING = 'Nothing yet';
+  const LUMPED = ['Driver data', 'Box volume and tuning', 'High-pass filter, if set'];
+  const LUMPED_NO = ['Baffle size and driver position (these shape the on-axis response graph only)', 'Edge roundover (response graph only)'];
+  const REG = {
+    xo: { resp: { label: 'model', uses: ['Crossover frequency and filter type', 'Woofer and tweeter position on the baffle', 'Baffle width and edge roundover', 'Driver electrical data'], ignores: [], assumes: ['Edge diffraction from edge sources (Vanderkooy / Holland) on a flat baffle'], checked: NOTHING },
+          curves: { label: 'model', uses: ['Filter type, frequencies and driver electrical data (the circuit solve)', 'Driver position on the baffle'], ignores: [], assumes: ['The crossover is solved as a circuit'], checked: NOTHING } },
+    sealed: { resp: { label: 'model', uses: ['Driver data and box volume', 'Driver height on the baffle', 'Edge roundover', 'High-pass filter, if set'], ignores: [], assumes: ['Lumped box model, baffled-piston radiation, Vanderkooy edge diffraction'], checked: NOTHING },
+              curves: { label: 'model', uses: LUMPED, ignores: LUMPED_NO, assumes: ['Lumped small-signal model'], checked: NOTHING } },
+    ported: { resp: { label: 'model', uses: ['Driver data, box volume, tuning and port leakage (Ql)', 'Driver height on the baffle', 'Edge roundover'], ignores: [], assumes: ['4th-order vented box (Thiele / Small), Vanderkooy edge diffraction'], checked: 'One real system: the House Party Speaker woofer, swept at 1 m in a room (level matched, 40-500 Hz, RMS about 2.6 dB). One system in one room, so it stays Modelled only.' },
+              curves: { label: 'model', uses: LUMPED, ignores: LUMPED_NO, assumes: ['Lumped small-signal model'], checked: 'One real system: the House Party Speaker DATS impedance (box resonances within 1 Hz of the measurement with the port as built; peak heights match with Ql about 30).' } },
+    ob: { resp: { label: 'model', uses: ['Driver data', 'Driver height and offset', 'Baffle size and shape, wings, bottom plate', 'Dipole cancellation from the four edge paths'], ignores: [], assumes: ['Dipole cancellation from the edge paths; bass level from the baffle solve'], checked: NOTHING },
+          curves: { label: 'model', uses: ['Driver data'], ignores: ['Baffle size, shape and driver position'], assumes: ['Lumped small-signal model'], checked: NOTHING } },
+    print: { resp: { label: 'model', uses: ['Box size and shape, driver data, vent', 'Wall thickness'], ignores: ['Spiral curl, bends and outside shape (unconfirmed: read from the code, not yet run)', 'Diffraction for vented enclosures (unconfirmed: read from the code)'], assumes: ['Spiral: line length, area, damping and mouth. Horns: a 1D radius profile'], checked: NOTHING },
+             curves: { label: 'model', uses: LUMPED, ignores: LUMPED_NO, assumes: ['Lumped small-signal model'], checked: NOTHING } },
+    solver: { label: 'model', uses: ['Driver data, box volume, line or port', 'Driver height'], ignores: ['Sideways driver position (unconfirmed: read from the code, not yet run)', 'Edge roundover (unconfirmed: the box is sharp-edged)'], assumes: ['Finite elements inside the box, then BEM; beta'], checked: NOTHING }
+  };
+  const NONE = { label: 'none', uses: ['This graph has not been through the wiring test yet'], ignores: [], assumes: [], checked: NOTHING };
+  const entry = ch => { const t = window.appTab, R = REG[t]; if (/\((2D|3D)\)/.test(ch && ch.title || '')) return REG.solver; return R ? (ch && ch.id === 'resp' ? R.resp : R.curves) : NONE; };
+  window.lsdTrust = { REG, LABELS, entry };
+
+  // ---- tap-to-open label beside each graph title ----
+  let pop = null, popBtn = null;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function closeReg() { if (pop) pop.hidden = true; if (popBtn) popBtn.setAttribute('aria-expanded', 'false'); popBtn = null; }
+  function openReg(btn, e) {
+    if (!pop) { pop = document.createElement('div'); pop.id = 'gv-reg'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'What this graph rests on'); document.body.appendChild(pop); }
+    if (popBtn === btn && !pop.hidden) { closeReg(); return; }
+    const list = a => a.length ? a.map(x => `<div>${esc(x)}</div>`).join('') : '<div class="dim">Nothing known</div>';
+    pop.innerHTML = `<div class="gr-h"><strong>${esc(e.title)}</strong><button type="button" class="gr-x" aria-label="Close">&#10005;</button></div>`
+      + `<b>Uses</b>${list(e.uses)}<b>Ignores</b>${e.ignores.length ? e.ignores.map(x => `<div class="bad">${esc(x)}</div>`).join('') : '<div class="dim">Nothing known</div>'}<b>Assumes</b>${list(e.assumes)}<b>Checked against</b><div>${esc(e.checked)}</div>`;
+    pop.hidden = false; popBtn = btn; btn.setAttribute('aria-expanded', 'true');
+    pop.querySelector('.gr-x').onclick = closeReg;
+    if (window.innerWidth > 700) { const r = btn.getBoundingClientRect(), w = Math.min(300, window.innerWidth - 16); pop.style.width = w + 'px'; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px'; pop.style.top = Math.min(r.bottom + 6, window.innerHeight - pop.offsetHeight - 8) + 'px'; pop.style.right = pop.style.bottom = 'auto'; }
+    else { pop.style.width = pop.style.left = pop.style.top = pop.style.right = pop.style.bottom = ''; }
+  }
+  document.addEventListener('pointerdown', ev => { if (pop && !pop.hidden && !ev.target.closest('#gv-reg, .gv-trust')) closeReg(); }, true);
+  window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && pop && !pop.hidden) { ev.stopPropagation(); ev.preventDefault(); closeReg(); } }, true);
+
+  // ---- smoothing: fractional-octave power average of the dB curves in the full screen graph window ----
+  const SM = [['0', 'Off'], ['24', '1/24 oct'], ['12', '1/12 oct'], ['6', '1/6 oct'], ['3', '1/3 oct']];
+  const smN = () => { const v = store('lsd-smooth'); return SM.some(o => o[0] === String(v)) ? +v : 0; };
+  function smooth(pts, n) {
+    if (!n || pts.length < 3) return pts;
+    const u = pts.map(p => Math.log2(p[0])), w = pts.map((p, i) => Math.max(((i < pts.length - 1 ? u[i + 1] : u[i]) - (i ? u[i - 1] : u[i])) / 2, 1e-9)), half = 0.5 / n, out = []; let lo = 0, hi = 0;
+    for (let i = 0; i < pts.length; i++) {
+      while (u[lo] < u[i] - half - 1e-12) lo++; while (hi < pts.length && u[hi] <= u[i] + half + 1e-12) hi++;
+      let s = 0, ws = 0; for (let j = lo; j < hi; j++) { s += w[j] * Math.pow(10, pts[j][1] / 10); ws += w[j]; }
+      out.push([pts[i][0], 10 * Math.log10(s / ws)]);
+    }
+    return out;
+  }
+  window.lsdSmooth = smooth;
+  const gvDraw0 = gvDraw;
+  gvDraw = function () {
+    try { const on = !!document.querySelector('#ovl-body .gv-sm'), n = on ? smN() : 0;
+      (GV.charts || []).forEach(ch => { if (ch.lin || ch.yu !== 'dB') return;
+        if (n && ch.areas && ch.areas.length) { ch._areas = ch.areas; ch.areas = []; } else if (!n && ch._areas) { ch.areas = ch._areas; ch._areas = null; }
+        ch.series.forEach(s => { if (s.z || s.beam) return; if (!s.raw) s.raw = s.pts; if (s._n !== n) { s.pts = smooth(s.raw, n); s._n = n; } }); });
+    } catch (e) { if (window.lsdLog) lsdLog('smoothing', e); }
+    return gvDraw0.apply(this, arguments);
+  };
+
+  function decorate(body) {
+    const charts = GV.charts || [];
+    body.querySelectorAll('.gv-block').forEach(b => {
+      const h = b.querySelector('h4'); if (!h || h.querySelector('.gv-trust')) return;
+      const ch = charts.find(c => c.id === b.dataset.id) || { id: b.dataset.id, title: h.textContent }, e = entry(ch), t = document.createElement('button');
+      t.type = 'button'; t.className = 'gv-trust ' + e.label; t.setAttribute('aria-haspopup', 'dialog'); t.setAttribute('aria-expanded', 'false');
+      t.innerHTML = esc(LABELS[e.label]) + ' <span aria-hidden="true">&#9432;</span>'; t.title = 'Tap to see what this graph uses, ignores and assumes';
+      t.addEventListener('click', ev => { ev.stopPropagation(); openReg(t, Object.assign({ title: (h.firstChild && h.firstChild.textContent || ch.title || 'Graph').trim() }, e)); });
+      h.appendChild(t);
+    });
+    const rail = body.querySelector('.gv-rail');
+    if (rail && !rail.querySelector('.gv-sm')) {
+      const l = document.createElement('label'); l.className = 'gv-sm'; l.innerHTML = '<span>Smoothing</span><select aria-label="Smoothing">' + SM.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('') + '</select>';
+      const sel = l.querySelector('select'); sel.value = String(smN());
+      sel.addEventListener('change', () => { store('lsd-smooth', +sel.value); if (GV.charts) gvDraw(); });
+      rail.appendChild(l);
+    }
+  }
+  const render0 = OVL.graph.render;
+  OVL.graph.render = function (body, tools, first) { render0.call(this, body, tools, first); try { decorate(body); } catch (e) { if (window.lsdLog) lsdLog('trust label', e); } };
+  const close0 = OVL.graph.close; OVL.graph.close = function () { closeReg(); if (close0) close0.call(this); };
+
+  // ---- wiring: change a setting, see which graph moves ----
+  // resp = the small response graph, drawn from the design; curves = Delay, Phase, Impedance, Cone travel and Port speed.
+  const val = (cur, v) => typeof v === 'function' ? v(cur) : v;
+  function probe(tab, change, where, pre) {
+    const t = GT[tab]; if (!t) return { err: 'no tab ' + tab };
+    const keep = JSON.parse(JSON.stringify(t.s)), was = window.appTab; let a, b, err = '';
+    const grab = () => { try { gRefresh(t); } catch (e) { err = 'refresh: ' + e.message; } clearTimeout(t.timer); try { gDraw(t); } catch (e) { err = 'draw: ' + e.message; }
+      if (where === 'resp') { const p = document.querySelector('#' + tab + '-main .g-fp'); return p ? [...p.querySelectorAll('svg path')].map(x => x.getAttribute('d')).join(';') : ''; }
+      try { return JSON.stringify(window.lsdCurves.data(), (k, v) => typeof v === 'number' ? +v.toFixed(3) : v); } catch (e) { return 'ERR ' + e.message; } };
+    try {
+      window.setAppTab(tab); if (pre) pre(t);
+      const miss = Object.keys(change).filter(k => !(k in t.s)); if (miss.length) return { err: 'no such setting ' + miss };
+      a = grab(); const k1 = JSON.parse(JSON.stringify(t.s)); Object.keys(change).forEach(k => { t.s[k] = val(t.s[k], change[k]); }); b = grab(); Object.assign(t.s, k1);
+    } finally { Object.assign(t.s, keep); try { grab(); } catch (e) {} window.setAppTab(was); }
+    if (!a) return { err: err || 'no graph' };
+    const n = s => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number), x = n(a), y = n(b); if (x.length !== y.length) return { moved: true, by: 99 };
+    let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i] - y[i])); return { moved: m > 0.05, by: m };
+  }
+  const custom = t => { t.s.posMode = 'custom'; posInit(t === GT.sealed ? 'sealed' : 'ported'); };
+  const up = d => v => v + d, mul = k => v => v * k;
+  // [tab, graph, setting(s), what the user does, expected: 'moves' or 'ignored' (then the register must say so)]
+  const WIRE = [
+    ['xo', 'resp', { f1: 3000 }, 'Crossover frequency', 'moves'], ['xo', 'resp', { type: 'LR2' }, 'Filter type', 'moves'], ['xo', 'resp', { wY: up(-100) }, 'Woofer moved up or down', 'moves'],
+    ['xo', 'resp', { tY: up(60) }, 'Tweeter moved up or down', 'moves'], ['xo', 'resp', { tX: up(80) }, 'Tweeter moved sideways', 'moves'], ['xo', 'resp', { edgeR: 30 }, 'Baffle edge roundover', 'moves'], ['xo', 'resp', { bafW: 400 }, 'Baffle width', 'moves'],
+    ['xo', 'curves', { f1: 3000 }, 'Crossover frequency (circuit curves)', 'moves'], ['xo', 'curves', { wY: up(-100) }, 'Woofer moved (circuit curves)', 'moves'],
+    ['sealed', 'resp', { edgeR: 30 }, 'Baffle edge roundover', 'moves'], ['sealed', 'resp', { wPY: up(120) }, 'Woofer moved up or down', 'moves', custom], ['sealed', 'resp', { hpf: 110 }, 'High-pass filter', 'moves'],
+    ['sealed', 'curves', { Vas: mul(1.5) }, 'Driver Vas', 'moves'], ['sealed', 'curves', { edgeR: 30 }, 'Baffle edge roundover (curves)', 'ignored'],
+    ['ported', 'resp', { edgeR: 30 }, 'Baffle edge roundover', 'moves'], ['ported', 'resp', { wPY: up(120) }, 'Woofer moved up or down', 'moves', custom], ['ported', 'resp', { Ql: 3 }, 'Port leakage Ql', 'moves'],
+    ['ported', 'curves', { Fb: mul(1.3) }, 'Port tuning Fb', 'moves'], ['ported', 'curves', { Ql: 3 }, 'Port leakage Ql (curves)', 'moves'],
+    ['ob', 'resp', { y: 900 }, 'Driver moved up', 'moves'], ['ob', 'resp', { x: 100 }, 'Driver moved sideways', 'moves'], ['ob', 'resp', { W: 600 }, 'Baffle width', 'moves'], ['ob', 'curves', { Fs: mul(1.3) }, 'Driver Fs', 'moves']
+  ];
+  window.lsdWire = { WIRE, probe };
+  ['xo', 'sealed', 'ported', 'ob'].forEach(tab => tAdd('Function', 'v413.wire.' + tab, tab + ': changing each setting moves the graph it should, and a graph that ignores a setting says so in its register', () => {
+    const bad = [], rows = WIRE.filter(w => w[0] === tab);
+    rows.forEach(([, where, ch, what, expect, pre]) => {
+      const r = probe(tab, ch, where, pre); if (r.err) { bad.push(what + ': ' + r.err); return; }
+      if (expect === 'moves' && !r.moved) bad.push(what + ' does not move the ' + where + ' graph');
+      if (expect === 'ignored') { if (r.moved) bad.push(what + ' now moves the graph: update the register'); else if (!(REG[tab][where].ignores || []).some(x => x.toLowerCase().includes(Object.keys(ch)[0] === 'edgeR' ? 'roundover' : Object.keys(ch)[0] === 'Ql' ? 'leakage' : 'position'))) bad.push(what + ' is ignored but the register does not say so'); }
+    });
+    return res(!bad.length, bad.join('; ') || rows.length + ' settings behave as registered', '#' + tab + '-main .g-fp');
+  }));
+  tAdd('Structure', 'v413.register', 'Every graph with a wiring test has a register entry with a valid label, what it uses and what it was checked against', () => {
+    const bad = [];
+    Object.keys(REG).forEach(k => ['resp', 'curves'].concat(k === 'solver' ? [] : []).forEach(w => { const e = k === 'solver' ? REG.solver : REG[k][w]; if (k === 'solver' && w === 'curves') return; if (!e) { bad.push(k + '.' + w + ' missing'); return; }
+      if (!LABELS[e.label]) bad.push(k + ' label'); if (!e.uses.length) bad.push(k + '.' + w + ' uses nothing'); if (!e.checked) bad.push(k + ' checked'); if (e.label !== 'model' && e.checked === NOTHING) bad.push(k + ' claims more than it was checked against'); }));
+    ['xo', 'sealed', 'ported', 'ob'].forEach(t => { if (!WIRE.some(w => w[0] === t)) bad.push(t + ' has no wiring test'); });
+    return res(!bad.length, bad.join('; ') || Object.keys(REG).length + ' graphs registered; none claims a check it has not had');
+  });
+  tAdd('Function', 'v413.label', 'Every graph in the full screen window has a Modelled only label; tapping it opens the register and the cross closes it', () => {
+    const keep = window.appTab, bad = []; let was = null;
+    try { window.setAppTab('sealed'); was = Object.assign({}, window.lsdCurves.on); ['resp', 'gd', 'ph', 'Z', 'xc', 'pv'].forEach(k => { if (!!window.lsdCurves.on[k] !== (k === 'resp' || k === 'Z')) window.lsdCurves.toggle(k); });
+      GV.panel = document.querySelector('#sealed-main .g-fp'); openOvl('graph');
+      const tb = [...document.querySelectorAll('#ovl-body .gv-block .gv-trust')], bl = document.querySelectorAll('#ovl-body .gv-block');
+      if (!tb.length || tb.length !== bl.length) bad.push(tb.length + ' labels for ' + bl.length + ' graphs');
+      if (tb[0]) { if (!/Modelled only/.test(tb[0].textContent)) bad.push('label text'); tb[0].click(); const p = document.getElementById('gv-reg');
+        if (!p || p.hidden) bad.push('register did not open'); else { if (!/Uses/.test(p.textContent) || !/Checked against/.test(p.textContent)) bad.push('register is missing rows'); const r = p.getBoundingClientRect(); if (r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1) bad.push('register runs off the screen'); p.querySelector('.gr-x').click(); if (!p.hidden) bad.push('cross does not close it'); } }
+      closeOvl(); }
+    finally { if (was) Object.keys(was).forEach(k => { if (!!window.lsdCurves.on[k] !== !!was[k]) window.lsdCurves.toggle(k); }); if (ovlCur) closeOvl(); window.setAppTab(keep); }
+    return res(!bad.length, bad.join(', ') || 'label, register and close work', '#ovl-body');
+  });
+  tAdd('Maths', 'v413.smooth', 'Smoothing is a fractional-octave power average: flat stays flat, a narrow dip shrinks, a wider window smooths more, Off changes nothing', () => {
+    const f = [], flat = [], dip = []; for (let i = 0; i <= 480; i++) { const x = 20 * Math.pow(1000, i / 480); f.push(x); flat.push([x, 3]); dip.push([x, Math.abs(Math.log2(x / 1000)) < 0.02 ? -20 : 0]); }
+    const a = smooth(flat, 6), b = smooth(dip, 12), c = smooth(dip, 3), mid = d => d[Math.round(480 * Math.log(1000 / 20) / Math.log(1000))][1];
+    const one = smooth([[100, 0], [200, 0], [400, 0]], 0), e = Math.abs(smooth([[100, 10], [110, 10], [120, 10]], 3)[1][1] - 10);
+    const bad = []; if (Math.max(...a.map(p => Math.abs(p[1] - 3))) > 1e-9) bad.push('flat curve changed'); if (!(mid(b) > -20 + 1)) bad.push('dip not smoothed'); if (!(mid(c) > mid(b))) bad.push('wider window does not smooth more'); if (one[1][1] !== 0 || e > 1e-9) bad.push('Off or constant changed');
+    if (!(mid(c) < 0 && mid(c) > -20)) bad.push('smoothed dip out of range'); return res(!bad.length, bad.join('; ') || 'dip -20 dB becomes ' + mid(b).toFixed(1) + ' (1/12) and ' + mid(c).toFixed(1) + ' (1/3)');
+  });
+  tAdd('Function', 'v413.smoothui', 'The smoothing selector is in the graph rail, changes the drawn curve and is remembered', () => {
+    const keep = window.appTab, was = store('lsd-smooth'), bad = [];
+    try { window.setAppTab('sealed'); GV.panel = document.querySelector('#sealed-main .g-fp'); openOvl('graph'); const sel = document.querySelector('#ovl-body .gv-rail .gv-sm select');
+      if (!sel) bad.push('no selector in the rail'); else { sel.value = '0'; sel.dispatchEvent(new Event('change')); const raw = JSON.stringify(GV.charts[0].series[0].pts);
+        sel.value = '3'; sel.dispatchEvent(new Event('change')); if (JSON.stringify(GV.charts[0].series[0].pts) === raw) bad.push('1/3 oct left the curve unchanged'); if (store('lsd-smooth') !== 3) bad.push('choice not remembered');
+        sel.value = '0'; sel.dispatchEvent(new Event('change')); if (JSON.stringify(GV.charts[0].series[0].pts) !== raw) bad.push('Off does not give the raw curve back'); }
+      closeOvl(); }
+    finally { store('lsd-smooth', was || 0); if (ovlCur) closeOvl(); window.setAppTab(keep); }
+    return res(!bad.length, bad.join(', ') || 'selector works', '#ovl-body .gv-sm');
+  });
+  tAdd('Visual', 'v413.compact', 'On a computer the curve buttons are compact; on a phone they stay tall enough to tap', () => {
+    const bad = []; try { window.setAppTab('sealed'); GV.panel = document.querySelector('#sealed-main .g-fp'); openOvl('graph'); const b = document.querySelector('#ovl-body .gv-rail button'); if (!b) bad.push('no buttons'); else { const h = b.getBoundingClientRect().height; const ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1; if (innerWidth > 700 && h > 22 * ui) bad.push('button ' + h + ' px tall'); if (innerWidth <= 700 && h < 21.5) bad.push('button smaller than the phone size (' + h + ' px)'); } closeOvl(); } finally { if (ovlCur) closeOvl(); }
+    return res(!bad.length, bad.join(', ') || 'ok at ' + innerWidth + ' px', '#ovl-body .gv-rail');
+  });
+
+  // ---- auto-optimise: a switch on the Optimise button; after a change settles, Optimise runs again ----
+  const AO = { on: store('lsd-autoopt') === true, snap: '', since: Date.now(), lastRun: '' };
+  const aoDecide = o => !!(o.on && !o.busy && !o.done && o.snap !== o.lastRun && o.now - o.since >= o.hold);
+  window.lsdAutoOpt = { AO, aoDecide };
+  const sw = () => document.querySelector('#run-bar .rb-oauto input');
+  setInterval(() => {
+    try { const s = sw(); if (s && s.checked !== AO.on && document.activeElement !== s) s.checked = AO.on;
+      if (!AO.on || typeof FLOW === 'undefined' || !FLOW.ready) return; const scope = flowScope(); if (scope[0] === 'meh' || scope[0] === 'room') return;
+      const snap = scope.map(optSnap).join('|'); if (snap !== AO.snap) { AO.snap = snap; AO.since = Date.now(); }
+      if (aoDecide({ on: AO.on, busy: OPT_BUSY, done: optState().done, snap, lastRun: AO.lastRun, since: AO.since, now: Date.now(), hold: 1200 })) { AO.lastRun = snap; optRun(); const after = flowScope().map(optSnap).join('|'); AO.lastRun = after; AO.snap = after; AO.since = Date.now(); }
+    } catch (e) { if (window.lsdLog) lsdLog('auto optimise', e); }
+  }, 300);
+  document.addEventListener('change', ev => { const s = ev.target; if (s && s.matches && s.matches('#run-bar .rb-oauto input')) { AO.on = s.checked; AO.lastRun = ''; store('lsd-autoopt', AO.on); } });
+  tAdd('Function', 'v413.autoopt', 'Optimise has an AUTO switch: it is remembered, it only runs after a change has settled, never while busy, never twice for the same design', () => {
+    const bad = [], s = sw(), d = aoDecide, base = { on: true, busy: false, done: false, snap: 'b', lastRun: 'a', since: 0, now: 2000, hold: 1200 };
+    if (!s) bad.push('no switch in the bar'); if (!d(base)) bad.push('does not run when it should'); if (d(Object.assign({}, base, { on: false }))) bad.push('runs while off'); if (d(Object.assign({}, base, { busy: true }))) bad.push('runs while busy');
+    if (d(Object.assign({}, base, { done: true }))) bad.push('runs when already optimised'); if (d(Object.assign({}, base, { snap: 'a' }))) bad.push('runs twice for one design'); if (d(Object.assign({}, base, { now: 500 }))) bad.push('runs before the change settles');
+    return res(!bad.length, bad.join(', ') || 'switch present; decision rule holds', '#run-bar .rb-oauto');
+  });
+
+  // ---- guide and maths text for the tabs with the full screen graph ----
+  ['sealed', 'ported', 'ob', 'print', 'xo'].forEach(id => { const t = GT[id]; if (!t) return;
+    if (typeof t.guide === 'string') t.guide += '<h3>Label, smoothing and AUTO</h3><p>Every graph in the full screen window carries a <b>Modelled only</b> label. Tap it to see what that graph uses, what it ignores, what it assumes and what it has been checked against (nothing yet, so no graph claims more than that). <b>Smoothing</b> (bottom of the buttons) averages the dB curves over 1/24, 1/12, 1/6 or 1/3 octave; Off shows the raw curve. It only changes what is drawn and exported from that window. The <b>AUTO</b> switch on the Optimise button runs Optimise again about a second after you stop changing the design; Undo still puts the design back.</p>';
+    if (typeof t.maths === 'function') { const m0 = t.maths; t.maths = (d, s) => m0(d, s) + '<div class="mth"><h4>Smoothing (graph window)</h4><div class="formula">L<sub>smooth</sub>(f) = 10·log₁₀( ∫ 10<sup>L(f′)/10</sup> dlog f′ / ∫ dlog f′ ),  |log₂(f′/f)| ≤ 1/(2n)</div><p>A power average over a window of 1/n octave centred on each frequency (n = 24, 12, 6 or 3). It is applied to dB curves only (not delay, phase, impedance or the shaded area) and changes only what the window draws and exports.</p></div>'; } });
+})();
+</script>
+<script>
+/* v0.414: measurement import and overlay, reference systems (House Party Speaker, MJK open baffle), port leakage in the curves */
+(function () {
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(lsdLS.getItem(k)); lsdLS.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // ---- read a measurement text file: REW (Freq SPL Phase), Dayton DATS (Freq Impedance Phase), FRD, ZMA, CSV ----
+  function parseMeas(text, fname) {
+    const head = [], rows = [];
+    String(text).split(/\r?\n/).forEach(l => {
+      const t = l.trim(); if (!t) return;
+      if (/^[*#;]/.test(t)) { head.push(t); return; }
+      const c = t.split(/[\s,;]+/).map(Number);
+      if (c.length >= 2 && c.every((x, i) => i > 1 || Number.isFinite(x)) && c[0] > 0) rows.push(c); else head.push(t);
+    });
+    if (rows.length < 5) return { err: 'No frequency, level rows found (need at least 5).' };
+    const h = head.join(' ') + ' ' + (fname || ''), z = /impedance|\bohm|dayton audio test|\.zma\b/i.test(h);
+    let pts = rows.map(r => [r[0], r[1]]).filter(p => p[1] === p[1]).sort((a, b) => a[0] - b[0]);
+    // many rows: average on a 1/24 octave grid so the page stays light (power average for dB, plain for ohms)
+    if (pts.length > 600) { const out = [], n = 24; let k = 0;
+      for (let c = pts[0][0]; c <= pts[pts.length - 1][0]; c *= Math.pow(2, 1 / n)) { let s = 0, m = 0; while (k < pts.length && pts[k][0] < c * Math.pow(2, 0.5 / n)) { if (pts[k][0] >= c * Math.pow(2, -0.5 / n)) { s += z ? pts[k][1] : Math.pow(10, pts[k][1] / 10); m++; } k++; } if (m) out.push([+c.toFixed(2), +(z ? s / m : 10 * Math.log10(s / m)).toFixed(2)]); }
+      pts = out; }
+    const nm = (head.map(x => (x.match(/Note:\s*(.+)$/i) || [])[1]).find(x => x && x.trim()) || (fname || 'Measurement').replace(/\.[a-z0-9]+$/i, '')).trim();
+    return { name: nm.slice(0, 60), kind: z ? 'z' : 'spl', pts };
+  }
+  const peaks = (pts, lo, hi) => { const o = []; for (let i = 1; i < pts.length - 1; i++) if (pts[i][1] > pts[i - 1][1] && pts[i][1] >= pts[i + 1][1] && pts[i][0] >= lo && pts[i][0] <= hi && pts[i][1] > 8) o.push(pts[i]); return o; };
+  const at = (pts, f) => { if (!pts.length || f < pts[0][0] || f > pts[pts.length - 1][0]) return NaN; for (let i = 1; i < pts.length; i++) if (pts[i][0] >= f) { const [a, x] = pts[i - 1], [b, y] = pts[i], t = Math.log(f / a) / Math.log(b / a || 1); return x + (y - x) * (isFinite(t) ? t : 0); } return NaN; };
+  // level-matched RMS difference on a 1/6 octave grid, both curves smoothed 1/6 octave first
+  function compare(model, m) {
+    const sm = window.lsdSmooth, a = sm(model, 6), b = sm(m.pts, 6), lo = Math.max(m.lo || 0, a[0][0], b[0][0]), hi = Math.min(m.hi || 1e9, a[a.length - 1][0], b[b.length - 1][0]);
+    if (!(hi > lo * 1.2)) return null;
+    const g = []; for (let f = lo; f <= hi; f *= Math.pow(2, 1 / 6)) g.push(f);
+    const d = g.map(f => at(a, f) - at(b, f)), mf = m.match || [lo, hi], idx = g.map((f, i) => i).filter(i => g[i] >= mf[0] && g[i] <= mf[1]);
+    const off = (idx.length ? idx : g.map((f, i) => i)).reduce((s, i) => s + d[i], 0) / (idx.length || g.length), e = d.map(v => v - off);
+    return { off, rms: Math.sqrt(e.reduce((s, v) => s + v * v, 0) / e.length), lo, hi, n: g.length };
+  }
+  // ---- the store: your imports (kept in this browser) and the reference measurements that come with a system ----
+  const USER = store('lsd-meas') || [];
+  const BUILT = [];                                      // set by the system that is open
+  const HPS = {"woof":[[25.0,55.9],[25.7,56.3],[26.5,53.3],[27.3,53.1],[28.1,56.7],[28.9,55.8],[29.7,53.4],[30.6,56.0],[31.5,58.6],[32.4,58.3],[33.4,57.2],[34.3,54.8],[35.4,53.1],[36.4,54.9],[37.5,53.3],[38.6,58.0],[39.7,59.6],[40.8,60.9],[42.0,65.6],[43.3,68.1],[44.5,67.6],[45.9,67.1],[47.2,64.4],[48.6,64.2],[50.0,61.7],[51.5,64.1],[53.0,65.6],[54.5,66.6],[56.1,67.9],[57.8,69.5],[59.5,70.9],[61.2,72.7],[63.0,74.2],[64.8,75.1],[66.7,76.3],[68.7,76.9],[70.7,76.0],[72.8,74.0],[74.9,72.3],[77.1,71.3],[79.4,71.0],[81.7,70.6],[84.1,69.5],[86.6,68.2],[89.1,68.1],[91.7,69.4],[94.4,70.6],[97.2,71.2],[100.0,71.7],[102.9,71.9],[105.9,71.5],[109.1,70.7],[112.2,69.0],[115.5,68.5],[118.9,69.4],[122.4,68.5],[126.0,67.9],[129.7,70.1],[133.5,73.9],[137.4,75.0],[141.4,75.9],[145.6,77.7],[149.8,79.4],[154.2,79.1],[158.7,68.1],[163.4,71.7],[168.2,68.7],[173.1,70.7],[178.2,72.9],[183.4,70.0],[188.8,66.1],[194.3,72.3],[200.0,73.9],[205.9,73.9],[211.9,77.2],[218.1,76.4],[224.5,72.1],[231.1,73.6],[237.8,78.6],[244.8,80.2],[252.0,73.0],[259.4,77.6],[267.0,79.9],[274.8,77.7],[282.8,75.2],[291.1,77.1],[299.7,79.0],[308.4,76.1],[317.5,75.8],[326.8,79.1],[336.4,73.5],[346.2,76.6],[356.4,76.8],[366.8,73.1],[377.5,76.2],[388.6,77.7],[400.0,79.4],[430.0,75.5],[442.6,75.4],[455.6,75.4],[468.9,75.5],[482.7,75.7],[496.8,76.0],[511.4,76.3],[526.3,76.7],[541.8,77.1],[557.6,77.5],[574.0,77.9],[590.8,78.3],[608.1,78.5],[625.9,78.8],[644.3,78.9],[663.2,79.0],[682.6,79.0],[702.6,79.0],[723.2,78.9],[744.4,78.8],[766.2,78.6],[788.6,78.4],[811.7,78.1],[835.5,77.6],[860.0,76.9],[885.2,76.1],[911.1,75.6],[937.8,75.7],[965.3,76.5],[993.6,77.6],[1022.7,78.7],[1052.7,79.4],[1083.5,79.6],[1115.3,79.2],[1148.0,78.4],[1181.6,77.1],[1216.2,76.1],[1251.9,75.9],[1288.5,76.3],[1326.3,76.6],[1365.2,76.2],[1405.2,75.1],[1446.3,73.7],[1488.7,73.2]],"woofZ":[[15.0,7.26],[15.4,7.39],[15.9,7.58],[16.4,7.78],[16.8,8.01],[17.3,8.27],[17.8,8.55],[18.4,8.86],[18.9,9.21],[19.5,9.74],[20.0,10.19],[20.6,10.71],[21.2,11.47],[21.8,12.4],[22.5,13.51],[23.1,14.91],[23.8,16.71],[24.5,19.04],[25.2,22.09],[26.0,26.34],[26.7,34.74],[27.5,45.73],[28.3,51.09],[29.1,43.43],[30.0,28.75],[30.9,20.81],[31.8,16.15],[32.7,12.93],[33.7,10.66],[34.7,9.1],[35.7,8.0],[36.7,7.23],[37.8,6.71],[38.9,6.32],[40.0,6.07],[41.2,5.95],[42.4,5.93],[43.7,6.0],[44.9,6.14],[46.3,6.34],[47.6,6.6],[49.0,6.92],[50.5,7.4],[51.9,7.97],[53.5,8.67],[55.0,9.53],[56.6,10.39],[58.3,11.37],[60.0,12.76],[61.8,14.46],[63.6,16.48],[65.4,19.18],[67.3,22.82],[69.3,27.65],[71.4,35.51],[73.4,49.49],[75.6,76.35],[77.8,95.45],[80.1,75.43],[82.4,50.92],[84.9,36.45],[87.3,28.01],[89.9,22.84],[92.5,19.54],[95.2,16.86],[98.0,14.95],[100.9,13.47],[103.9,12.22],[106.9,11.22],[110.0,10.37],[113.3,9.67],[116.6,9.11],[120.0,8.61],[123.5,8.24],[127.1,7.93],[130.9,7.64],[134.7,7.46],[138.6,7.3],[142.7,7.06],[146.9,6.8],[151.2,6.7],[155.6,7.29],[160.2,6.79],[164.9,6.39],[169.7,6.28],[174.7,6.26],[179.8,6.16],[185.1,6.1],[190.5,6.1],[196.1,6.03],[201.8,6.0],[207.7,6.02],[213.8,6.04],[220.1,6.17],[226.5,7.36],[233.2,10.74],[240.0,7.13],[247.0,6.35],[254.3,6.2],[261.7,6.19],[269.4,6.2],[277.3,6.21],[285.4,6.25],[293.8,6.3],[302.4,6.35],[311.2,6.43],[320.4,6.62],[329.7,6.86],[339.4,7.23],[349.4,6.98],[359.6,6.74],[370.1,6.77],[381.0,6.83],[392.1,6.91],[403.6,6.99],[415.5,7.05],[427.6,7.11],[440.2,7.21],[453.1,7.29],[466.3,7.37],[480.0,7.48],[494.1,7.61],[508.5,7.74],[523.4,7.89],[538.8,8.15],[554.6,8.84],[570.8,10.58],[587.5,8.59],[604.8,8.29],[622.5,8.88],[640.7,8.52],[659.5,8.65],[678.8,8.69],[698.7,8.75],[719.2,8.88],[740.3,9.04],[762.0,9.2],[784.3,9.36],[807.3,9.58],[830.9,9.86],[855.3,10.19],[880.3,10.54],[906.1,10.42],[932.7,11.01],[960.0,10.96],[988.1,10.77],[1017.1,11.15],[1046.9,11.04],[1077.6,11.12],[1109.1,11.38],[1141.6,11.54],[1175.1,11.52],[1209.5,11.52],[1245.0,11.58],[1281.4,11.74],[1319.0,11.97],[1357.6,12.17],[1397.4,12.39],[1438.4,12.65],[1480.5,12.89],[1523.9,13.14],[1568.6,13.34],[1614.5,13.58],[1661.8,13.87],[1710.5,14.18],[1760.6,14.45],[1812.2,14.54],[1865.3,14.93],[1920.0,15.12],[1976.3,15.38]]};
+  const BUILTIN = {
+    'hps-woof': { name: 'House Party woofer, 1 m (REW, room, original port)', kind: 'spl', tab: 'ported', pts: HPS.woof, lo: 40, hi: 500, match: [150, 500], src: 'REW sweep, UMIK-1, 1 m, 10 Dec 2026: ungated below 400 Hz (so the room is in it), gated above' },
+    'hps-woofz': { name: 'House Party woofer in box, DATS (original port)', kind: 'z', tab: 'ported', pts: HPS.woofZ, lo: 15, hi: 400, src: 'Dayton DATS impedance of the woofer in its box, original port' } };
+  const list = () => USER.map(m => Object.assign({ user: true }, m)).concat(BUILT);
+  function setBuilt(ids) { BUILT.length = 0; (ids || []).forEach(id => { const b = BUILTIN[id]; if (b) BUILT.push(Object.assign({ id, off: 0, builtin: true }, b)); }); }
+  const saveUser = () => { try { store('lsd-meas', USER.map(m => ({ id: m.id, name: m.name, kind: m.kind, pts: m.pts, off: m.off, tab: m.tab, lo: m.lo, hi: m.hi }))); } catch (e) {} };
+  function add(text, fname) { const p = parseMeas(text, fname); if (p.err) return p; const m = Object.assign({ id: 'u' + Date.now().toString(36), off: 0, tab: window.appTab || '*' }, p); USER.push(m); saveUser(); return m; }
+  const COL = ['#e0457b', '#b36bd9', '#d9a520', '#2fb5a0'];
+  window.lsdMeas = { parse: parseMeas, compare, add, list, setBuilt, BUILTIN, USER, peaks, clear() { USER.length = 0; saveUser(); } };
+
+  // ---- put the measurements on the graphs in the full screen window ----
+  const refOf = ch => { const s = ch.series.filter(x => !x.meas && !x.z && !x.beam); return s.find(x => /edges|total|system|sum/i.test(x.name)) || s[1] || s[0]; };
+  function matchLevel(ch, m) { const r = refOf(ch); if (!r) return; const c = compare(r.raw || r.pts, m); if (c) m.off = c.off; }
+  function overlay(body) {
+    const tab = window.appTab, ms = list(); let touched = false;
+    (GV.charts || []).forEach(ch => {
+      ch.series = ch.series.filter(s => !s.meas); const kind = ch.id === 'resp' ? 'spl' : ch.id === 'Z' ? 'z' : null; if (!kind) return;
+      const mine = ms.filter(m => m.kind === kind && (m.tab === tab || m.tab === '*')); if (!mine.length) return;
+      const blk = body.querySelector(`.gv-block[data-id="${ch.id}"]`); if (!blk) return; let note = '';
+      mine.forEach((m, i) => {
+        if (kind === 'spl' && m.off === undefined) matchLevel(ch, m);
+        if (kind === 'spl' && !m.matched) { matchLevel(ch, m); m.matched = true; }
+        const o = kind === 'spl' ? (m.off || 0) : 0;
+        ch.series.push({ cls: 'gv-s', name: 'Measured: ' + m.name, color: COL[i % COL.length], pts: m.pts.map(p => [p[0], p[1] + o]), meas: true, dash: '2 3' });
+        const r = refOf(ch);
+        if (kind === 'spl' && r) { const c = compare(r.raw || r.pts, Object.assign({}, m, { off: 0 })); if (c) note += `<div class="gv-cmp-r"><b>${esc(m.name)}</b>: level matched at ${Math.round((m.match || [c.lo, c.hi])[0])}–${Math.round((m.match || [c.lo, c.hi])[1])} Hz (${c.off.toFixed(1)} dB shift), the model differs from the measurement by ${c.rms.toFixed(1)} dB RMS over ${Math.round(c.lo)}–${Math.round(c.hi)} Hz. One measurement, one room.${m.src ? ' ' + esc(m.src) + '.' : ''}</div>`; }
+        if (kind === 'z') { const mp = peaks(m.pts, m.lo || 10, m.hi || 400), rp = ch.series.find(x => !x.meas && x.z) || ch.series.find(x => !x.meas), pp = rp ? peaks(rp.pts, m.lo || 10, m.hi || 400) : [];
+          note += `<div class="gv-cmp-r"><b>${esc(m.name)}</b>: impedance peaks measured ${mp.map(p => Math.round(p[0] * 10) / 10 + ' Hz (' + Math.round(p[1]) + ' Ω)').join(', ') || 'none found'}; model ${pp.map(p => Math.round(p[0] * 10) / 10 + ' Hz (' + Math.round(p[1]) + ' Ω)').join(', ') || 'none found'}.${m.src ? ' ' + esc(m.src) + '.' : ''}</div>`; }
+      });
+      const lg = blk.querySelector('.gv-legend');
+      if (lg) { lg.innerHTML = ch.series.map(s => { const k = ch.id + '|' + s.name; return `<label class="gv-chip ${GV.hide[k] ? 'off' : ''}"><input type="checkbox" data-gvs="${esc(k)}" ${GV.hide[k] ? '' : 'checked'}><i style="background:${s.color}"></i>${esc(s.name)}</label>`; }).join('');
+        lg.querySelectorAll('[data-gvs]').forEach(c => c.addEventListener('change', () => { GV.hide[c.dataset.gvs] = !c.checked; c.closest('.gv-chip').classList.toggle('off', !c.checked); gvDraw(); })); }
+      let cm = blk.querySelector('.gv-cmp'); if (!cm) { cm = document.createElement('div'); cm.className = 'gv-cmp'; blk.insertBefore(cm, blk.querySelector('svg.gv-svg')); } cm.innerHTML = note; touched = true;
+      if (kind === 'z' && GV.cv && GV.cv[ch.id]) { const mx = Math.max(...mine.flatMap(m => m.pts.filter(p => p[0] >= (m.lo || 10) && p[0] <= (m.hi || 1e9)).map(p => p[1]))); if (mx > GV.cv[ch.id].y1) { ch.ymax = GV.cv[ch.id].y1 = mx * 1.1; } }
+    });
+    if (touched) { try { gvClamp(); } catch (e) {} gvDraw(); }
+    const has = !!(GV.charts || []).some(c => c.series.some(s => s.meas)), b = document.querySelector('#ovl-tools .gv-matchbtn'); if (b) b.hidden = !has;
+  }
+  const render0 = OVL.graph.render;
+  OVL.graph.render = function (body, tools, first) {
+    render0.call(this, body, tools, first);
+    try {
+      if (first && tools && !tools.querySelector('.gv-importbtn')) {
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.frd,.zma,.csv,.dat,text/plain'; inp.hidden = true; inp.className = 'gv-importin';
+        inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const m = add(String(rd.result), f.name); const msg = m.err ? m.err : 'Added ' + m.name + ' (' + (m.kind === 'z' ? 'impedance' : 'response') + ', ' + m.pts.length + ' points)'; (GV.charts || []).forEach(c => { c.note = msg; }); OVL.graph.render(body, tools, false); const h = body.querySelector('.gv-block h4 em'); if (h) h.textContent = msg; }; rd.readAsText(f); inp.value = ''; });
+        tools.appendChild(inp);
+        const bi = toolBtn(tools, 'Import', () => inp.click()); bi.classList.add('gv-importbtn'); bi.title = 'Put a measurement on the graph: a REW text export, a DATS impedance file, or an FRD / ZMA file. Level is matched to the model.';
+        const bm = toolBtn(tools, 'Match level', () => { (GV.charts || []).forEach(ch => { if (ch.id === 'resp') list().forEach(m => { if (m.kind === 'spl') matchLevel(ch, m); }); }); OVL.graph.render(body, tools, false); }); bm.classList.add('gv-matchbtn'); bm.hidden = true; bm.title = 'Shift the measured response so it sits on the model over the band both cover';
+        const bc = toolBtn(tools, 'Clear measured', () => { window.lsdMeas.clear(); OVL.graph.render(body, tools, false); }); bc.classList.add('gv-clearbtn'); bc.title = 'Remove the measurements you imported (the ones that come with a system stay)';
+      }
+      overlay(body);
+    } catch (e) { if (window.lsdLog) lsdLog('measurements', e); }
+  };
+  // a system carries its own reference measurements
+  const sysApply0 = sysApply;
+  sysApply = function (sys, boot) { const r = sysApply0.apply(this, arguments); try { setBuilt(sys && sys.meas); } catch (e) {} return r; };
+
+  // ---- tests ----
+  const REW = '* Measurement data measured by REW V5.31\n* Note: test woofer\n* Freq(Hz) SPL(dB) Phase(degrees)\n' + [20, 40, 80, 160, 320, 640, 1280].map((f, i) => f + ' ' + (70 + i) + ' -' + i).join('\n');
+  const DATS = '* This data was exported from the Dayton Audio Test System: DATS\n*\nFreq            Impedance       Phase\n' + [10, 20, 40, 80, 160, 320].map(f => f + '\t6.5\t1').join('\n');
+  tAdd('Function', 'v414.parse', 'Measurement files are read: REW text as a response, DATS and ZMA as impedance, FRD as a response, a file with no data is refused', () => {
+    const bad = [], a = parseMeas(REW, 'x.txt'), b = parseMeas(DATS, 'y.txt'), c = parseMeas('100 90 0\n200 91 0\n400 92 0\n800 93 0\n1600 94 0', 'z.frd'), d = parseMeas('100 8 0\n200 9 0\n400 10 0\n800 9 0\n1600 8 0', 'z.zma'), e = parseMeas('hello\nworld', 'q.txt');
+    if (a.kind !== 'spl' || a.pts.length !== 7 || a.name !== 'test woofer') bad.push('REW ' + JSON.stringify([a.kind, a.pts && a.pts.length, a.name]));
+    if (b.kind !== 'z' || b.pts.length !== 6) bad.push('DATS'); if (c.kind !== 'spl' || c.pts.length !== 5) bad.push('FRD'); if (d.kind !== 'z') bad.push('ZMA'); if (!e.err) bad.push('junk not refused');
+    return res(!bad.length, bad.join('; ') || 'REW, DATS, FRD and ZMA read; junk refused');
+  });
+  tAdd('Maths', 'v414.compare', 'The comparison shifts a measurement to the model and reports the rest: the same curve with a 6 dB offset gives 0 dB RMS, an octave-wide 3 dB ripple gives about 2.5 dB RMS', () => {
+    const f = []; for (let i = 0; i <= 120; i++) f.push(40 * Math.pow(2, i / 12)); const mod = f.map(x => [x, 80]), same = f.map(x => [x, 86]), rip = f.map((x, i) => [x, 80 + (Math.floor(i / 12) % 2 ? 3 : -3)]);
+    const a = compare(mod, { pts: same, lo: 100, hi: 1000, match: [100, 1000] }), b = compare(mod, { pts: rip, lo: 100, hi: 1000, match: [100, 1000] }), bad = [];
+    if (Math.abs(a.rms) > 0.05 || Math.abs(a.off + 6) > 0.05) bad.push('offset ' + a.off.toFixed(2) + ' rms ' + a.rms.toFixed(2)); if (!(b.rms > 1.5 && b.rms < 3.1)) bad.push('ripple rms ' + b.rms.toFixed(2));
+    return res(!bad.length, bad.join('; ') || 'offset recovered, RMS ' + b.rms.toFixed(2) + ' dB for a smoothed ripple');
+  });
+  tAdd('Function', 'v414.overlay', 'A measurement you import shows on the full screen response graph as a dotted curve with its own legend chip and a comparison line, and Clear measured removes it', () => {
+    const keep = window.appTab, bad = [], n0 = USER.length; let was = null;
+    try { window.setAppTab('ported'); was = Object.assign({}, window.lsdCurves.on); ['resp', 'gd', 'ph', 'Z', 'xc', 'pv'].forEach(k => { if (!!window.lsdCurves.on[k] !== (k === 'resp')) window.lsdCurves.toggle(k); });
+      const m = add(REW, 'x.txt'); if (m.err) bad.push(m.err);
+      GV.panel = document.querySelector('#ported-main .g-fp'); openOvl('graph');
+      const blk = document.querySelector('#ovl-body .gv-block[data-id="resp"]'); if (!blk) bad.push('no response block');
+      else { const chip = [...blk.querySelectorAll('.gv-chip')].find(c => /Measured: test woofer/.test(c.textContent)); if (!chip) bad.push('no legend chip'); if (!blk.querySelector('.gv-cmp-r')) bad.push('no comparison line'); if (!/stroke-dasharray="2 3"|stroke-dasharray:\s*2 3/.test(blk.querySelector('svg.gv-svg').innerHTML)) bad.push('measured curve not drawn dotted'); }
+      const cl = document.querySelector('#ovl-tools .gv-clearbtn'); if (!cl) bad.push('no Clear measured'); else { cl.click(); if (USER.length !== 0 && n0 === 0) bad.push('clear left ' + USER.length); if (document.querySelector('#ovl-body .gv-block[data-id="resp"] .gv-chip') && [...document.querySelectorAll('#ovl-body .gv-chip')].some(c => /Measured:/.test(c.textContent))) bad.push('measured chip still there'); }
+      closeOvl(); }
+    finally { while (USER.length > n0) USER.pop(); saveUser(); if (was) Object.keys(was).forEach(k => { if (!!window.lsdCurves.on[k] !== !!was[k]) window.lsdCurves.toggle(k); }); if (ovlCur) closeOvl(); window.setAppTab(keep); }
+    return res(!bad.length, bad.join(', ') || 'imported curve, legend chip, comparison line and Clear work', '#ovl-body');
+  });
+  tAdd('Maths', 'v414.ql', 'The port leakage Ql you set reaches the impedance curve: a tighter box (higher Ql) gives taller impedance peaks', () => {
+    const t = GT.ported, keep = JSON.parse(JSON.stringify(t.s)), was = window.appTab, pk = q => { t.s.Ql = q; gRefresh(t); clearTimeout(t.timer); gDraw(t); const d = window.lsdCurves.data(), z = d.Z; return Math.max(...z.filter((v, i) => d.f[i] > 15 && d.f[i] < 120)); };
+    let a, b; try { window.setAppTab('ported'); a = pk(7); b = pk(40); } finally { Object.assign(t.s, keep); gRefresh(t); clearTimeout(t.timer); gDraw(t); window.setAppTab(was); }
+    return res(b > a * 1.1, 'peak ' + a.toFixed(1) + ' Ω at Ql 7, ' + b.toFixed(1) + ' Ω at Ql 40');
+  });
+  tAdd('Function', 'v414.systems', 'The reference systems open: the House Party Speaker (original port) rebuilds the real port length within 10% and its resonances within 3 Hz of the DATS file, and carries its measurements', () => {
+    const bad = []; let det = ''; const keepS = JSON.parse(JSON.stringify(GT.ported.s)), keepX = JSON.parse(JSON.stringify(GT.xo.s)), was = window.appTab;
+    try {
+      const sy = sysAll().find(y => y.id === 'sys-hps-orig'); if (!sy) { bad.push('House Party system missing'); }
+      else { sysApply(sy, true); const t = GT.ported; gRefresh(t); clearTimeout(t.timer); gDraw(t);
+        const L = t.d.Lp * 10; if (Math.abs(L - 65) > 6.5) bad.push('port length ' + L.toFixed(0) + ' mm, built 65 mm');
+        const d = window.lsdCurves.data(), pk = peaks(d.f.map((f, i) => [f, d.Z[i]]), 15, 400), mp = peaks(HPS.woofZ, 15, 400);
+        if (pk.length < 2 || mp.length < 2) bad.push('peaks ' + pk.length + '/' + mp.length); else { [0, 1].forEach(i => { if (Math.abs(pk[i][0] - mp[i][0]) > 3) bad.push('impedance peak ' + (i + 1) + ' at ' + pk[i][0].toFixed(1) + ' Hz, measured ' + mp[i][0].toFixed(1)); }); det = 'port ' + L.toFixed(0) + ' mm; peaks ' + pk.map(p => p[0].toFixed(1)).join(' / ') + ' Hz vs measured ' + mp.map(p => p[0].toFixed(1)).join(' / '); }
+        if (!BUILT.length) bad.push('no measurements attached'); }
+      const mj = sysAll().find(y => y.id === 'sys-mjk-ob'); if (!mj) bad.push('MJK open baffle system missing'); else { sysApply(mj, true); if (window.appTab !== 'ob') bad.push('MJK system did not open the open baffle tab'); }
+    } finally { GT.ported.s = keepS; GT.xo.s = keepX; setBuilt([]); try { gChanged(GT.ported); gChanged(GT.xo); } catch (e) {} window.setAppTab(was); }
+    return res(!bad.length, bad.join('; ') || det);
+  });
+  tAdd('Maths', 'v414.hpsmatch', 'The ported model of the House Party woofer follows the real sweep: RMS difference at most 4 dB over 40-500 Hz once the level is matched (a room measurement, so not tighter)', () => {
+    const bad = []; let det = ''; const keepS = JSON.parse(JSON.stringify(GT.ported.s)), was = window.appTab;
+    try { const sy = sysAll().find(y => y.id === 'sys-hps-orig'); sysApply(sy, true); setBuilt(sy.meas); const t = GT.ported; gRefresh(t); clearTimeout(t.timer); gDraw(t);
+      const p = gvParse(document.querySelector('#ported-main .g-fp')), s = p && (p.series.find(x => /edges/.test(x.name)) || p.series[1]); if (!s) bad.push('no model curve'); else { const m = BUILTIN['hps-woof'], c = compare(s.pts, m); if (!c) bad.push('no overlap'); else { det = 'RMS ' + c.rms.toFixed(1) + ' dB over ' + Math.round(c.lo) + '-' + Math.round(c.hi) + ' Hz'; if (c.rms > 4) bad.push(det); } } }
+    finally { GT.ported.s = keepS; setBuilt([]); try { gChanged(GT.ported); } catch (e) {} window.setAppTab(was); }
+    return res(!bad.length, bad.join('; ') || det);
+  });
+
+  ['sealed', 'ported', 'ob', 'print', 'xo'].forEach(id => { const t = GT[id]; if (!t) return;
+    if (typeof t.guide === 'string') t.guide += '<h3>Measurements on the graph</h3><p>In the full screen graph window, <b>Import</b> puts a measurement on the graph: a REW text export, a Dayton DATS impedance file, or an FRD / ZMA file. It is drawn dotted, with its own legend chip, and shifted to sit on the model over the band both cover (<b>Match level</b> does it again). A line under the legend says how far the model is from the measurement (RMS dB, level matched) or, for impedance, where the peaks are. That is one measurement in one room: it does not turn the label into a verdict. <b>Clear measured</b> removes your imports. The reference systems in the Library (House Party Speaker, MJK open baffle) come with their own.</p>';
+  });
+  if (typeof GT.ported.maths === 'function') { const m0 = GT.ported.maths; GT.ported.maths = (d, s) => m0(d, s) + '<div class="mth"><h4>Port leakage in the curves</h4><div class="formula">R<sub>leak</sub> = Q<sub>l</sub> / (ω<sub>b</sub> C<sub>ab</sub>), in parallel with the box and the port</div><p>The Delay, Phase, Impedance, Cone travel and Port speed curves now use the Ql you set (they used a fixed 7 before). A tighter box (Ql 20–40) gives taller impedance peaks; the House Party Speaker DATS file fits Ql about 30.</p></div>'; }
+
+  tAdd('Function', 'v414.xolink', 'On the Type step each driver shows its crossover as one link (LP_LR4, HP_LR4) with no drop-down or values; tapping it opens the Crossover step, where the parts stay', () => {
+    const keepStep = WS.step, keepTab = window.appTab, bad = []; let det = '';
+    try { window.setAppTab('ported'); flowSetWays(2); wsGo('type'); xoConPaint();
+      const sp = flowPane('ported'), rows = [...sp.querySelectorAll('.xo-con')]; if (rows.length < 2) bad.push(rows.length + ' crossover rows');
+      rows.forEach(r => { if (r.querySelector('select, input, .xo-body')) bad.push('a crossover value or drop-down is still on the Type step'); });
+      const vals = rows.map(r => (r.querySelector('.xo-val') || {}).textContent); if (!vals.some(v => /^LP_/.test(v)) || !vals.some(v => /^HP_/.test(v))) bad.push('tags ' + vals.join(','));
+      det = vals.join(' / '); const lk = sp.querySelector('.xo-con .xo-link'); if (!lk) bad.push('no link'); else { lk.click(); if (window.appTab !== 'xo') bad.push('the link did not open the Crossover step (' + window.appTab + ')'); }
+      xoConPaint(); const xr = [...flowPane(window.appTab).querySelectorAll('.xo-con')]; if (xr.length && !xr.some(r => r.querySelector('.xo-body'))) bad.push('the Crossover step lost its parts');
+    } finally { wsGo(keepStep); window.setAppTab(keepTab); }
+    return res(!bad.length, bad.join('; ') || det);
+  });
+  tAdd('Visual', 'v414.stat', 'The readouts over the 3D view keep their text inside their boxes even when the space is squeezed', () => {
+    const bad = []; const host = document.querySelector('#hud'); if (!host) return res(true, 'no readout bar on this tab');
+    const had = host.style.cssText; try { host.classList.add('hud-col'); host.style.width = '90px'; host.style.maxWidth = '90px';
+      host.querySelectorAll(':scope > .stat').forEach(s => { s.style.display = ''; if (!s.offsetParent) return; if (s.scrollWidth > s.clientWidth + 1) bad.push(s.textContent.trim().slice(0, 20) + ' is wider than its box'); const k = s.querySelector('.v'); if (k && getComputedStyle(k).whiteSpace !== 'nowrap') bad.push('value can wrap'); });
+    } finally { host.style.cssText = had; try { hudFilter(host, window.appTab); } catch (e) {} }
+    return res(!bad.length, bad.join('; ') || 'readouts stay inside their boxes', '#hud .stat');
+  });
 })();
 </script>
 <script>
@@ -17086,7 +17592,7 @@ body.ws-mob #run-bar .rb-opt{width:92px;}
 <script>
 tAdd('Function', 'v408.xofocus', 'The Xover row opens and closes when it has the focus, as after a real mouse click', () => { const keep = window.appTab, ways = FLOW.ways, step = WS.step, bad = [];
   try { window.setAppTab('sealed'); flowSetWays(2); wsGo('main'); xoConPaint(); const q = () => flowPane('sealed').querySelector('.xo-con .xo-head'); if (!q()) return res(false, 'no Xover row');
-    const state = () => q().getAttribute('aria-expanded'), was = state(); for (let i = 0; i < 2; i++) { const before = state(); q().focus(); q().click(); if (state() === before) bad.push('click ' + (i + 1) + ' did nothing'); if (document.activeElement) document.activeElement.blur(); } if (state() !== was) bad.push('did not return'); }
+    q().focus(); q().click(); if (window.appTab !== 'xo') bad.push('the focused link did not open the Crossover step'); }
   finally { flowSetWays(ways); WS.step = step; window.setAppTab(keep); wsApply(false); }
   return res(!bad.length, bad.join(', ') || 'opens and closes'); });
 </script>
@@ -17126,6 +17632,37 @@ tAdd('Function', 'v408.xofocus', 'The Xover row opens and closes when it has the
 .p2d-rail button{flex:0 1 21px!important;min-height:16px!important;max-height:21px!important;padding:0 5px!important;}
 .gv-rail{gap:3px!important;width:84px!important;} .gv-rail button{padding:3px 7px!important;font-size:11px!important;}
 @media (max-width:700px){ .gv-rail{width:auto!important;} }
+.gv-cmp{font-size:11px;line-height:1.35;color:var(--text-dim);margin:2px 0 4px;}
+.gv-cmp b{color:var(--text);font-weight:600;}
+.gv-cmp-r{margin:1px 0;}
+.stat{min-width:min-content!important;} .stat .k,.stat .v{white-space:nowrap;}
+.xb-circ{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--panel-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none;}
+.xb-circ[hidden]{display:none;} .xb-circ svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.xb-circ:hover{border-color:var(--accent);} .xb-circ:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* v0.413: compact curve buttons on a computer (phones keep the taller buttons), trust label, register, smoothing, auto-optimise */
+@media (min-width:701px){
+  html body .p2d-has .p2d-rail.p2d-rail{width:max-content!important;gap:1px!important;padding:2px!important;padding-top:10px!important;align-self:flex-start!important;bottom:auto!important;}
+  html body #ovl-body .gv-rail.gv-rail{width:max-content!important;gap:1px!important;padding:2px!important;}
+  html body .p2d-has .p2d-rail button, html body #ovl-body .gv-rail button{flex:none!important;width:auto!important;min-height:0!important;max-height:none!important;height:16px!important;padding:0 4px!important;font-size:10px!important;line-height:14px!important;border-radius:4px!important;white-space:nowrap!important;}
+}
+.gv-trust{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 9px;border-radius:999px;border:1px solid #e8a23a;background:transparent;color:#e8a23a;font:600 11px/1.4 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;vertical-align:middle;}
+.gv-trust.none{border-color:var(--border);color:var(--text-dim);}
+.gv-trust:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#gv-reg{position:fixed;z-index:10050;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;box-shadow:0 8px 28px #0008;max-height:70vh;overflow:auto;}
+#gv-reg[hidden]{display:none;}
+#gv-reg b{display:block;margin-top:8px;font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;}
+#gv-reg .gr-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;}
+#gv-reg .gr-x{border:0;background:none;color:var(--text-dim);font-size:15px;cursor:pointer;padding:4px 6px;}
+#gv-reg .bad{color:#e0605a;} #gv-reg .dim{color:var(--text-dim);}
+@media (max-width:700px){ #gv-reg{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;border-radius:14px 14px 0 0;padding:14px 16px 20px;font-size:13px;max-height:60vh;} }
+.gv-sm{margin-top:auto;display:flex;flex-direction:column;gap:1px;font-size:10px;font-weight:600;color:var(--text-dim);}
+.gv-sm select{font:600 10px/14px inherit;font-family:inherit;height:18px;padding:0 2px;border:1px solid var(--border);border-radius:4px;background:var(--panel-2);color:var(--text);max-width:100%;}
+@media (max-width:700px){ .gv-sm{margin-top:0;flex-direction:row;align-items:center;gap:6px;font-size:11.5px;} .gv-sm select{height:30px;font-size:12px;padding:0 6px;} }
+#run-bar .rb-optw{position:relative;display:flex;align-items:center;}
+#run-bar .rb-optw .rb-opt{width:176px;padding-right:70px;}
+#run-bar .rb-optw .rb-oauto{position:absolute;right:8px;top:0;bottom:0;color:#fff;}
+@media (max-width:960px){body.ws-desk #run-bar .rb-optw .rb-opt{width:150px;padding-right:44px;}}
+body.ws-mob #run-bar .rb-optw .rb-opt{width:172px;padding-right:66px;}
 /* short or narrow screens: every tool stays in view; the group names give way first */
 @media (max-width:900px), (max-height:800px){ .xb-grp h6{display:none;} .xb-tools{gap:6px!important;bottom:26px!important;top:38px!important;} .xb-grp{grid-template-columns:repeat(2,28px)!important;gap:3px;} .xb-tools .xb-t{width:28px!important;height:24px!important;} }
 /* v0.411: every board button lives in the tools on the right */
@@ -17326,12 +17863,16 @@ body.fp-min .fp-head{width:100%;}
     set('top', top===null ? null : Math.round(top)); set('left', left ? Math.round(left) : null); set('bottom', f && f.top > P0.top + P0.height*0.4 && f.width > P0.width*0.6 ? Math.round((P0.bottom - f.top)/z + 2) : null);
   }
   window.addEventListener('resize', ()=>{ if(window.appTab==='xo') setTimeout(paint, 120); });
+  const CIRC = '<button type="button" class="xb-circ" data-xu hidden aria-label="Undo" title="Undo"><svg viewBox="0 0 18 18"><path d="M6 4L3 7l3 3"/><path d="M3 7h7a4 4 0 0 1 0 8H7"/></svg></button><button type="button" class="xb-circ" data-xr hidden aria-label="Redo" title="Redo"><svg viewBox="0 0 18 18"><path d="M12 4l3 3-3 3"/><path d="M15 7H8a4 4 0 0 0 0 8h3"/></svg></button>';
+  function circ(el){ const c = el.querySelector('.xb-card'); if(!c) return; const u = c.querySelector('[data-xu]'), rr = c.querySelector('[data-xr]'); if(u) u.hidden = !(X.hist.length + (X.timer ? 1 : 0) > B.hAt); if(rr) rr.hidden = !X.fut.length; }
   function card(el){
     let c = el.querySelector('.xb-card'); const s = B.sel; const n = s && s.type==='part' && netRow(s.key), q = n && circOf(n).p[s.i];
     if(!q){ if(c) c.remove(); return; }
-    if(c && c.contains(document.activeElement)) return; if(!c){ c = document.createElement('div'); c.className = 'xb-card'; el.appendChild(c); }
+    const sk = s.key + ':' + s.i; if(B.hSel !== sk){ B.hSel = sk; B.hAt = X.hist.length + (X.timer ? 1 : 0); }
+    if(c && c.contains(document.activeElement)){ circ(el); return; } if(!c){ c = document.createElement('div'); c.className = 'xb-card'; el.appendChild(c); }
     const unit = q.t==='L' ? ['mH', 1e3] : q.t==='C' ? ['µF', 1e6] : ['Ω', 1];
-    c.innerHTML = `<b>${xoPartNames(circOf(n).p)[s.i]} ${q.t==='L' ? 'coil' : q.t==='C' ? 'capacitor' : 'resistor'}</b><input type="text" inputmode="decimal" value="${+(q.v*unit[1]).toFixed(3)}" data-xv="${unit[1]}" aria-label="Part value">${unit[0]}${xoSplit(q.t, q.v).length > 1 ? `<small>(${val(q)})</small>` : ''}${q.t==='L' ? `<select data-xcg aria-label="Wire gauge">${coilOpts(q)}</select><input type="text" inputmode="decimal" value="${dcrOf(q)}" data-xcr aria-label="Coil DCR">Ω DCR` : ''}<button class="btn" data-xc="short" title="Replace the part with a plain wire">Short it</button><button class="btn" data-xc="rot">Rotate</button><button class="btn" data-xc="del">Delete</button>`;
+    c.innerHTML = `<b>${xoPartNames(circOf(n).p)[s.i]} ${q.t==='L' ? 'coil' : q.t==='C' ? 'capacitor' : 'resistor'}</b><input type="text" inputmode="decimal" value="${+(q.v*unit[1]).toFixed(3)}" data-xv="${unit[1]}" aria-label="Part value">${unit[0]}${xoSplit(q.t, q.v).length > 1 ? `<small>(${val(q)})</small>` : ''}${q.t==='L' ? `<select data-xcg aria-label="Wire gauge">${coilOpts(q)}</select><input type="text" inputmode="decimal" value="${dcrOf(q)}" data-xcr aria-label="Coil DCR">Ω DCR` : ''}<button class="btn" data-xc="short" title="Replace the part with a plain wire">Short it</button><button class="btn" data-xc="rot">Rotate</button><button class="btn" data-xc="del">Delete</button>${CIRC}`;
+    circ(el);
   }
   // ---- input ----
   function at(el, e){ const svg = el.querySelector('svg.xb-svg'), m = svg.getScreenCTM(); const x = (e.clientX - m.e)/m.a/U, y = (e.clientY - m.f)/m.d/U; const R = rows(), r = Math.max(0, Math.min(R.length-1, Math.floor((y+2.5)/ROW))); return { r, n:R[r], p:[x, y - r*ROW], cx:e.clientX, cy:e.clientY }; }
@@ -17380,7 +17921,9 @@ body.fp-min .fp-head{width:100%;}
       if(d.xa==='reset'){ const s = X.s; Object.keys(store(s)).forEach(k=>{ s['con'+xoRowK(k)] = 'xo'; }); s.circ = ''; s.adj = null; B.sel = null; B.view = null; return gChanged(X); }
       if(d.xa==='list') return window.lsdOpenParts();
       if(d.xa==='svg') return exportSvg(el, b); });
-    el.addEventListener('change', e=>{ const g = e.target.closest('select[data-xcg]'), rr = e.target.closest('input[data-xcr]'); if(g || rr){ const s = B.sel, v = (g || rr).value; (g || rr).blur(); if(s) change(s.key, c=> g ? setGauge(c, s.i, v) : setDcr(c, s.i, v.trim()==='' ? NaN : parseFloat(v))); return; }
+    el.addEventListener('input', e=>{ const i = e.target.closest('input[data-xv]'); if(!i) return; const go = ()=>{ const v = parseFloat(i.value)/+i.dataset.xv, s = B.sel; if(s && v > 0 && isFinite(v)){ const ca = i.selectionStart, tx = i.value; B.live = true; try{ change(s.key, c=> setVal(c, s.i, v)); } finally { B.live = false; } const n = X.pane.querySelector('.xb-card input[data-xv]'); if(n && n!==i){ n.value = tx; n.focus(); try{ n.setSelectionRange(ca, ca); }catch(x){} n._live = i._live; } circ(X.pane.querySelector('.xb') || el); } }; i._live = go; clearTimeout(i._t); i._t = setTimeout(go, 160); });
+    el.addEventListener('click', e=>{ const u = e.target.closest('[data-xu]'), rd = e.target.closest('[data-xr]'); if(!u && !rd) return; e.preventDefault(); gHist(X, u ? 'undo' : 'redo'); B.hAt = Math.min(B.hAt, X.hist.length); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); paint(); circ(el); });
+    el.addEventListener('change', e=>{ if(B.live || !e.target.isConnected) return; const g = e.target.closest('select[data-xcg]'), rr = e.target.closest('input[data-xcr]'); if(g || rr){ const s = B.sel, v = (g || rr).value; (g || rr).blur(); if(s) change(s.key, c=> g ? setGauge(c, s.i, v) : setDcr(c, s.i, v.trim()==='' ? NaN : parseFloat(v))); return; }
       const i = e.target.closest('input[data-xv]'); if(!i) return; const v = parseFloat(i.value)/+i.dataset.xv, s = B.sel; i.blur(); if(s && v > 0 && isFinite(v)) change(s.key, c=> setVal(c, s.i, v)); else paint(); });
   }
   function mergeWires(c){
@@ -17458,6 +18001,17 @@ body.fp-min .fp-head{width:100%;}
         const b = X.compute(X.s); worst = Math.max(worst, diff(a.sum, b.sum), diff(a.t, b.t), diff(a.w, b.w), diff(a.z, b.z)); if(a.parts!==b.parts) bad.push(`${w}${half ? '.5' : ''}-way parts ${a.parts} then ${b.parts}`); }); }
     finally{ FLOW.ways = ways; restore(keep); }
     if(!(worst < 0.01)) bad.push('differs by ' + worst.toFixed(3)); return res(!bad.length, bad.join('; ') || 'identical to within ' + worst.toExponential(1) + ' dB / Ω'); });
+  tAdd('Function','v414.circ','Typing a part value changes the graph while you type (the box keeps the focus); a round undo button with no text appears after a change and puts it back, and a round redo button brings it forward', ()=>{ const keep = snapshot(), bad = [];
+    try{ setAppTab('ported'); FLOW.spk = 'ported'; setAppTab('xo'); Object.assign(X.s, X.defaults, { circ:'' }); FLOW.ways = 2; gRefresh(X); clearTimeout(X.timer); X.timer = null; X.last = gSnap(X); X.hist = []; X.fut = [];
+      const i0 = netRow('t').p ? 0 : 0; B.sel = { key:'t', type:'part', i:0 }; B.hSel = null; paint(); const el = X.pane.querySelector('.xb'), card = el && el.querySelector('.xb-card'); if(!card) return res(false, 'no card');
+      if(!card.querySelector('[data-xu]').hidden) bad.push('undo shown before any change');
+      const inp = card.querySelector('input[data-xv]'), before = X.d.t, v0 = parseFloat(inp.value); inp.focus(); inp.value = String(+(v0 * 3).toFixed(3)); inp.dispatchEvent(new Event('input', { bubbles:true })); if(!inp._live) return res(false, 'no live handler'); inp._live();
+      if(diff(before, X.d.t) < 0.5) bad.push('graph did not move while typing'); const card2 = X.pane.querySelector('.xb .xb-card'); if(!card2 || !card2.contains(document.activeElement)) bad.push('the box lost the focus');
+      const u = card2.querySelector('[data-xu]'), rd = card2.querySelector('[data-xr]'); if(u.hidden) bad.push('undo not shown after a change'); if(u.textContent.trim() !== '' || rd.textContent.trim() !== '') bad.push('circle buttons carry text');
+      const rr = u.getBoundingClientRect(); if(!u.hidden && Math.abs(rr.width - rr.height) > 1.5) bad.push('undo is not round');
+      u.click(); clearTimeout(X.timer); if(diff(before, X.d.t) > 0.01) bad.push('undo did not put it back'); if(!X.fut.length) bad.push('nothing to redo'); const c2 = X.pane.querySelector('.xb .xb-card'); if(c2 && c2.querySelector('[data-xr]').hidden) bad.push('redo not shown after undo');
+      if(c2 && !c2.querySelector('[data-xr]').hidden){ c2.querySelector('[data-xr]').click(); clearTimeout(X.timer); if(diff(before, X.d.t) < 0.5) bad.push('redo did not bring it back'); } }
+    finally{ B.sel = null; restore(keep); } return res(!bad.length, bad.join(', ') || 'live while typing; round undo and redo work'); });
   tAdd('Function','v409.live','Hand wiring: a part change moves the graph, parts list, Xover row and saved design; undo brings it back; cutting a lead silences the driver with a warning', ()=>{ const keep = snapshot(), tab = window.appTab, ways = FLOW.ways, spk = FLOW.spk, bad = [];
     try{ setAppTab('ported'); FLOW.spk = 'ported'; setAppTab('xo'); Object.assign(X.s, X.defaults, { circ:'' }); FLOW.ways = 2; gRefresh(X); clearTimeout(X.timer); X.timer = null; X.last = gSnap(X);
       const before = X.d.t, cut0 = X.pane.querySelector('.g-cut tbody').textContent;
