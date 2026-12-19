@@ -2,6 +2,44 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.420 — 2026-12-19
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the move handle (the six dots) sits in the bottom-left corner of each driver row, under the × and level with the Xover line, and the whole driver row is a move handle: press anywhere on it that is not a control and drag (a short press first on a touch screen, so the panel still scrolls). The + Add driver row is always at the top of the driver list; a Library driver picked after it goes to the slot its kind belongs to (a tweeter or midrange adds its band).
+- Beta: every driver row has a ×, the woofer and a single driver too. Removing the woofer of a 2, 3 or 4-way makes the lowest driver left the box woofer: its own Fs, Qts, Qes and Re are used, Vas comes from its sensitivity, and the size and Xmax are estimates (a note says so; pick the real driver in the Library). Removing the last driver empties the design: no model, graph or readouts, and a + Add driver card that opens the Library.
+- Beta (phones and small windows): the readouts over the 3D view step aside whenever a tall graph would cover them. The graph height handle shows as a line across the whole width of the graph. The full screen graph window is much more compact (a small title, the buttons and curve switches each in one scrolling row, smaller legend chips) and has a bar along the bottom that shows the values where you tap or click a graph, on one line that never runs over.
+
+## v0.419 — 2026-12-19
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: removed the line "Inside the optimised window. A change that takes it out turns this blue again." from the bottom of the menu; the Optimise button already shows that state.
+- Beta: the new × that removes a driver now marks each step it takes (kept on this device). If the app ever stops during a removal, the next start shows a note with the step it reached, so the cause can be found. The × also no longer refreshes the speaker and crossover twice.
+
+## v0.418 — 2026-12-19
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: a small × sits to the left of each driver's move handle (the six dots) on the Speaker type step. It removes that driver and its band: the drivers left keep their own settings and fall into the standard slots (a 3-way without its tweeter becomes a 2-way whose tweeter is the old midrange).
+- Beta: the floating readouts, view buttons and size boxes in the model space are more compact and scale smoothly with the window width.
+- Beta: Show dimensions now shows the sizes on the model whether or not Edit is on (you can only type into them while Edit is on). A compact Dims button sits left of Reset view in the model space and drives the same switch.
+
+## v0.417 — 2026-12-19
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Crossover Wiring: Series (2-way, 1st order): the woofer has a capacitor across it, the tweeter a coil across it, and the two are chained so they share one current. It is solved as that one network (the drivers load each other), with its own wiring line and parts list. Zobel, notch and baffle-step parts are not modelled in series, so they are left out of its list.
+- Beta: New in the app menu, above Library, starts a blank design: it goes to the 2D drawing board with an empty sheet (on the Sealed, Ported or Open baffle tab you are on, otherwise Ported). The model stays as it was until you close a box, then it follows the drawing live.
+
+## v0.416 — 2026-12-18
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the 3D edit handles and the 2D drawing are now one thing. When the model shows a drawn profile, the yellow handles sit on the drawn box (its real width, height and depth) and pulling one scales the drawing, so the design, the response and the drawing all follow, and the shape survives. Typing a size into the 3D dimension tags does the same, and the depth tag reads the drawn depth. Moving a driver in 3D (or in its position settings) moves it in the drawing too.
+- A Dims switch sits left of Undo on the drawing board (it replaces Sizes at the far end) and drives the same Show dimensions setting as the 3D edit view.
+- The AUTO word beside the Solve, Optimise and 2D solver switches is gone on every screen size; the switches keep their tool tips and screen reader names.
+
 ## v0.415 — 2026-12-18
 
 Requested by Dean Hawes · built by Claude (Anthropic)
@@ -176,6 +214,9 @@ Requested by Dean Hawes · built by Claude (Anthropic)
 
 - Still a beta. Edit mode: the box handles are yellow arrows (faces and corners; the edge handles are gone), and a drag now follows the mouse along the arrow at half speed in 5 mm steps (hold Ctrl for quarter speed in 1 mm steps), so a small move is a small change.
 - Edit mode: each driver has a blue move handle at its centre. Hold Shift to move it only across or only up and down; it clicks onto the centre line when within 5 mm.
+- Compact readouts (v0.418): the floating readouts, view buttons and size boxes in the model space scale smoothly with the window width, so they take less of the view on small and mid-size screens.
+- Sizes on the model (v0.418): with Show dimensions on, or the Dims button beside Reset view, the sizes are drawn on the Sealed and Ported models whether or not Edit is on. They can only be typed into while Edit is on.
+- Removing a driver (v0.418): the × to the left of a driver's move handle removes that driver and its band. The drivers left keep their own settings and fall into the standard slots, so a 3-way without its tweeter becomes a 2-way whose tweeter is the old midrange.
 - Edit mode: the sizes are drawn on the model and follow every drag: the box width, height and depth, each driver and port centre height, the distance across from the left edge, the port Ø and cut-out Ø, the gaps between holes and to the top edge (red when tight). Click a size, type a new one and press Enter; Esc cancels. Show dimensions (under Show drivers in Speaker type) turns them off, and is remembered.
 
 ## v0.391 — 2026-12-12
