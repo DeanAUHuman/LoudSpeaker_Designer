@@ -10,14 +10,16 @@ A single-page browser app for designing loudspeakers, from the first idea to the
 
 | Type | What you get |
 |---|---|
-| Sealed and ported boxes | Thiele / Small response with box losses, alignments (QB3 and others), port length with end correction, port air speed and pipe-resonance checks, baffle step, passive radiators |
+| Sealed and ported boxes | 1D, 2D and 3D solves, cabinet wall vibration and bracing, high-signal behaviour (heat, travel, distortion); Thiele / Small response with box losses, alignments (QB3 and others), port length with end correction, port air speed and pipe-resonance checks, baffle step, passive radiators |
 | Transmission lines | Quarter-wave line model with taper, stuffing and driver offset, folded layouts |
 | Open baffle | Dipole cancellation from every edge path, wings, the EQ it needs, and a 3D-printable front + back tweeter waveguide |
 | Horns and waveguides | Oblate-spheroid and other profiles, a rectangular planar waveguide (single or double-sided), split to fit your printer, STL export |
+| Tapped horns | Folded layouts solved in 1D, 2D and 3D |
 | Multi-entry horns | Unity / Synergy style horns after Danley and Keele, tap positions, delays and ripple |
 | Electrostatic and planar-magnetic panels | Drive, capacitance and amplifier load, membrane resonance, trace layout, safety warnings |
-| Crossover | Butterworth / Linkwitz-Riley 2nd–4th order, 2 to 4 ways (and 2.5 / 3.5), fitted to the real drivers, L-pads, Zobel, baffle step, E24 parts |
-| Room | Modes, Schroeder frequency, boundary dips and a modal response at the seat, with a placement suggestion |
+| Crossover | Butterworth / Linkwitz-Riley 2nd–4th order, 2 to 4 ways (and 2.5 / 3.5), fitted to an acoustic target (modelled or measured, never textbook values), L-pads, Zobel, baffle step, E24 parts |
+| Room | Modes, Schroeder frequency, boundary dips, a 3D bass solve for rectangular, L-shaped and sloped-ceiling rooms, seat and subwoofer placement |
+| Measure | Sweep measurement with a microphone: response, distortion, impedance, straight into the crossover |
 
 Every design has a live 3D model (or schematic) you can edit by dragging, a modelled response graph, readouts, Checks with one-click fixes, a cut or parts list, and Maths and Guide windows that show the formulas and their sources. The **Library** holds drivers (paste a datasheet to add one) and **Systems** (whole designs you can open, save and start on).
 
@@ -34,12 +36,16 @@ It loads three.js (jsDelivr) and the IBM Plex fonts (Google Fonts) from the inte
 2. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Every push to `main` runs `.github/workflows/pages.yml`, which publishes `index.html`. The address is shown in **Actions** and under **Settings → Pages**.
 
+## Solvers
+
+Every design runs on one shared solver core. The bar at the top picks 1D (instant), 2D or 3D: boundary elements for the sound outside, finite elements for the air inside, in background workers and on the graphics card through WebGPU where there is one. The app checks its solvers against exact answers and published results; the **Solvers** window lists them.
+
 ## Tests
 
 ```
 npm test                              # maths cores in Node (multi-entry horn solver, driver-sheet parser)
 pip install playwright && python -m playwright install chromium
-npm run test:browser                  # the app's own battery (363 checks) in headless Chromium
+npm run test:browser                  # the app's own battery (about 580 checks) in headless Chromium
 ```
 
 The in-app battery covers maths against published results, page structure, layout and rendering, the controls, cross-checks that what the menu says is what the model, the print and the drawings show, and the style rules. It is the same one you can run inside the app: click the app name → **Test**. GitHub runs both on every push and pull request (`.github/workflows/test.yml`). What the tests can and can't tell you is in `TESTING.md`; the look the app keeps to is in `STYLE.md`.
@@ -58,7 +64,7 @@ See `CONTRIBUTING.md` for how to propose a change.
 
 ## Status and limits
 
-**Beta.** The models are small-signal estimates for comparing design choices and catching mistakes. Passing tests means the app agrees with the published formulas and with itself; it does not mean a speaker built from it will sound or measure as shown. Nothing has been checked against a real build yet. Known gaps include cone breakup, off-axis lobing and real-world damping, which are only estimated or not modelled; see each tab's Maths window for what is and isn't included. The License window in the app has the safety notes (hearing, high voltage on electrostatics, workshop and structural).
+**Beta.** The models are estimates for comparing design choices and catching mistakes. Passing tests means the app agrees with the published formulas and with itself; it does not mean a speaker built from it will sound or measure as shown. Nothing has been checked against a real build yet. Known gaps include cone breakup and real-world damping, which are only estimated or not modelled; Measure, the 3D room and the cabinet walls have not been compared with real measurements; see each tab's Maths window for what is and isn't included. The License window in the app has the safety notes (hearing, high voltage on electrostatics, workshop and structural).
 
 ## Credits and licence
 

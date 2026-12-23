@@ -2,6 +2,321 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.455 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Optimise on solved results, Beta: with the solver on 2D or 3D, OPTIMISE solves up to 16 versions of a ported box, transmission line, tapped horn, open baffle or printed box and keeps the best curve. On 3D the winner is checked again in 3D. The button turns to Stop, and Undo brings the first design back.
+- Room: with the 3D bass solver, Optimise places the seat and speakers from the solved room, and Optimise subs picks positions and delays from it.
+- Max SPL at high signal shows the loudest clean level at each note and what stops it: cone travel, distortion, port air speed or power.
+
+## v0.454 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- New for Sealed and Ported, Beta: Cabinet walls, under Bracing. It solves how all six walls bend and how loud they are next to the woofer, and colours the walls by how far they move.
+- The same window compares a brace, a pair, thicker boards, plywood and lining for your box, and one press uses any of them.
+
+## v0.453 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Room, Beta: Bass solver has a 3D switch. It solves the bass in the real room, with your solved speaker playing in it, and the graph and the bass map read the result. Move the seat and it stays solved.
+- Rooms can be L-shaped or have a sloping ceiling.
+- New in Settings: Processor. See how many cores the browser reports, test which count is quickest, and pick how many the solves may use. More than 8 now work.
+
+## v0.452 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- New in the menu, Beta: Measure. It plays a sweep, records your microphone, and draws the real response over the solved one, with phase, distortion and impulse graphs.
+- One press hands a measured driver to the crossover, which refits to it. With the timing chirps on the other side, the real timing between the drivers is used too.
+- Reflections are cut off by time, worked out from two distances, and a bass measurement at the cone can be joined underneath.
+- Microphone calibration files, 1 to 4 sweeps, and a correction for a microphone whose clock runs fast or slow.
+- Where a window cannot use the microphone, save the sweep, play and record it with any program, and open the recording.
+
+## v0.451 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Tap the AMP on the crossover drawing to switch between Small signal and High signal, and to set power, what is playing, the high-pass, the amplifier's output resistance and the cable. The same settings are in Settings, under Amp.
+- High signal shows how hot each coil gets, how far each cone moves, what heat and travel cost in level, and which driver gives up first, with a button that sets a power they can all take.
+- Beta: loud playback is solved, not estimated. The motor and suspension weaken as the cone travels, the coil warms, and the filter feels both, on the crossover and on sealed and ported boxes. Sealed and Ported also get a Distortion graph.
+- Cable and amplifier output resistance now shape the box and the crossover fit.
+- 3D solver: small ports get finer panels at the opening and tune right, air inside a box is solved more exactly (the horn check about ten times closer), and hard walls, lining and fill lose the same sound as in 1D.
+- A closed back behind a planar or electrostatic film is now an air column that rings, not a plain spring.
+- Tapped horn: the top of the box now faces the right way in the outside solve.
+- Transmission line: the arrow on the Woofer row is back at the right edge.
+
+## v0.450 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Crossover: a slope such as LR4 now always means what comes out of the driver, filter and driver together. The parts are fitted to your measured drivers when you have picked files, else to the modelled ones, and follow every change. Unfitted table values and resistor drivers are gone from the app.
+- Crossover graph: a dashed line shows each driver's target, Off target says how far the worst one is from it, and the checks say plainly when these drivers cannot reach it, with a fix.
+- Beta: a new fit solves each driver first and then the whole crossover together. It is two to three times faster, holds 4-way designs much closer to their targets, and always gives the same parts for the same drivers.
+- Measured drivers: picking a file in Measurements switches them on. The timing comes from the shapes, or from the files when every driver was measured from one microphone position.
+- The acoustic offset is worked out from the cone and the horn, and can be typed from −400 to 200 mm. When a driver should be wired the other way round, the checks say so.
+- Crossover board: tap a part or its value to edit it in place. Tap a driver for its own tools: change, duplicate, remove, slope, flip polarity, short the filter, own amp, L-pad, Zobel and notch.
+- The tool bars of the crossover board and of 2D edit are one row or column, sit on the right, and snap to any of the four edges when you drag their dots.
+- One Undo takes back a driver you removed, duplicated or rewired, on the speaker and in the crossover together.
+- Show drivers and the transmission line's Show path line are in Settings, Display. SOLVE and OPTIMISE are more compact.
+- The coil and capacitor losses of a Zobel and a notch are now counted.
+
+## v0.449 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Lists step: the cut list is at the bottom, after the drivers and the crossover parts, and all three start closed.
+- Beta: Off-axis map now starts with a report of how the speaker sounds in a room: straight ahead, listening window, early reflections, sound power, the curve at your seat, and directivity, by the ANSI/CTA-2034-A standard. It uses the solved sound at every angle, with every driver through its crossover.
+- With the crossover included it also gives the ripple straight ahead, the slope in the room, the bass limit and a preference estimate, and says when the directivity steps at a crossover.
+- Save the curves writes them to a CSV file.
+- The 2D and 3D solves now also work out the sound behind the speaker, above and below it.
+- Correction: the Crossover menu could list General and Graphics card twice.
+
+## v0.448 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the transmission line graph runs to 1 kHz instead of 400 Hz, like the sealed and ported graphs, so the 1D line sits beside the 2D and 3D solve all the way.
+- It has the baffle step curve that sealed and ported graphs already had, for a woofer on the front.
+- The curve turns dashed where sound starts to travel across the line as well as along it. Above that, use the 2D or 3D solve.
+- A solved line or open baffle no longer shows the colour key of the 1D graph above it, and Speaker type reads Flared port when one is open instead of being blank.
+
+## v0.447 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the flared port in 3D Print now solves in 2D and 3D, the last design that had 1D only. The port is solved as it will be printed, with its walls, flares and inner end, in a box of your volume. It shows the tuning the port really gives, offers the setting that puts it on the frequency you asked for, and marks the note the port makes as a pipe.
+- Flared ports are cut to a better length: the air each flare carries now comes from the solver. The old formula made them tune about 2 to 5 % low. If you have printed one already, expect that.
+- The wall of a flared port is as thick at its inner lip as everywhere else. It used to thin out to nothing there.
+- The 1D graph of a flared port includes the loss as the sound wraps round the box, like every other design. It read 3 to 6 dB high in the bass.
+- Every 2D and 3D solve is more exact: the air that moves with a cone or a port outside the box read up to 10 % low, and very deep bass could show a load with the wrong sign.
+
+## v0.446 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: a tweeter no longer gets a chamber of its own unless you ask for one. Duplicating a woofer used to leave the box too short for all the drivers, and the app then put the tweeter in a small sealed space on top. The box now grows taller and narrower or shallower instead, at the same net volume, so every driver sits on the front of one chamber. If the volume is really too small for the drivers, a note says so and offers the smallest volume that fits. The view also zooms out sooner when the model grows.
+- Settings step: a new General section holds Units and Theme, which were buttons in the header. The two switches that only change what the graph draws (Show baffle step and edge diffraction, Show tolerance band) moved to Display, and the transmission line's cell size and extra lining resistance moved to a Solver section.
+- The LSD menu: Settings, under AI assistant, is now AI Settings, so it is not mistaken for the Settings step.
+
+## v0.445 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: bug sweep of the solvers, with random settings on every design tab.
+- Correction: SOLVE on the tapped horn stopped with "The solve did not settle" in v0.442 to v0.444. It works again, and a check now covers it.
+- The transmission line is solved to 1 kHz and an open baffle in 3D as far as its panels allow, up to 2 kHz; both stopped at 400 Hz. Their graphs follow, and say what each curve is.
+- The solver bar no longer says "Design changed" when only the front to 20 kHz is still to do, and shows how high electrostatic and planar panels are really solved.
+
+## v0.444 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the transmission line in 2D and 3D reads your Stuffing settings, including less fill towards the mouth. Before, the solver left the fibre out and asked for a lining resistance by hand.
+- It is solved on the folded-air grid of the tapped horn, joined both ways to the driver and to the air round the real cabinet, and takes a few seconds instead of up to a few minutes. An MLTL mouth and the width of a round or narrow mouth count too.
+- With or without fibre it agrees with the 1D line within about 1 dB below the first dip, and with the older slice solver. Every design tab now has its 2D and 3D solve on the solver core.
+- The solver notes in Maths and Guide are rewritten to match, and an outdated line about open baffles on the solver bar is gone.
+- On a graphics card a box in 3D goes to 20 kHz where the panels allow it, and nothing is shown past the frequency where they are too coarse.
+
+## v0.443 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: sealed and ported boxes in 2D and 3D use the new boundary solver: every woofer and port, round or slot, is in its real place and on its real panel (the old one put them at fixed heights on the front), the inside is solved to 2.2 kHz instead of 400 Hz, and the outside as far as the panels allow, about 7 kHz without a graphics card.
+- The graph shows all the bass together, the sound straight ahead with the box edges in it, and the 1D curve behind. Delay, phase, impedance, cone travel and port speed come from the same solve.
+- 3D still solves the front of every driver to 20 kHz after the box, and the off-axis map shows that when it is there. This had stopped working for passive radiators in v0.442.
+
+## v0.442 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: a ported box with a passive radiator solves in 2D and 3D, inside and outside, with the woofer and the radiators on the panels where they sit. The graph shows all the bass together, the sound straight ahead with the box edges in it, and the 1D curve behind. The crossover now sees the radiator as it is, with its notch below the tuning.
+- Correction: the 1D baffle step and edge estimate, used by boxes, printed boxes and the crossover, read 1 to 2 dB high from 100 to 400 Hz and rippled too much in the treble. It now follows the 3D solve within about 1 dB.
+- Correction: the air shut inside a box, solved in 2D or 3D, came out about 4 % too stiff at 30 Hz and more below. It now matches the exact formula to about 1 %.
+- The automatic crossover fit also works on the worst peak to dip of the sum: in the starting box a 4-way goes from 6.0 to under 5 dB, a 3-way from 3.6 to 2.7 dB.
+
+## v0.441 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: open baffles, electrostatics and open-back planars now have a 2D solve as well as 3D: a round baffle or panel with the same bass path, solved in about a second. It stays within about 2 dB of 3D up to 400 Hz.
+- Beta: closed-back planars solve in 2D and 3D.
+- Correction: a closed-back planar now has a chamber depth, and the air shut in behind the film is in the resonance and the curve. Before, the chamber was left out, so the bass shown was much too deep.
+- Correction: the 1D level of electrostatic and planar panels now follows the air load at every frequency and allows for the size of the panel at 1 m. It stays within about 3 dB of the solved curves; the treble was up to 10 dB off.
+
+## v0.440 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the multi-entry horn solves in 2D and 3D. 3D uses the real pyramid in its cabinet, with the throat and every port in its place on the walls; 2D is a round horn with the same areas. The bands, delays, level match and ripple are then worked out from the solve, with the 1D sum behind them as a dashed line.
+- Beta: after a solve you can change crossovers, delays, chambers and drivers and see the result at once. Only a change to the horn, the cabinet or the ports needs a new solve.
+- Beta: the solved beamwidth replaces the simple one on the graph, and the off-axis map shows all bands together.
+
+## v0.439 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the tapped horn solves in 2D and 3D. The folded air is solved as drawn, with every sloped panel and the driver in its place, on all four graph views (response, max SPL, excursion, impedance). The SS15 stays with its Hornresp curve from 25 to 130 Hz.
+- Beta: 3D adds the waves across the width and the cabinet standing on the floor, and gives the off-axis map. The solved horn feeds the crossover.
+
+## v0.438 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: horns and waveguides on 3D Print now solve in 2D and 3D, to 20 kHz: throat loading, response with a compression driver, beam width and the off-axis map. Round horns are solved as they are; the planar waveguide is solved on its real rectangular shape in 3D.
+- Beta: printed boxes, spheres, eggs, capsules and the spiral line now solve in 2D and 3D, inside and outside at once, with the driver between them. The result feeds the crossover.
+- Solver core: checks that take a while run on other processor cores, so the page does not wait for them.
+
+## v0.437 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: a solver core. Every design is written down once, in one form, and the solvers read that copy; none can change your design. Every answer comes back in one form and is checked before it is used.
+- Beta: the crossover now sees the woofer in its real box. Before, only a sealed box counted: a woofer in a ported box, a line, an open baffle or a printed box was treated as if it had no box at all, so its impedance peaks and bass were wrong in the crossover. A fresh 2D or 3D solve feeds the crossover too.
+- Beta: the 2D and 3D solve of a ported box is corrected. The new checks showed it up to 2.4 dB low around the tuning, with the tuning about 2 Hz low: the port was given far too much loss and the air at its inner end was counted twice. It now follows the exact answer within about half a dB, and it reads the leakage Ql.
+- Beta: a new startup screen, a ripple spreading over a pond.
+- Beta: Build from (Sheets or 3D Print) has a cell of its own above Material, as a full-width switch.
+- Beta: Solvers, on the solver bar, lists 1D, 2D and 3D for every design as verified, estimate or not modelled, with the known-answer checks behind it.
+- Beta: the Room graph shows the bass of a transmission line too, and uses a fresh 2D or 3D solve when there is one.
+
+## v0.436 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: running the checks in the Test window leaves your open design exactly as it was: the bands, the box, the horn, the view and what is saved. Before, a 2-way could come back drawn as a 1-way and a horn could lose its port sizes.
+
+## v0.435 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: 2D edit draws the dividers of a box whose drivers have chambers of their own, and only the woofer's chamber sets the box volume and tuning. Before, the first change made in 2D edit counted every chamber, so a 3-way grew and its tuning dropped.
+- Beta: in a 4-way, 2D edit keeps the midrange and the upper midrange apart; it used to move the midrange halfway to the upper one.
+- Beta: opening the app with a saved design that has several drivers in one band no longer draws a second arrow over the driver name on the copied rows.
+- The reason shown when you tap a faded driver button lines up with the rest of the row.
+
+## v0.434 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: a round port can sit on the front, a side or the back (Port, Port panel), at a height and sideways place you can type. The 3D model, box size, checks, cut list and DXF all put the hole on that panel. A port on the back keeps clear of the terminals by itself.
+- Beta: a port drawn in 2D edit that leaves through a side or the back now sets the design too, so its hole is cut in the right panel. Before, the cut list and DXF still showed it on the front.
+
+## v0.433 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the size tags on the 3D model no longer sit on top of each other. They step aside as you turn the model, box sizes keep their place first, and a short line joins a moved tag to its spot.
+
+## v0.432 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: 3D solve for electrostatic and open-back planar panels: the film moves against the real air load on both sides, frame included, and the result is drawn over the 1D estimate.
+- Their 1D bass was 10 to 20 dB too loud and the resonance too low. Both now use the published air load of a flat plate.
+- Fixed: a port flange above 0 on Ported stopped the 3D model; 2D edit with no drivers logged an error.
+
+## v0.431 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the 3D open baffle solve now sees the real baffle: its shape, wings, base and a driver set off centre. Before, it solved a plain 40 mm slab in coarse panels and read high.
+- The 1D and 3D curves now agree within half a dB in the deep bass.
+- The bass level of open baffles was 0.5 to 1 dB high; moving flat plates now match the published values within 1 %.
+
+## v0.430 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: a new open baffle starts from a real layout: tweeter at seated ear height, the top 90 mm above it, width 0.618 of the height, side wings and a base.
+- Start from a real layout (Baffle section) does the same for your own drivers and puts the woofers low in a 3 or 4-way.
+- Open baffle: a woofer placed by hand now changes the response, and Optimise deepens the wings before it widens the baffle.
+- Crossover: filter and frequency are set only on each driver's Xover row; the Crossover section no longer repeats them.
+
+## v0.429 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Tapped horn, a new speaker type: response, max SPL, excursion and impedance, a 3D box with the air path, cut list, Sheets and DXF.
+- It has the SS15 box and a one-fold box of your own, which it can size for a driver.
+- Checked against two published SS15 Hornresp results: within 0.1 dB up to 130 Hz with the same inputs. Both SS15 versions are in the Library.
+
+## v0.428 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: nested DXF for CNC (Sheets on any cut list): panels in their real shapes, a layer per operation in cutting order, dogbones, holding tabs, labels, grain and offcuts.
+- Sheets shows the holes, the cut length, the cutting time and the piece left over; each sheet has its own DXF button.
+- The panel DXF draws sloped sides, trapezoids, round corners, braces and horn walls as they are, not as rectangles.
+
+## v0.427 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: enter a crossover as built (Crossover step): type the real coils, capacitors and resistors of each band, used exactly as typed.
+- Beta: compare it with a REW or DATS sweep of the finished speaker: the graph shows both and says where they differ most.
+- Library: the House Party Speaker now carries the crossover that was built.
+
+## v0.426 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the link button joins drivers: tap the numbered boxes, press Link, then pick parallel, series, series-parallel or baffle step (.5). A coloured dot beside the name marks each set; tap it to change or unlink.
+- Beta: the .5 driver is now a low-pass and nothing else, 1st or 2nd order, at the baffle step worked out from the front. It has its own row and follows the box width.
+- Beta: series-parallel wiring for four drivers.
+- Beta: separate amp channel for a band: its own amp and branch in the drawing, and left out of the main amp load.
+
+## v0.425 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the last step on the left strip is now called Settings. It holds Display and a new Graphics card section.
+- Beta: Graphics card finds your card, shows its name, tests its speed and accuracy, and has a switch to use it, a Fastest or Low power choice and a Look again button.
+- Beta: a 3D solve now goes on to 20 kHz. Each driver on the front is solved with the real baffle, edges and roundover, on the graphics card when there is one and on the processor (to a lower top frequency) when there is not.
+- The crossover and the box response use that result instead of the quick edge estimate while the front stays as it was solved.
+- New Off-axis map: the level at every angle, side to side and up and down, with all the drivers through their crossover.
+
+## v0.424 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Duplicate works on every driver row (Sealed, Ported and Open Baffle). It adds a copy in its own row below, up to 4 per band: on the baffle, in the box size, in the cut list and in the crossover.
+- Each copy gets its own copy of the filter, wired in parallel at the amplifier, so the drawing board shows one branch per driver and the parts list counts them all.
+- Series and Parallel now work on every band with two or more drivers: they put the drivers on one shared filter. Press the lit button again for separate filters.
+- Copies share the settings of the first driver in the band: change one and they all change.
+- Fixed: with several woofers on one filter, the crossover used one woofer's inductance; it now scales with the wiring.
+
+## v0.423 — 2026-12-22
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: every driver row has one row of buttons under Xover: remove, duplicate, link, series, parallel, series-parallel, separate amp channel and the move handle. Remove, series, parallel and move work now; the faded ones are not built yet and say so when tapped.
+- Driver name and Xover value are centred.
+- The early duplicate button in the title line is gone.
+
+## v0.422 — 2026-12-22
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: slot ports in 2D edit. A Ported design with a slot port now opens on the drawing board with its slot, any drawn port can be switched between Round and Slot, and the slot height, width and length set the design and its tuning live. The 3D model shows the drawn box with the slot, its shelf and, when it is narrower than the box, its side wall.
+- Beta: a drawn round port can leave through the left or right side panel (Exit, in the port settings). The 3D model shows it there.
+- The mouth of every drawn port shows on the outside of the 3D model. The drawing board cut list has the slot shelf.
+- Roadmap: the idea to browse loudspeakerdatabase.com inside the Library is dropped. Opening its search in your browser and pasting a driver page back still works.
+
+## v0.421 — 2026-12-19
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Driver rows: a small duplicate button in the title line of a woofer row adds one more identical driver (up to 4); the × on a woofer row of several drivers takes one away first.
+- Beta: Box corners drawn in 2D edit are cut to their joints in 3D (a mitre where two walls meet, a butt where a shelf meets a wall), so the corners no longer double up.
+- Open baffle: the bottom plate is as deep as the wings, so the wings always stand on it, with angled wings too.
+- Open baffle: the tweeter sits at seated ear height (1050 mm) by default, with the baffle 1300 mm tall; it stays there when the bands change until you set the height yourself.
+- Open baffle: the Tweeter waveguide row is gone unless the design already uses one.
+- Several identical woofers show on the woofer row as 4 × name, so the menu agrees with the model.
+- The app always opens with the Type settings open and the graphs open.
+- Sealed and Ported: a compression driver can sit at the back of a horn on top of the box (Tweeter, Compression driver on a horn), flush with the front. The House Party systems use it, with the window braces and a 400 x 300 x 800 mm box shape.
+
 ## v0.420 — 2026-12-19
 
 Requested by Dean Hawes · built by Claude (Anthropic)
