@@ -2,6 +2,23 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.457 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Transmission line, Beta: a line made short is now kept tall enough for every driver on its front, so the tweeter no longer lands on the woofer. Checks also warns when positions set by hand overlap, with a button that spaces the drivers apart.
+- OPTIMISE on a multi-entry horn no longer stops with an error when the solver is on 2D or 3D.
+
+## v0.456 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Polar views, Beta: the off-axis window shows maps to the full half turn each way with contour lines, a polar chart at any frequency, and a balloon of the sound in every direction that you can turn. Keep a design to compare it with the next one.
+- The balloon also shows on the 3D model, and as a polar curve in the 2D drawing. Its switch is beside the view buttons and in Settings, Display, with a transparency slider.
+- 3D solves now work out the sound between the two planes too, not only side to side and up and down.
+- Off-axis sweeps, Beta: Measure can take a set of angles, and files from REW, ARTA or VituixCAD are sorted by their names. The maps, balloon and report then show the real speaker.
+- Crossover, Beta: Fit for the room too. The parts are chosen for the listening window and the sound in the room as well as straight ahead, from the 3D solve or your sweeps.
+
 ## v0.455 — 2026-12-23
 
 Requested by Dean Hawes · built by Claude (Anthropic)
