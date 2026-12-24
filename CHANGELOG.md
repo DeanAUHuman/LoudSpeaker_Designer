@@ -2,6 +2,241 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.483 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Sealed and ported boxes of 45 L and more still showed false peaks when solved in 3D. The solved frequencies are now placed by how many resonances the box has room for, all on one mesh, and every peak that is drawn is solved itself. An 80 L box follows a direct solve within 0.1 dB. The solve takes longer: up to a minute for a very large box.
+- In a very large box the air inside is solved up to the pitch where its resonances run into each other, and the note under the graph says where that is.
+- Ported boxes of 200 L and more were refused in 3D since v0.482, because a few extra points had not settled. They are drawn again.
+
+## v0.482 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Sealed and ported boxes solved in 2D and 3D: above 250 Hz the curve showed false peaks and dips, up to 25 dB, because the sharp resonances inside the box were joined up with straight lines between the solved frequencies. They now follow a dense solve within 1 dB. The solve takes a few seconds longer.
+- Multi-entry horn: a rear port that tapers in width and height at once came out too long, 632 mm where 584 is right. Compare your list if you used one.
+- Multi-entry horn: the wall of the printed throat adapter was thinner than asked where the horn opens fast, 3 mm instead of 6. It is now that thick everywhere, square to the surface.
+- Multi-entry horn with a second flare: its boards asked for bevels up to 67°, which no saw can cut. All eight horn boards are now mitred, with no tilt over 45° in a normal horn, and Checks says when one is steeper.
+- Multi-entry horn: the boards of a wide second flare end flush with the sides of the box, so the box is no bigger than the mouth and its panels. It was up to 90 mm wider before.
+- Multi-entry horn: the compression driver can sit behind the start of the horn on a longer printed adapter, to make room for the woofers. The longer path is counted in the curves.
+- Multi-entry horn: a 36 dB per octave slope, LR6. With a coaxial driver, LR2 between the two diaphragms left a hole in the curve; one of them is now turned over, as that slope needs.
+- Multi-entry horn: holes in the 3D model go square through the board, and the cut list names the throat adapter instead of the plate when there is one.
+- Multi-entry horn: a driver that only just reaches into the boards of the second flare is now caught too.
+
+## v0.481 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Multi-entry horn: a second, wider flare at the mouth, with its boards in the cut list, DXF, sheets and 3D model, handles in 2D edit, and in the 2D and 3D solves. Checks says when a driver runs into it.
+- Multi-entry horn: a coaxial compression driver, two diaphragms behind one exit with their own crossover, and the delay between them worked out.
+- Multi-entry horn: a vented rear box now has real ports, straight or tapered. The app gives their length and boards. Its bass comes from the driver's own data instead of a fixed curve, so a vented design changes a little.
+- Multi-entry horn: a printed throat adapter from the round exit to the horn, with bolt holes, saved as an STL. The boards then start where it ends.
+- Multi-entry horn: a design opened or changed while the drivers were still being placed was overwritten by the old one when the search finished. It now stays as you set it.
+- Multi-entry horn: number boxes and buttons in the Horn, Mids, Woofers and Crossover sections ran off the right side of the menu. They now fit.
+
+## v0.480 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Checked against real Hornresp runs, five things were put right. A long slot port now rings like the pipe it is: the graph and the 1D solver show the bump and dip near its pipe note, and the tuning stays exactly where you set it.
+- Transmission line, back loaded horn and printed line: the free air behind the cone was counted as well as the air of the line itself. It is taken off once for each cone, and the 1D curve now follows Hornresp closely.
+- Sealed and ported boxes solved in 2D and 3D had the same fault inside the box, which put the resonance about 3% low.
+- Ported Maths and Guide say that the box leak is in the passive radiator curve too, and how to compare it with a program that has none.
+- Optimise can be pressed again straight after Stop. Before, a press just after stopping was lost.
+- New checks: the pointer reading on the off-axis map, the polar and the balloon must show a beam where it points.
+
+## v0.479 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Open baffle: the extra air a flat board makes the cone move was up to 40% too high, which put the resonance slightly too low. It now agrees with the exact answer for a cone in a round board of the same area to within a few percent, and a wider board always adds more.
+- The Solver status section was also listed, hidden, a second time in the Crossover and Room menus. It is listed once.
+- New checks: the off-axis map must draw a beam at the angle it points, and every section may appear only once in a menu.
+
+## v0.478 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The off-axis map is no longer a window of its own. In room, Directivity, Off-axis, Polar and Balloon are now switches beside every graph, next to Response and Delay, in the small graph and in the full-screen one.
+- In the full-screen graph In room and Directivity zoom, read out and export like any other curve, the maps read the level under the pointer, and the frequency slider, contour lines, compare and measured or solved tools sit with them. If nothing is solved yet, one button there solves it.
+- Full-screen graph: the mouse wheel scrolls through the graphs from anywhere on the screen that is not on a graph itself. On a graph it still zooms.
+- The Solvers window moved from under the settings to Settings, Solver status. It shows this design's 1D, 2D and 3D solvers, and a button opens the full list and its checks.
+- OPTIMISE feedback moved into the blue button. The arrow at its left end lists what was changed, with Undo, what is still to look at, with its fix buttons, and what this driver cannot do better. A dot on the arrow means a check needs a look. The Optimise step is off the left strip; All checks in the list opens it.
+- Fixed: at the very top frequency of the front solve (20 kHz) the curves jumped back to the estimate for one point.
+
+## v0.477 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Crossover: Short no longer throws the part away. The part stays on the drawing, greyed out with a wire around it. Tap it and press Enable to bring it back exactly as it was.
+- A part that runs across the driver to ground, such as a parallel capacitor, a Zobel or a pad resistor, has Switch off instead, because shorting it would short the amp. It is greyed out and Enable brings it back the same way.
+- Shorted and switched-off parts are left out of the graphs, the solvers, the parts list and the build pack, a note says which ones they are, and they are kept when the design is saved. They work in a crossover typed in as built too.
+- The baffle-step note said its coil and resistor were not in the graph. They are, and it says so now.
+
+## v0.476 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Open baffle: the air that a baffle, its wings and its plate make the cone move is now counted. It lowers the resonance and raises Qts a little. The Goldwood example lands on the 28 Hz that Martin King measured in his frame, where it said 30 Hz before.
+- A slot port that would need no length at all is marked in the list as one that cannot be built, as Checks already said.
+- The check for a multi-entry horn drawn without drivers now looks at the compression driver, the mids and the woofers one by one.
+
+## v0.475 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Slot ports are worked out from their real shape. A slot along the floor of the box was treated as a round port of the same area, which read the tuning too high: 44.6 Hz for the first House Party port, where the DATS sweep says 42.7 Hz. The new sum gives 43.0 Hz. It uses the box around the inner end and the floor under the outer end, with a new setting for a box on a stand. A slot for a given tuning comes out shorter than before, so check your list before you cut.
+- Open baffle: when a driver has no Vas or Re entered, Checks now says so and names the estimate it uses. Before, those values were quietly borrowed from another driver. The Goldwood example has the maker's values.
+- New checks for faults that used to slip through: a multi-entry horn drawn without its drivers, a restart that opens the example instead of your design, and a model that opens facing the wrong way.
+
+## v0.474 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Release gates: five new checks run on every speaker type with every version. They open damaged and old saves, prove that no setting changes your driver and that looking changes nothing, build random designs and refuse the impossible ones, and compare every list and STL with the 3D model.
+- Found by those gates and fixed: binding posts could sit under a woofer on the back, so they now move clear. A side driver too wide for the box, cut-outs that overlap and a slot port longer than the box are now faults with a button, not hints. A front-to-back brace is left out when the box is too shallow for it. The sealed chamber of a planar panel was missing from the list and the model.
+- Multi-entry horn: a woofer could reach through the front of a short horn without a word. Auto now avoids it, and Checks says so when you place it there yourself.
+- 2D edit: a printed shape too small for its driver shows its outline and handles instead of an empty board, a folded or tapped horn that does not fold has a Make it fit button, and two handles no longer sit on top of each other.
+- Start here no longer brings a driver of its own: the bookshelf and subwoofer choices used to swap yours for a typical one. Your driver now goes along to every choice.
+- Saves with wild numbers, such as a horn with a billion lanes, are held to sensible limits, so they cannot hang the page.
+
+## v0.473 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. 2D edit now works on every speaker type. Folded and tapped horns, multi-entry horns, 3D printed shapes, electrostatic and planar panels open as a real section with handles: pull the mouth, throat, length, chamber or driver and the horn, cut list, graph and 3D model follow. A pull stops where the shape could no longer be built and says why. Sizes can also be typed, and the arrow keys move a handle.
+- Match the subs: straight after a match the window could say that the subs and mains work against each other. In some rooms the other polarity is louder round the crossover but the bass as a whole is less even; it now says that, with the numbers.
+- 2D edit on a box: the note about an open drawing no longer squeezes into a narrow column on a phone.
+
+## v0.472 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Multi-entry horn: the entry holes of one driver could overlap, in all three presets. Holes now keep 3 mm between them, and Auto picks a layout that does.
+- Multi-entry horn: the enclosure is wide and deep enough for the drivers. When that is wider than the mouth there is a front frame round it, in the model, the list, the DXF and the sheets.
+- Multi-entry horn: the horn panels are listed and drawn with the length their bevelled ends need. The DXF always has the enclosure, also when it is hidden in the view.
+- 3D print: a horn's throat flange has the driver's screw holes and is large enough for them. Set the number, the circle and the hole under Cut-outs.
+- 3D print: STL files no longer have repeated corners or flat triangles where a shape was cut into parts. The planar waveguide counts all its parts.
+- The app opens where you left off, with your own drivers. Before, every reload put the example design back over yours. You can still choose a design to open on under Library, Systems.
+- Something you remove stays removed after a reload, and the driver order follows you to another device. Damaged saved values are left out instead of stopping the page.
+- Choosing another number of bands is one undo step.
+- 2D edit: deleting a driver, or undoing one, takes it out of the design too, and redo brings it back. Tapping a driver picks the driver, not the wall under it. Drivers that overlap and a box that is not closed are shown in amber.
+
+## v0.471 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Folded horn: the graph after a solve in 2D, or in 3D at a wall or in a corner, was 30 to 55 dB too loud. The count of mirror images was overwritten by the count of cells. OPTIMISE and Match the subs used that level too.
+- Combination horn: in the 2D and 3D solve, air leaked from the chamber into the front horn when the cells fell badly. Choosing Both on a horn it cannot fit now sizes the horn.
+- Transmission line with 2 or 4 folds: the last turn sat beside the mouth, so the last lane was a dead end. The turns are now the other way round.
+- Transmission line: a base mouth is in the cut list, DXF and sheets, the return floor no longer covers half the last lane, and the sides of a leaning line are cut as they are built.
+- Ported box: the box grows by the room the port takes. Slot ports: the shelf is the right length, the side can be glued, and splayed and rounded boxes get a slot that fits.
+- Sloped, splayed and rounded boxes: every hole in the front is where the model shows it. Ports, radiators and pockets that do not fit are named in the notes.
+- 2.5 and 3.5-way ported boxes: the port no longer runs into the bass woofer.
+- Open baffle: two or more woofers get a crossover for all of them, the bottom plate fits between angled wings, and the wings of a leaning baffle have a sloping foot.
+- Electrostatic and planar: the frames are cut with their windows.
+- Folded horn: steep panels are long enough for their cut ends, and a throat under 25 mm is refused for back loading too.
+- Build pack, Copy and CSV: right headings, one column each, and the notes with every hole's size and centre.
+
+## v0.470 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. 2D edit no longer opens an old drawing on a design it does not belong to. The board used to open whatever was last saved in the browser, even with two sets of drivers and a side missing.
+- 2D edit: an earlier drawing that no longer matches is set aside, and Old drawing brings it back.
+- Horns and waveguides: the throat is never smaller than the cone, dome or exit behind it. Pick a bigger driver and the whole horn grows with it.
+- Horns: a tweeter or compression driver can be picked for a 1-way horn, and the woofer of your boxes stays as it was.
+
+## v0.469 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Your driver stays yours, Beta. The folded and tapped horns now take the driver you are using instead of showing the SS15 one, and a horn nobody has sized yet is sized for it. A planar waveguide no longer names a tweeter you did not pick, and says so when your tweeter is not a planar.
+- Every 3D view opens at an angle on the front, or on the mouth of a horn, and the horns and waveguides now show the driver at the throat. Reset and built-in designs keep your driver. Leaving a horn for a box goes back to sheet material.
+- Flat-panel horn (Horn / waveguide, Geometry): a rectangular horn from sloped boards, with bevels, cut sheets and DXF, solved in 1D, 2D and 3D.
+- Combination horn, Beta: on the Folded horn, Driver plays has a third choice, Both. A short horn in front of the cone carries the mids and the folded horn behind it fills in the bass. You set the front horn's length, throat and mouth. The 3D view, cut list, cut sheets, Hornresp values, sizing and Optimise all know it, and it solves in 1D, 2D and 3D. No such box has been built and measured against it yet.
+- Build pack and Compare: a 2.5 or 3.5-way buys every woofer, panels too big for the sheet are named, a design that does not work says not to build from it, and the transmission line bass figure is right.
+- Folded horn: the values for Hornresp are one piece per lane with the closed end in it, so Hornresp follows the app's curve within 1 to 2 dB on average.
+
+## v0.468 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Fixes for the new parts, Beta. Match the subs: a tapped or front-loaded folded horn as the sub now has its true timing, so the advice on delay and polarity is right.
+- Folded horn: the chamber of a back-loaded horn counts as the duct it is, which moves the bass closer to the 2D solve. Size the horn searches further, and says how large the box must be when nothing fits. The note about the shape counts the lanes only.
+- Measured files that stop short, start late or hold no phase no longer upset a crossover fit, passive or active. Decimal commas are read.
+- Cut sheets: labels no longer print on top of each other, and the Build pack warns when two openings run into each other.
+
+## v0.467 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Compare with REW, Beta (in Measure): open a text export or an impulse response from REW and see both curves, the difference between them, whether they agree, and what usually causes a difference. Your own sweep can be saved for REW to work out as well. Impedance files too.
+- Fixed: large REW text files lost everything above about 1.5 kHz when they were added.
+
+## v0.466 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Active crossover (DSP). Filters, levels, delays and PEQs fitted to your drivers for miniDSP or Equalizer APO, with a FIR correction file for the Flex Eight. Switch it on in the Crossover step.
+
+## v0.465 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Match the subs, Beta (Room, Seats and subwoofers): finds the crossover, delay, level and polarity that join your subs to the main speakers best at the seats, from the Room tab in 1D or 3D or from your own sweeps.
+- How much do real parts vary, Beta: builds the design 200 times with real driver, box and crossover tolerances, shows where nine in ten land, how far left and right may differ, and which part is worth buying closer.
+
+## v0.464 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Build pack, one printable file with the shopping list, the wiring picture and the cut sheets. Compare designs, two or three saved designs side by side with volume, bass depth, loudest level and cost. Both are in the LSD menu.
+- Fixed: the transmission line cut list, sheets and DXF gave the lane dividers the full inside height. Each divider now has its own row and its real height. If you cut dividers from an earlier version, check them.
+- Fixed: driver values fitted to an impedance sweep that starts at 5 to 10 Hz had Re and Qes too high for drivers with Fs above about 40 Hz.
+- Fixed: Optimise on a 2D or 3D solve of a printed box with a port changed nothing. It now moves the port tuning, or the line length.
+- The 1D model of the one-fold tapped horn uses the new corner formula and follows its 2D solve more closely.
+
+## v0.463 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: Folded horn, a new speaker type. Type in a horn or let the app size one for your driver, lowest note, box size and place in the room, and it is folded into a box of 1 to 5 lanes. Front loaded or back loaded.
+- It draws the box with the air path and gives a cut list with every panel angle, Sheets, DXF and values for Hornresp.
+- Solved in 1D, 2D and 3D on the solver core. The 1D solver has an exact formula for sharp corners, so it stays close to the 2D solve of the folds as drawn.
+
+## v0.462 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Measure, Beta: Step by step guides you from the microphone to a fitted crossover, then compares the finished speaker with its design.
+
+## v0.461 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Measure impedance, Beta: a driver's Re, Fs, Q and Le from your sound card and one resistor, and Vas, moving mass and motor strength with added mass or a small box. The values go to the Library or the crossover.
+- Measure impedance also reads the tuning of a finished box and the true value of coils, capacitors and resistors.
+
+## v0.460 — 2026-12-24
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Off-axis files, Beta: angles are now read from ARTA and VituixCAD names such as woofer_hor_deg+30.frd and from CLIO names, "on axis" counts as 0 degrees, and a version number such as v2 is no longer taken for vertical.
+
+## v0.459 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Correction, Beta: the loudest clean level of a box with a passive radiator now also stops where the radiator reaches its own travel limit. It read about 1.5 dB too loud near the tuning.
+
+## v0.458 — 2026-12-23
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- 3D front solve, Beta: deep boxes and long transmission lines no longer end with "the solve did not settle". The solver takes more steps where the sound is hard to work out, and if only the very highest frequencies miss, it keeps the rest.
+
 ## v0.457 — 2026-12-23
 
 Requested by Dean Hawes · built by Claude (Anthropic)

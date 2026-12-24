@@ -9,7 +9,8 @@ M.MEH_PRESETS.forEach((p,i)=>{const r=M.mehSolve(P(i));ok(r.rows.every(x=>[x.sum
 const d=M.computeMEH(P(1)); ok(Math.abs(d.fpcH-437)<35,'H pattern '+d.fpcH);
 const fExt=25.3e6/(86*(41*25.4)); ok(Math.abs(fExt-310)/310<0.12,'ext H '+fExt);
 // 3 mouth matches 26.5x11.25in external
-ok(Math.abs(d.cabinet.w-721)<5 && Math.abs(d.cabinet.h-319)<10,'cab '+d.cabinet.w+'x'+d.cabinet.h);
+// (since v0.472 the box itself may be larger than the mouth, to hold the drivers: mw, mh are the opening the horn fills)
+{const c=d.cabinet,w=c.mw+2*c.encT,h=c.mh+2*c.encT; ok(Math.abs(w-721)<5 && Math.abs(h-319)<10,'cab '+w+'x'+h); ok(c.w>=w-0.01 && c.h>=h-0.01,'box smaller than the mouth');}
 // 4 quarter-wave null formula vs diyAudio: path 100mm -> 857 Hz; 800Hz lambda/4 = 107mm
 {const s=P(0); s.cdPath=60; s.midZ=40; ok(Math.abs(M.computeMEH(s).mid.fNull-857.5)<1,'null');}
 // 5 moving mids away from throat worsens ripple monotonically-ish
