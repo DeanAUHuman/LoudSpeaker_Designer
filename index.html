@@ -1023,9 +1023,25 @@ body.ui-scrubbing, body.ui-scrubbing *{cursor:ew-resize !important;user-select:n
 #lsd-splash.out{opacity:0;visibility:hidden;pointer-events:none;}
 #lsd-splash[hidden]{display:none !important;}
 .spl-pond{width:210px;height:145px;display:block;color:var(--accent);}
+.spl-bar{width:210px;height:26px;display:block;margin-top:-10px;}
+.spl-art{position:relative;width:210px;}
+.spl-art canvas + canvas{margin-top:8px;}
+.spl-pre{position:absolute;inset:0;}
+#lsd-splash.live .spl-pre{display:none;}
+.spl-rings{position:relative;height:145px;}
+.spl-rings b{position:absolute;left:15px;top:30px;width:180px;height:86px;box-sizing:border-box;border:2px solid var(--accent);border-radius:50%;opacity:0;animation:spl-ring 2.4s linear infinite;}
+.spl-rings b:nth-child(2){animation-delay:.8s;} .spl-rings b:nth-child(3){animation-delay:1.6s;}
+@keyframes spl-ring{0%{transform:scale(.06);opacity:.9;}100%{transform:scale(1);opacity:0;}}
+.spl-track{position:absolute;left:10px;top:155px;width:190px;height:5px;overflow:hidden;background:color-mix(in srgb, var(--accent) 22%, transparent);}
+.spl-track u{display:block;height:100%;background:var(--accent);transform-origin:0 50%;animation:spl-fill 9s linear both;}
+@keyframes spl-fill{from{transform:scaleX(.02);}to{transform:scaleX(.23);}}
+.spl-num{position:absolute;left:0;right:0;top:164px;height:16px;overflow:hidden;text-align:center;font:500 12px/16px ui-monospace,monospace;}
+.spl-num span{display:block;animation:spl-count 9s steps(21) both;}
+.spl-num i{display:block;height:16px;font-style:normal;}
+@keyframes spl-count{to{transform:translateY(-336px);}}
 .spl-name{font:700 13px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;}
 .spl-ver{font:500 11.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--text-faint);margin-top:-12px;}
-@media (prefers-reduced-motion: reduce){ #lsd-splash{transition:none;} }
+@media (prefers-reduced-motion: reduce){ #lsd-splash{transition:none;} .spl-rings b{animation:none;} }
 /* ---- v3.87 the six-dot handle on each driver row, and the note of the drivers picked to match */
 .sidepane section.grp > .drv-acts{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid var(--sp-line);cursor:default;}
 section.grp.collapsed > .drv-acts{display:flex !important;}
@@ -1381,29 +1397,56 @@ body.ws[data-ws-step="checks"] .sidepane > .optbox .optbtn{font-size:16px;paddin
 </style>
 
 <div id="lsd-splash" role="status" aria-live="polite" aria-label="Loudspeaker Designer is loading">
-  <canvas class="spl-pond" id="spl-pond" width="420" height="290" aria-hidden="true"></canvas>
-  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.483 beta</div>
+  <div class="spl-art"><canvas class="spl-pond" id="spl-pond" width="420" height="290" aria-hidden="true"></canvas>
+  <canvas class="spl-bar" id="spl-bar" width="420" height="52" aria-hidden="true"></canvas>
+  <div class="spl-pre" aria-hidden="true"><div class="spl-rings"><b></b><b></b><b></b></div><div class="spl-track"><u></u></div><div class="spl-num"><span><i>2%</i><i>3%</i><i>4%</i><i>5%</i><i>6%</i><i>7%</i><i>8%</i><i>9%</i><i>10%</i><i>11%</i><i>12%</i><i>13%</i><i>14%</i><i>15%</i><i>16%</i><i>17%</i><i>18%</i><i>19%</i><i>20%</i><i>21%</i><i>22%</i><i>23%</i></span></div></div></div>
+  <div class="spl-name">Loudspeaker Designer</div><div class="spl-ver" id="spl-ver">v0.495 beta</div>
 </div>
 <script>document.documentElement.setAttribute('data-theme', 'dark');   /* v3.84 dark from the first frame (a saved light choice applies as the app loads) */
 
-/* v0.437 the startup ripple: a mesh of water with rings spreading from the middle. It stops as soon as the startup screen is gone, and stands still with reduced motion. */
-(function(){ var c = document.getElementById('spl-pond'), x = c && c.getContext('2d'); if(!x) return; var box = document.getElementById('lsd-splash'), W = c.width, H = c.height, NR = 24, NA = 40, col = getComputedStyle(c).color, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, n = 0;
+/* v0.437 the startup ripple: a mesh of water with rings spreading from the middle. It stops as soon as the startup screen is gone, and stands still with reduced motion.
+   v0.484 it is drawn in a background worker, so it keeps moving while the app is busy starting, with a progress bar under it. lsdPond holds everything it needs, because it is copied into the worker */
+function lsdPond(c, b, o, live, report){ var x = c.getContext('2d'), y = b.getContext('2d'), W = c.width, H = c.height, NR = 24, NA = 40, still = o.still, n = 0, P0 = { at:2, to:12, s:6, t0:null, shown:0 };
   function wave(r, t){ var T = t%6, env = 1/(1 + Math.exp((r - T*0.34)*22)), fade = T > 5 ? 6 - T : 1, soft = 1 - 0.55*Math.exp(-r*r*14); return (0.11*Math.sin(12*r - 6*T)*Math.exp(-1.3*r)*env*soft + 0.045*Math.exp(-r*r*30)*Math.cos(6*T))*fade; }
   function pt(i, j, t){ var r = i/NR*1.15, a = j/NA*2*Math.PI, gx = r*Math.cos(a), gy = r*Math.sin(a), h = wave(r, t), s = 1 + 0.18*gy; return [W/2 + gx*s*W*0.42, H/2 + (gy*0.52 - h*1.25)*s*W*0.42, h]; }
-  function frame(ms){ if(box.hidden || !box.isConnected) return; var t = still ? 2.6 : ms/1000 + 0.6, P = [], Q = [], i, j; x.clearRect(0, 0, W, H); for(i = 0; i <= NR; i++){ P.push([]); for(j = 0; j < NA; j++) P[i].push(pt(i, j, t)); }
+  function bar(ms){ if(P0.t0 === null) P0.t0 = ms; var want = P0.at >= 100 ? 100 : P0.at + (P0.to - P0.at)*(1 - Math.exp(-(ms - P0.t0)/1000/P0.s)); if(want > P0.shown) P0.shown = P0.at >= 100 ? Math.min(100, P0.shown + 9) : want;   // it never goes back, and it only reads 100 when the app is ready
+    var w = b.width - 40, v = P0.shown/100; y.clearRect(0, 0, b.width, b.height); y.globalAlpha = 0.22; y.fillStyle = o.col; y.fillRect(20, 4, w, 10); y.globalAlpha = 1; y.fillRect(20, 4, w*v, 10); y.fillStyle = o.text; y.font = '500 24px ui-monospace, monospace'; y.textAlign = 'center'; y.fillText(Math.floor(P0.shown) + '%', b.width/2, 46); }
+  function frame(ms){ if(!live()) return; var t = still ? 2.6 : ms/1000 + 0.6, P = [], Q = [], i, j; x.clearRect(0, 0, W, H); for(i = 0; i <= NR; i++){ P.push([]); for(j = 0; j < NA; j++) P[i].push(pt(i, j, t)); }
     for(i = 0; i < NR; i++) for(j = 0; j < NA; j++){ var k = (j + 1)%NA, q = [P[i][j], P[i+1][j], P[i+1][k], P[i][k]]; Q.push({ q:q, i:i, d:Math.sin((j + 0.5)/NA*2*Math.PI)*(i + 0.5), h:(q[0][2] + q[1][2])/2 }); }
-    Q.sort(function(a, b){ return a.d - b.d; }); x.fillStyle = x.strokeStyle = col; x.lineWidth = 1;
-    Q.forEach(function(o){ var q = o.q, e = o.i/NR < 0.7 ? 1 : Math.max(0.1, (1 - o.i/NR)/0.3), lift = Math.max(0, o.h)*4; x.beginPath(); x.moveTo(q[0][0], q[0][1]); for(var m = 1; m < 4; m++) x.lineTo(q[m][0], q[m][1]); x.closePath(); x.globalAlpha = Math.min(0.55, 0.12 + lift)*e; x.fill(); x.globalAlpha = Math.min(1, 0.45 + lift)*e; x.stroke(); });
-    x.globalAlpha = 1; c.dataset.n = ++n; if(!still) requestAnimationFrame(frame); }
-  requestAnimationFrame(frame); })();
-setTimeout(function(){ var s = document.getElementById('lsd-splash'); if(s && !s.dataset.done){ s.dataset.done = '1'; s.classList.add('out'); setTimeout(function(){ s.hidden = true; }, 450); } }, 12000);   /* v3.84 never left up if the app stalls */</script>
+    Q.sort(function(a, b){ return a.d - b.d; }); x.fillStyle = x.strokeStyle = o.col; x.lineWidth = 1;
+    Q.forEach(function(q0){ var q = q0.q, e = q0.i/NR < 0.7 ? 1 : Math.max(0.1, (1 - q0.i/NR)/0.3), lift = Math.max(0, q0.h)*4; x.beginPath(); x.moveTo(q[0][0], q[0][1]); for(var m = 1; m < 4; m++) x.lineTo(q[m][0], q[m][1]); x.closePath(); x.globalAlpha = Math.min(0.55, 0.12 + lift)*e; x.fill(); x.globalAlpha = Math.min(1, 0.45 + lift)*e; x.stroke(); });
+    x.globalAlpha = 1; bar(ms); n++; if(report && (n === 1 || n % 10 === 0)) report(n, n === 1 ? x.getImageData(0, 0, W, H).data.some(function(v){ return v > 0; }) : true);
+    if(!still) requestAnimationFrame(frame); else setTimeout(function(){ requestAnimationFrame(frame); }, 250); }   // still: the picture does not move, the bar does
+  requestAnimationFrame(frame);
+  return function(m){ P0.at = m.at; P0.to = m.to; P0.s = m.s; P0.t0 = null; }; }
+(function(){ var c = document.getElementById('spl-pond'), b = document.getElementById('spl-bar'), box = document.getElementById('lsd-splash'); if(!c || !b || !box) return;
+  var css = getComputedStyle(c), o = { col:css.color, text:getComputedStyle(box).color, still:!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) }, send = null, pct = 0, worker = null;
+  var live = function(){ return !box.hidden && box.isConnected; }, seen = function(n, lit){ if(n >= 20) requestAnimationFrame(function(){ box.classList.add('live'); }); c.dataset.n = n; if(lit) c.dataset.lit = '1'; };
+  try{ if(c.transferControlToOffscreen && window.Worker && window.requestAnimationFrame){
+      var src = 'var put=null;onmessage=function(e){var d=e.data;if(d.c){put=(' + lsdPond + ')(d.c,d.b,d.o,function(){return true;},function(n,lit){postMessage({n:n,lit:lit});});}else if(put)put(d);};';
+      var url = URL.createObjectURL(new Blob([src], { type:'text/javascript' })); worker = new Worker(url);
+      worker.onmessage = function(e){ seen(e.data.n, e.data.lit); }; var oc = c.transferControlToOffscreen(), ob = b.transferControlToOffscreen(); worker.postMessage({ c:oc, b:ob, o:o }, [oc, ob]); c.dataset.mode = 'worker'; send = function(m){ worker.postMessage(m); }; } }
+  catch(e){ worker = null; }
+  if(!send){ try{ var put = lsdPond(c, b, o, live, seen); c.dataset.mode = 'page'; send = put; }catch(e){ send = function(){}; } }
+  // at: where the bar is now. to: where it creeps while the next step runs. s: about how many seconds that step takes on a phone
+  window.lsdSplash = { at:function(at, to, s){ if(at < pct) return; pct = at; box.dataset.pct = at; try{ send({ at:at, to:to, s:s }); }catch(e){} },
+    done:function(){ if(box.dataset.done) return; this.at(100, 100, 1); box.dataset.done = '1'; setTimeout(function(){ box.classList.add('out'); setTimeout(function(){ box.hidden = true; if(worker){ worker.terminate(); worker = null; } }, 450); }, 350); } };
+})();
+/* v0.484 the startup screen stays until the app has settled: the page has loaded, the saved design has been read, and the app answers promptly again. It used to give up after 12 seconds, long before a phone had finished */
+(function(){ var S = function(){ return window.lsdSplash; }, loaded = 0, start = Date.now();
+  window.addEventListener('load', function(){ loaded = Date.now(); if(S()) S().at(84, 98, 4); var calm = 0, last = Date.now();
+    (function watch(){ setTimeout(function(){ var now = Date.now(), late = now - last - 200; last = now; calm = late < 300 ? calm + 1 : 0;
+      var ready = window.lsdBooted && (typeof lsdLS === 'undefined' || lsdLS.ready);
+      if((ready && calm >= 8) || now - loaded > 20000){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(S()) S().done(); }); }); return; } watch(); }, 200); })(); });
+  setTimeout(function(){ if(!loaded && S()) S().done(); }, 120000);   /* v3.84 never left up if the app stalls */
+})();</script>
 <div id="app">
   <header>
     <button class="roundbtn" id="side-toggle" title="Show / hide the controls" aria-label="Show or hide the controls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="8" cy="17" r="2" fill="var(--panel)"/></svg></button>
     <div class="hbrand">
       <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10v4h3l5 4V6L6 10H3z" fill="var(--accent)"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
-        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.483<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.483<span class="bn-beta">beta</span></span></span>
+        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.495<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.495<span class="bn-beta">beta</span></span></span>
         <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
       </button>
       <div class="hmenu" id="hm-menu" role="menu" hidden>
@@ -2382,7 +2425,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '0.483';
+const APP_VERSION = '0.495';
 const APP_KEY = 'lsd-app';
 // v0.472 is this the very first start? Then the app opens on its own example. After that it opens where you left off
 var LSD_KEYS = ['lsd-spk', 'lsd-ways', 'lsd-tl', 'lsd-meh-design-v1'].concat(['sealed','ported','ob','th','fh','print','esl','planar','xo','room'].map(k=> 'lsd-gt-' + k));
@@ -2639,11 +2682,11 @@ function nestRows(){
     else if(tab==='meh'){ const geo = [], dM = computeMEH(meh); mehDxf(dM, geo); mehCutRows(dM).forEach((r, i)=>{ if(r.a > 0 && r.l > 0) out.push({ poly:geo[i] && geo[i].poly, win:geo[i] && geo[i].win, holes:geo[i] && geo[i].holes, name:r.part, qty:r.qty, w:Math.max(r.a, r.b||0), h:r.l, thk:+r.t, note:nestStrip(r.note) + (r.b && Math.abs(r.a - r.b) > 1 ? ` Trapezoid: ${Math.round(r.a)} mm at one end, ${Math.round(r.b)} mm at the other.` : '') }); }); }
     else if(GT[tab] && GT[tab].d && GT[tab].cut){ const t = GT[tab], s = t.s;
       t.cut(t.d, s).forEach(r=>{ if(typeof r.a==='number' && typeof r.b==='number' && typeof r.thk==='number' && r.a > 0 && r.b > 0){ const row = { name:r.part, qty:r.qty, w:r.a, h:r.b, thk:r.thk, note:nestStrip(r.note) }; if(r.holes) row.holes = r.holes; if(r.win) row.win = r.win; nestShape(row, tab, t.d, s); if(r.poly) row.poly = r.poly;
-        if((tab==='sealed' || tab==='ported') && /front/i.test(r.part) && /baffle/i.test(r.part)){ const L = mntBoxLayout(tab, t.d, s), c = s.clr || 0; row.holes = mntDxfHoles(L.front, c, r.a);   // v3.54 every cut-out, pocket and screw hole
+        if(!r.drawn && (tab==='sealed' || tab==='ported') && /front/i.test(r.part) && /baffle/i.test(r.part)){ const L = mntBoxLayout(tab, t.d, s), c = s.clr || 0; row.holes = mntDxfHoles(L.front, c, r.a);   // v3.54 every cut-out, pocket and screw hole
           if(/front \/ back/i.test(r.part)){ row.qty = 1; row.name = 'Front baffle'; out.push(row); out.push(Object.assign({}, row, { name:'Back panel', holes:mntDxfHoles(L.back, c, r.a), note:row.note })); return; } }
-        if((tab==='sealed' || tab==='ported') && /^2 · /.test(r.part) && /back/i.test(r.part)){ const L = mntBoxLayout(tab, t.d, s); row.holes = mntDxfHoles(L.back, s.clr || 0, r.a); }
+        if(!r.drawn && (tab==='sealed' || tab==='ported') && /^2 · /.test(r.part) && /back/i.test(r.part)){ const L = mntBoxLayout(tab, t.d, s); row.holes = mntDxfHoles(L.back, s.clr || 0, r.a); }
         if(tab==='ob' && /Baffle/.test(r.part)){ const L = mntObLayout(s, t.d); row.holes = mntDxfHoles(L.front, s.clr || 0, r.a); }
-        if((tab==='sealed' || tab==='ported') && /Side panel/.test(r.part)){ const L = mntBoxLayout(tab, t.d, s), c = s.clr || 0; if(L.left && (L.left.length || L.right.length)){ ['left', 'right'].forEach(F=>{ const q = Object.assign({}, row, { qty:1, name:F==='left' ? 'Left side' : 'Right side', holes:mntDxfHoles(L[F], c, r.a) }); nestShape(q, tab, t.d, s); out.push(q); }); return; } }   // v3.64
+        if(!r.drawn && (tab==='sealed' || tab==='ported') && /Side panel/.test(r.part)){ const L = mntBoxLayout(tab, t.d, s), c = s.clr || 0; if(L.left && (L.left.length || L.right.length)){ ['left', 'right'].forEach(F=>{ const q = Object.assign({}, row, { qty:1, name:F==='left' ? 'Left side' : 'Right side', holes:mntDxfHoles(L[F], c, r.a) }); nestShape(q, tab, t.d, s); out.push(q); }); return; } }   // v3.64
         out.push(row); } }); }
   }catch(e){ lsdLog('nest rows', e); }
   return out;
@@ -2687,6 +2730,7 @@ function nestDxf(list){ const D = dxfDoc(), used = {}, col = { 1:3, 2:4, 3:5, 4:
     O.slice().sort((a, b)=> a.l < b.l ? -1 : a.l > b.l ? 1 : 0).forEach(o=> o.P ? poly(o.P, o.l) : D.circ(ox + o.x, o.y, o.r, L(o.l)));
     if(NEST.labels) O.parts.forEach(p=>{ const t = [p.name + (p.flip ? ', OUTSIDE FACE DOWN' : ''), p.size], n = Math.max(...t.map(x=> x.length)), h = Math.max(3, Math.min(10, (p.w - 30)/(n*0.85)*(p.c ? 0.6 : 1))); t.forEach((x, i)=> D.text(ox + (p.c ? p.c[0] - n*h*0.42 : p.X + 15), (p.c ? p.c[1] - h : p.Y + 14) + (1 - i)*h*1.6, h, x, L('LABELS'))); });
     ox += sh.SW + 200; });
+  if(list.length) lsdWarnDxf(D, 0, list[0].sh.SH + 60, 16, L('LABELS'));
   const T = ['0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$INSUNITS','70','4','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LAYER','70',String(Object.keys(used).length)]; Object.keys(used).sort().forEach(l=> T.push('0','LAYER','2',l,'70','0','62',String(col[l[0]] || (l==='SHEET' ? 8 : 7)),'6','CONTINUOUS')); T.push('0','ENDTAB','0','ENDSEC');
   return T.join('\r\n') + '\r\n' + D.out(); }
 const nestList = R=>{ const o = []; R.groups.forEach(g=> g.pk.sheets.forEach(sh=> o.push({ sh, thk:g.thk, no:o.length + 1 }))); return o; };
@@ -2711,7 +2755,8 @@ function nestBuildSheets(){
   const page = (r, i)=>{ const sc = Math.min(240/r.w, 150/r.h), w = r.w*sc, h = r.h*sc;
     const used = [], num = v=> v.toFixed(1), put = (x, y, t, fs)=>{ const wd = t.length*fs*0.52; x = Math.max(wd/2 - 18, Math.min(w + 9 - wd/2, x)); while(used.some(q=> Math.abs(q.x - x) < (q.wd + wd)/2 + 1 && Math.abs(q.y - y) < (q.fs + fs)/2 + 0.3)) y += 0.6; used.push({ x, y, wd, fs }); return `<text x="${num(x)}" y="${num(y)}" font-size="${fs}" text-anchor="middle">${escH(t)}</text>`; };   // v0.468 every label takes the first free line
     const holes = (r.holes||[]).map(o=> o.rect ? `<rect x="${num((o.x - o.w/2)*sc)}" y="${num(h - (o.y + o.h/2)*sc)}" width="${num(o.w*sc)}" height="${num(o.h*sc)}" fill="none" stroke="#000" stroke-dasharray="3 2"/>` : `<circle cx="${num(o.x*sc)}" cy="${num(h - o.y*sc)}" r="${num(o.r*sc)}" fill="none" stroke="#000" stroke-width="${o.r*sc < 4 ? 0.4 : 1}"${o.r*sc < 4 ? '' : ' stroke-dasharray="3 2"'}/>`).join('') + (r.holes||[]).filter(o=> !o.rect).map(o=>{ const x = o.x*sc, y = h - o.y*sc, R = o.r*sc, l = String(o.label), at = `centre ${Math.round(o.x)} from left, ${Math.round(o.y)} from bottom`; return R > l.length*0.9 + 1 ? put(x, y + 1, l, 3.2) + put(x, y + R + 5, at, 3) : put(x, y + R + 4, `${l}: ${at}`, 3); }).join('');
-    return `<section class="pg"><h2>${i+1}. ${escH(r.name)} <small>× ${r.qty}, ${r.thk} mm ${escH((NEST_MATS[NEST.mat]||[''])[0])}</small></h2>
+    const warn = i ? [] : lsdCutWarn();
+    return `<section class="pg">${warn.length ? `<div class="warn" style="border:2px solid #b00;padding:4px 8px">${warn.map(w=> `<p style="margin:2px 0"><b>${escH(w)}</b></p>`).join('')}</div>` : ''}<h2>${i+1}. ${escH(r.name)} <small>× ${r.qty}, ${r.thk} mm ${escH((NEST_MATS[NEST.mat]||[''])[0])}</small></h2>
       <svg viewBox="-22 -14 ${w + 34} ${h + 30}" style="width:100%;height:150mm"><path d="${pthSvg(pthClean(r.poly || [[0, 0], [r.w, 0], [r.w, r.h], [0, r.h]]), sc, r.h)}" fill="#f6f6f6" stroke="#000" stroke-width=".5"/>${(r.win || []).map(P=> `<path d="${pthSvg(pthClean(P), sc, r.h)}" fill="#fff" stroke="#000" stroke-width=".4"/>`).join('')}${holes}
         <line x1="0" y1="-6" x2="${w.toFixed(1)}" y2="-6" stroke="#000" stroke-width=".3"/><text x="${(w/2).toFixed(1)}" y="-8" font-size="5" text-anchor="middle">${Math.round(r.w)} mm</text>
         <line x1="-8" y1="0" x2="-8" y2="${h.toFixed(1)}" stroke="#000" stroke-width=".3"/><text x="-10" y="${(h/2).toFixed(1)}" font-size="5" text-anchor="middle" transform="rotate(-90 -10 ${(h/2).toFixed(1)})">${Math.round(r.h)} mm</text></svg>
@@ -3720,7 +3765,7 @@ function animate(t){
     window.__cone.position.z = window.__coneBaseZ + breathe;
   }
   updateViewCube();
-  renderer.render(scene, camera);
+  if((window.__cone && !(APP.flags && APP.flags.calm)) || !window.lsdNeedDraw || lsdNeedDraw(renderer, scene, camera)) renderer.render(scene, camera);
 }
 
 // ---------------------------------------------------------------
@@ -6216,7 +6261,7 @@ function mehEnsureScene(){
   mGrid.material.transparent = true; mGrid.material.opacity = APP.gridOpacity; mGrid.material.depthWrite = false; mScene.add(mGrid);
   mGroup = new THREE.Group(); mScene.add(mGroup);
   window.addEventListener('resize', ()=>{ if(window.appTab==='meh') mehOnResize(); });
-  (function loop(){ requestAnimationFrame(loop); if(window.appTab!=='meh') return; mCtl.update(); mRen.render(mScene, mCam); })();
+  (function loop(){ requestAnimationFrame(loop); if(window.appTab!=='meh') return; mCtl.update(); if(!window.lsdNeedDraw || lsdNeedDraw(mRen, mScene, mCam)) mRen.render(mScene, mCam); })();
 }
 function mehOnResize(){
   if(!mRen) return;
@@ -6854,6 +6899,18 @@ function toolBtn(tools, label, fn, cls){ const b = document.createElement('butto
 
 // ---------------- CHANGELOG (newest first; add an entry with every release) ----------------
 const CHANGELOG = [
+  {v:'0.495',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Warnings about a reshaped box (a cut-out not listed, a port short of its wall) are now written on the DXF files, printed sheets and build pack. Panels that meet at a shallow bend are sized correctly.']},
+  {v:'0.494',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Fixed for reshaped boxes: side panels could lose a corner, a side port hole was cut too small, and moving the back panel could move a back port to the front. Passive radiator boxes now say when the 3D view and cut list do not follow your drawing.']},
+  {v:'0.493',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Fixed the cut list from a reshaped box: panels were one wall short, corner mitres ran the wrong way, side outlines were a little off, and some driver, port and terminal holes were missing or misplaced.']},
+  {v:'0.492',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. After you reshape a box in 2D edit, the cut list, DXF, cut sheets and build pack are made from your drawing, the same one the 3D model shows. Before, they still listed the plain box.']},
+  {v:'0.491',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Fixed one of the app\u2019s own checks, which failed or passed depending on which check ran before it. Nothing changes in your designs.']},
+  {v:'0.490',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. 2D edit and the 3D model now read the same numbers. A saved drawing keeps only what you drew differently; wall thickness, port and driver sizes always come from the design.']},
+  {v:'0.489',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Fixed: 2D edit drew a port longer than the box cut off at the back wall, and the next change there retuned the box to that short length. The port is now drawn at its real length, as in 3D.','Fixed: opening 2D edit and changing nothing no longer changes the design (box shape, size, tuning or driver positions).','A port that cannot fit in the box is now a red problem, and the top bar says Can\u2019t fit instead of Solved.']},
+  {v:'0.488',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Much less work is done while a screen is just sitting there.','Where a full update is slow, holding a slider moves only the 3D model; the figures follow when you let go.','The curve fit used by 2D and 3D solves runs in the background.']},
+  {v:'0.487',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. A screen you have already opened shows at once when you tap its tab; its figures catch up a moment later.','The 3D views are drawn only when something moves or changes, to save battery.','Solver status runs its checks one at a time, so the app answers while they run.']},
+  {v:'0.486',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Faster typing in the Library search: the list updates when you pause.','Faster crossover fitting after a change to the box: an edge estimate it asked for again and again is now remembered.']},
+  {v:'0.485',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Pulling a 3D handle: the model follows your finger and the numbers and graph update when you let go.','Open baffle: the slow sums for a new size now run in the background, so sliders, handles and typing no longer hold the app. The numbers dim until they are ready.']},
+  {v:'0.484',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Loading screen: it now stays until the app is ready, keeps moving while the app starts, and shows a progress bar with a percentage.','Faster start: the solver self-check runs in the background, and the units pass no longer re-reads every label.']},
   {v:'0.483',date:'2026-12-25',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Sealed and ported boxes of 45 L and more still showed false peaks when solved in 3D. The solved frequencies are now placed by how many resonances the box has room for, all on one mesh, and every peak that is drawn is solved itself. An 80 L box follows a direct solve within 0.1 dB. The solve takes longer: up to a minute for a very large box.','In a very large box the air inside is solved up to the pitch where its resonances run into each other, and the note under the graph says where that is.','Ported boxes of 200 L and more were refused in 3D since v0.482, because a few extra points had not settled. They are drawn again.']},
   {v:'0.482',date:'2026-12-24',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Sealed and ported boxes solved in 2D and 3D: above 250 Hz the curve showed false peaks and dips, up to 25 dB, because the sharp resonances inside the box were joined up with straight lines between the solved frequencies. They now follow a dense solve within 1 dB. The solve takes a few seconds longer.','Multi-entry horn: a rear port that tapers in width and height at once came out too long, 632 mm where 584 is right. Compare your list if you used one.','Multi-entry horn: the wall of the printed throat adapter was thinner than asked where the horn opens fast, 3 mm instead of 6. It is now that thick everywhere, square to the surface.','Multi-entry horn with a second flare: its boards asked for bevels up to 67°, which no saw can cut. All eight horn boards are now mitred, with no tilt over 45° in a normal horn, and Checks says when one is steeper.','Multi-entry horn: the boards of a wide second flare end flush with the sides of the box, so the box is no bigger than the mouth and its panels. It was up to 90 mm wider before.','Multi-entry horn: the compression driver can sit behind the start of the horn on a longer printed adapter, to make room for the woofers. The longer path is counted in the curves.','Multi-entry horn: a 36 dB per octave slope, LR6. With a coaxial driver, LR2 between the two diaphragms left a hole in the curve; one of them is now turned over, as that slope needs.','Multi-entry horn: holes in the 3D model go square through the board, and the cut list names the throat adapter instead of the plate when there is one.','Multi-entry horn: a driver that only just reaches into the boards of the second flare is now caught too.']},
   {v:'0.481',date:'2026-12-24',req:WHO_REQ, by:WHO_BUILT, items:['Beta. Multi-entry horn: a second, wider flare at the mouth, with its boards in the cut list, DXF, sheets and 3D model, handles in 2D edit, and in the 2D and 3D solves. Checks says when a driver runs into it.','Multi-entry horn: a coaxial compression driver, two diaphragms behind one exit with their own crossover, and the delay between them worked out.','Multi-entry horn: a vented rear box now has real ports, straight or tapered. The app gives their length and boards. Its bass comes from the driver\'s own data instead of a fixed curve, so a vented design changes a little.','Multi-entry horn: a printed throat adapter from the round exit to the horn, with bolt holes, saved as an STL. The boards then start where it ends.','Multi-entry horn: a design opened or changed while the drivers were still being placed was overwritten by the old one when the search finished. It now stays as you set it.','Multi-entry horn: number boxes and buttons in the Horn, Mids, Woofers and Crossover sections ran off the right side of the menu. They now fit.']},
@@ -9247,8 +9304,9 @@ tAdd('Visual','v384.splash','Load animation (v3.84): shown while the app starts,
   if(!s.hidden || getComputedStyle(s).display!=='none') bad.push('still showing after the app loaded');
   const v = s.querySelector('#spl-ver'); if(!v || !/^beta$|^$/.test(v.textContent.trim().replace('v' + APP_VERSION, '').trim()) || v.textContent.trim().indexOf('v' + APP_VERSION)!==0) bad.push('shows ' + (v ? v.textContent : 'no version') + ', app is v' + APP_VERSION);
   if(s.getAttribute('role')!=='status' || !s.getAttribute('aria-label')) bad.push('not announced to screen readers');
-  const pc = s.querySelector('#spl-pond'); if(!pc || !(+pc.dataset.n > 0) || !pc.getContext('2d').getImageData(0, 0, pc.width, pc.height).data.some(v=> v > 0)) bad.push('the ripple was not drawn');
-  const rm = [...document.scripts].some(k=> !/tAdd/.test(k.textContent) && /if\(!still\) requestAnimationFrame/.test(k.textContent) && /box\.hidden/.test(k.textContent));
+  const pc = s.querySelector('#spl-pond'); if(!pc || !(+pc.dataset.n > 0) || !(pc.dataset.lit === '1')) bad.push('the ripple was not drawn');
+  if(!s.querySelector('#spl-bar') || s.dataset.pct!=='100') bad.push('the progress bar did not reach 100 (' + s.dataset.pct + ')');
+  const rm = [...document.scripts].some(k=> !/tAdd/.test(k.textContent) && /if\(!still\) requestAnimationFrame/.test(k.textContent) && /box\.hidden/.test(k.textContent) && /worker\.terminate/.test(k.textContent));
   if(!rm) bad.push('keeps moving with reduced motion');
   return res(!bad.length, bad.join('; ') || 'faded and hidden; v' + APP_VERSION + '; still with reduced motion', '#lsd-splash'); });
 tAdd('Function','v384.dark','Dark by default (v3.84): with no saved choice the app starts dark, from the first frame; the theme setting still switches and the saved choice wins', ()=>{ const bad = [];
@@ -9612,7 +9670,7 @@ tAdd('Function','v412.swipe','Several graphs on a touch screen: an up or down sw
   finally { if(was) Object.keys(was).forEach(k=>{ if(!!C.on[k] !== !!was[k]) C.toggle(k); }); if(ovlCur) closeOvl(); window.setAppTab(keep); }
   return res(!bad.length, bad.join('; ') || 'up and down scrolls, sideways moves the graph', '#ovl-body'); });
   tAdd('Function', 'v420.layout', 'Each driver row ends in one row of buttons under Xover, evenly spread inside the box, with the move handle on the far right; the driver name and the Xover value share a centre line', () => {
-    const keep = window.appTab, ways = FLOW.ways, spk = FLOW.spk, bad = []; let det = ''; try {
+    const keep = window.appTab, ways = FLOW.ways, spk = FLOW.spk, x0 = JSON.stringify(GT.xo.s), bad = []; let det = ''; try {
       flowType('ported'); window.setAppTab('ported'); flowSetWays(3); drvHandles(); try{ window.xoConPaint(); }catch(e){} if(typeof wsGo==='function') try{ wsGo('type'); }catch(e){}
       const rows = [...flowPane('ported').querySelectorAll(':scope > section.grp.has-acts')].filter(x=> x.getBoundingClientRect().height > 0); if(rows.length !== 3) bad.push(rows.length + ' driver rows with buttons, want 3');
       rows.forEach(x=>{ const who = flowDrvRole(x), sr = x.getBoundingClientRect(), row = x.querySelector(':scope > .drv-acts'), bs = row ? [...row.children] : []; if(bs.length !== 8) { bad.push(who + ': ' + bs.length + ' buttons, want 8'); return; }
@@ -9622,7 +9680,7 @@ tAdd('Function','v412.swipe','Several graphs on a touch screen: an up or down sw
         const lab = x.querySelector('.xo-lab'); if(lab && lab.getBoundingClientRect().bottom > rc[0].top) bad.push(who + ': buttons are not under Xover');
         const n = x.querySelector(':scope > h2 .h2-drv'), v = x.querySelector('.xo-val'); if(n && v){ const a = n.getBoundingClientRect(), b = v.getBoundingClientRect(); if(a.width && Math.abs((a.left + a.right)/2 - (b.left + b.right)/2) > 2) bad.push(who + ': name and Xover value centres differ'); }
         det = 'eight buttons per row, even gaps, handle far right'; });
-    } finally { flowSetWays(ways); FLOW.spk = spk; window.setAppTab(keep); } return res(!bad.length, bad.join('; ') || det, '.sidepane .drv-acts'); });
+    } finally { flowSetWays(ways); FLOW.spk = spk; Object.keys(GT.xo.s).forEach(k => delete GT.xo.s[k]); Object.assign(GT.xo.s, JSON.parse(x0)); window.setAppTab(keep); } return res(!bad.length, bad.join('; ') || det, '.sidepane .drv-acts'); });
   tAdd('Function', 'v420.woofer', 'The woofer has a × too: in a 3-way the midrange takes over as the box woofer with its own Fs, the crossover follows, and a 2-way hands the woofer to the tweeter', () => {
     const keep = window.appTab, ways = FLOW.ways, spk = FLOW.spk, X = GT.xo, T = GT.ported, bad = [], t0 = JSON.stringify(T.s), x0 = JSON.stringify(X.s), am = FLOW.autoMsg; try {
       window.setAppTab('ported'); FLOW.spk = 'ported'; flowSetWays(3); X.s.mFs = 222; X.s.mQms = 3; X.s.mQes = 0.5; X.s.mRe = 5.6; X.s.mSens = 89; X.s.mName = ''; X.s.tFs = 777; drvHandles();
@@ -9975,7 +10033,7 @@ tAdd('Visual','v435.arrows','Copied driver rows keep one fold arrow when the app
   finally{ back(); keepAll(); setAppTab(tab); } return res(!bad.length, bad.slice(0, 5).join('; ') || n + ' rows', '.flow-dup'); });
 tAdd('Function','v435.divide','2D edit keeps the volume, tuning and outside size of a box with separate chambers (2, 3 and 4-way, sealed and ported): the dividers are drawn and only the woofer\'s chamber counts', ()=>{ const keepAll = tKeepAll(), back = flowTestKeep(), tab = window.appTab, D2 = window.lsdD2, bad = [], det = []; try{ [['ported', 2], ['ported', 3], ['ported', 4], ['sealed', 3]].forEach(([id, w])=>{ if(FLOW.spk==='print') encMaterial('sheets'); flowType(id); setAppTab(id); flowSetWays(w); const t = GT[id], key = 'lsd-gt-dr2d' + id, was = lsdLS.getItem(key), s0 = JSON.stringify(t.s);
   try{ Object.assign(t.s, { shape:'rect', posMode:'auto' }, id==='ported' ? { pType:'round', Np:1, Dp:5, ptFace:'front', ptY:0 } : {}); gRefresh(t); clearTimeout(t.timer); const b0 = t.d.box, V0 = +(b0.w*(b0.hW || b0.h)*b0.d/1e6).toFixed(1), F0 = t.s.Fb, H0 = b0.H, nd = (b0.ch || []).length, ys = ()=> mntBoxLayout(id, t.d, t.s).front.filter(o=> o.kind==='drv').map(o=> Math.round(o.y)).sort((a, c)=> a - c), y0 = ys(); d2Set(true, id); D2.act('from'); D2.live(); const n = D2.E.D.items.filter(o=> o.div).length, b = t.d.box, nm = `${w}-way ${id}`;
-    if(n!==nd) bad.push(`${nm}: ${n} dividers drawn, the box has ${nd}`); if(Math.abs(t.s.Vb/V0 - 1) > 0.06) bad.push(`${nm}: ${V0} L became ${t.s.Vb} L`); if(id==='ported' && Math.abs(t.s.Fb/F0 - 1) > 0.04) bad.push(`${nm}: tuning ${F0} became ${t.s.Fb} Hz`); if(Math.abs(b.H - H0) > 0.03*H0) bad.push(`${nm}: height ${Math.round(H0)} became ${Math.round(b.H)} mm`); ys().forEach((y, i)=>{ if(Math.abs(y - y0[i]) > 4) bad.push(`${nm}: a driver moved from ${y0[i]} to ${y} mm`); }); det.push(`${nm} ${V0}/${t.s.Vb} L`); }
+    if(n!==nd) bad.push(`${nm}: ${n} dividers drawn, the box has ${nd}`); const V1 = +(b.w*(b.hW || b.h)*b.d/1e6).toFixed(1); if(Math.abs(V1/V0 - 1) > 0.06) bad.push(`${nm}: ${V0} L became ${V1} L`); if(id==='ported' && Math.abs(t.s.Fb/F0 - 1) > 0.04) bad.push(`${nm}: tuning ${F0} became ${t.s.Fb} Hz`); if(Math.abs(b.H - H0) > 0.03*H0) bad.push(`${nm}: height ${Math.round(H0)} became ${Math.round(b.H)} mm`); ys().forEach((y, i)=>{ if(Math.abs(y - y0[i]) > 4) bad.push(`${nm}: a driver moved from ${y0[i]} to ${y} mm`); }); det.push(`${nm} ${V0}/${V1} L`); }
   finally{ d2Set(false); if(was===null) lsdLS.removeItem(key); else lsdLS.setItem(key, was); Object.keys(t.s).forEach(k=> delete t.s[k]); Object.assign(t.s, JSON.parse(s0)); gRefresh(t); clearTimeout(t.timer); } }); }
   finally{ back(); keepAll(); setAppTab(tab); } return res(!bad.length, bad.join('; ') || det.join(', ')); });
 // v0.436 everything the checks may touch, put back after the last one: the design on every tab, the bands, the view and the saved copies
@@ -11033,7 +11091,8 @@ OVL.library = { title:'Library', get live(){ return LV.mode==='sheet' || LV.mode
       <p class="ls-src" id="lib-where">${libWhere()}</p>
     </div><div class="ls-sheet">${right}</div></div>`;
   const rer = ()=> OVL.library.render(body, tools, false); libSwitchWire(body, tools);
-  const qEl = body.querySelector('#lib-q'); qEl.addEventListener('input', ()=>{ LV.q = qEl.value; rer(); const n = body.querySelector('#lib-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+  const qEl = body.querySelector('#lib-q'); const find = ()=>{ if(!qEl.isConnected) return; const here = document.activeElement===qEl, at = qEl.selectionStart; rer(); const n = body.querySelector('#lib-q'); if(n && here){ n.focus(); n.setSelectionRange(at, at); } };
+  qEl.addEventListener('input', ()=>{ LV.q = qEl.value; clearTimeout(LV.qT); if(typeof tRunning!=='undefined' && tRunning) return find(); LV.qT = setTimeout(find, 250); });   // v0.486 the list is rebuilt once the typing pauses
   if(active){ qEl.focus(); qEl.setSelectionRange(qEl.value.length, qEl.value.length); }
   body.querySelector('#lib-kind').addEventListener('change', e=>{ LV.kind = e.target.value; rer(); });
   body.querySelector('#lib-sort').addEventListener('change', e=>{ LV.sort = e.target.value; rer(); });
@@ -12024,7 +12083,7 @@ function secXSync(){ document.querySelectorAll('.sidepane section.grp > h2').for
   const T = secTarget(x.closest('section.grp')); if(T && secDirty(T)) secReset(T); }, true));
 // ---- v3.60 option rows with three or more choices are drop-downs. The buttons stay (hidden) as the one source of truth: the drop-down mirrors
 // which is active, hidden or disabled, and picking an entry clicks its button, so every tab's own handlers, undo and checks work unchanged.
-function segSelLabel(b){ const c = b.cloneNode(true); c.querySelectorAll('.tab-bad').forEach(x=> x.remove()); const n = b.querySelector('.tab-bad'), cnt = n ? parseInt(n.textContent, 10) : 0;
+function segSelLabel(b){ if(!b.querySelector('.tab-bad')) return b.textContent.replace(/\s+/g, ' ').trim(); const c = b.cloneNode(true); c.querySelectorAll('.tab-bad').forEach(x=> x.remove()); const n = b.querySelector('.tab-bad'), cnt = n ? parseInt(n.textContent, 10) : 0;
   return c.textContent.replace(/\s+/g, ' ').trim() + (cnt > 0 ? ` (${cnt} to fix)` : ''); }
 function segSelOne(g){ const bs = [...g.querySelectorAll(':scope > button')]; let sel = g.previousElementSibling && g.previousElementSibling.classList.contains('segsel') ? g.previousElementSibling : null;
   const inl = g.parentElement && g.parentElement.classList.contains('field-row') && bs.reduce((a, b)=> a + segSelLabel(b).length, 0) > 15;   // v3.80
@@ -12039,10 +12098,10 @@ function segSelOne(g){ const bs = [...g.querySelectorAll(':scope > button')]; le
   if(sel._sig!==sig){ sel._sig = sig; sel.innerHTML = want.map(([v, l, h, d])=> `<option value="${v}"${h ? ' hidden' : ''}${d ? ' disabled' : ''}>${escH(l)}</option>`).join(''); }
   const ai = bs.findIndex(b=> b.classList.contains('active') || b.getAttribute('aria-pressed')==='true' || b.getAttribute('aria-selected')==='true'), v = ai < 0 ? '' : String(ai);
   const part = ai < 0 && tySel && g.closest('#tab-print') && GT.print.s.shape==='port'; let po = sel.querySelector('option[value="port"]'); if(part && !po){ po = document.createElement('option'); po.value = 'port'; po.hidden = true; po.textContent = 'Flared port'; sel.appendChild(po); }   // v0.448 a port on its own is not a speaker type, but the box should not be blank
-  if(sel.value!==v) sel.value = v; if(part) sel.value = 'port'; else if(ai < 0) sel.selectedIndex = -1; sel.title = ai >= 0 ? want[ai][1] : ''; }
+  if(sel.value!==v) sel.value = v; if(part) sel.value = 'port'; else if(ai < 0) sel.selectedIndex = -1; { const tt = ai >= 0 ? want[ai][1] : ''; if(sel.title !== tt) sel.title = tt; } }
 function segSelAll(){ document.querySelectorAll('.sidepane .seg, .sidepane .typesel').forEach(g=>{ try{ segSelOne(g); }catch(e){ if(window.lsdLog) lsdLog('drop-down', e); } }); }
-let segSelQ = 0; try{ new MutationObserver(ms=>{ if(segSelQ) return; if(ms.every(m=> m.target.closest && m.target.closest('.segsel'))) return; segSelQ = requestAnimationFrame(()=>{ segSelQ = 0; segSelAll(); }); })
-  .observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['class', 'style', 'disabled', 'hidden', 'aria-pressed', 'aria-selected'] }); }catch(e){}
+let segSelQ = 0; try{ new MutationObserver(ms=>{ if(segSelQ) return; if(ms.every(m=> m.target.closest && (m.target.closest('.segsel') || (m.type==='attributes' && (m.oldValue === m.target.getAttribute(m.attributeName) || !m.target.closest('.sidepane')))))) return; segSelQ = requestAnimationFrame(()=>{ segSelQ = 0; segSelAll(); }); })
+  .observe(document.body, { subtree:true, childList:true, attributes:true, attributeOldValue:true, attributeFilter:['class', 'style', 'disabled', 'hidden', 'aria-pressed', 'aria-selected'] }); }catch(e){}
 try{ segSelAll(); }catch(e){}
 // ---- v3.61 Cut-outs live inside the enclosure's own section, under a sub-heading ----
 const CUT_HOST = { sealed:'Enclosure', ported:'Enclosure &amp; port', ob:'Baffle', print:'Shape' };
@@ -12940,7 +12999,9 @@ GT.ported = { title:'Ported Box', short:'Ported', hornresp:true, credit:'vented-
     if(d.N > 1) n.push(['', `${d.N} drivers ${s.wire==='own' ? 'with their own filters, in parallel at the amplifier' : 'wired in ' + WIRE_NM[wireFix(s.wire, d.N)]}: ${d.ReEq.toFixed(1)} Ω coil resistance in total (about ${(d.ReEq*1.25).toFixed(1)} Ω nominal). Vas and cone area are ${d.N}× one driver's, so the QB3 box is ${d.N}× bigger.`]);
     if(d.vel > 17){ const dp17 = s.Dp*Math.sqrt(d.vel/17), sh17 = s.sH*d.vel/17; n.push([d.vel > 25 ? 'bad' : 'warn', `Port air speed ${d.vel.toFixed(0)} m/s at ${d.velF.toFixed(0)} Hz and ${gFix(d.L.P,0)} W: above about 17 m/s ports chuff. ` + (d.slot ? `A ${sh17.toFixed(0)} mm high slot (same tuning, longer) keeps it under 17 m/s.` : `A Ø${(dp17*10).toFixed(0)} mm port (same tuning, longer) keeps it under 17 m/s, or flare the ends: the 3D Print tab makes a flared port insert.`), d.slot ? (sh17 <= 200 ? [`Make the slot ${Math.ceil(sh17)} mm high`, o=>{ o.sH = Math.ceil(sh17); }] : null) : (dp17 <= 30 ? [`Set the port to Ø${Math.ceil(dp17*10)} mm`, o=>{ o.Dp = Math.ceil(dp17*10)/10; }] : null), d.slot ? null : ['Make a flared insert in 3D Print', ()=> prtFromPort(s), { nav:true }]]); }
     const across = !d.slot && (s.ptFace==='left' || s.ptFace==='right'); if(across && b0br(d)) n.push(['', 'The port runs across the box: check that it passes the brace\'s windows before you glue the brace in.']);
-    if(d.Lp*10 > (across ? d.box.w : d.box.d) - 50) n.push([d.slot && Math.max(0, d.Lp*10 - s.t) > d.box.d ? 'bad' : 'warn', across ? 'The port is longer than the box is wide: bend it (elbow), or put it on the front or the back.' : d.slot ? 'The slot is longer than the box is deep: make it lower or narrower (Fit the slot does it), or fold it round the back.' : 'The port is longer than the box is deep: bend it (elbow) or use a slot port along a wall.', d.slot ? ['Fit the slot to the box', o=>{ portSlotFit(o); }] : ['Switch to a slot port', o=>{ portSlotFit(o); }]]);   // v3.78 a slot sized to fit
+    const pRoom = across ? d.box.w : s.ptFace==='bottom' ? d.box.H : d.box.d, pNo = !d.slot && !d.pr && d.Lp*10 > pRoom + s.t - 10;
+    if(pNo) n.push(['bad', `The port does not fit: it is ${gFix(d.Lp*10, 0)} mm long and there is ${gFix(pRoom, 0)} mm inside, so it goes out through the box. It cannot be built straight: bend it (elbow) or use a slot port along a wall.`, ['Switch to a slot port', o=>{ portSlotFit(o); }]]);
+    else if(d.Lp*10 > (across ? d.box.w : d.box.d) - 50) n.push([d.slot && Math.max(0, d.Lp*10 - s.t) > d.box.d ? 'bad' : 'warn', across ? 'The port is longer than the box is wide: bend it (elbow), or put it on the front or the back.' : d.slot ? 'The slot is longer than the box is deep: make it lower or narrower (Fit the slot does it), or fold it round the back.' : 'The port is longer than the box is deep: bend it (elbow) or use a slot port along a wall.', d.slot ? ['Fit the slot to the box', o=>{ portSlotFit(o); }] : ['Switch to a slot port', o=>{ portSlotFit(o); }]]);   // v3.78 a slot sized to fit
     if(d.comp && d.comp.db > 0.5) n.push([d.comp.db > 2 ? 'warn' : '', `Port compression at ${gFix(d.L.P, 0)} W: about ${gFix(d.comp.db, 1)} dB lost at Fb, where the port air reaches ${gFix(d.comp.v, 1)} m/s peak (loss coefficient K = ${gFix(d.comp.K, 2)}).`].concat(!s.pFlare && s.pType!=='slot' ? [['Flare the port ends', o=>{ o.pFlare = true; }]] : []));
     if(d.pipe < 400) n.push(linModel(s).on ? ['', `The port's pipe resonance (${d.pipe.toFixed(0)} Hz) is damped by the lined walls.`] : ['warn',`The port's own pipe resonance (${d.pipe.toFixed(0)} Hz) is low; it can leak midrange through the port. Line the box behind it.`, ['Line the box', o=>{ Object.assign(o, { lining:'lined', linMat:'felt', linT:25, linC:'bs' }); }]]);
     const ebp = s.Fs/s.Qes; if(ebp < 50 && !d.pr) n.push(['warn','EBP '+ebp.toFixed(0)+' is low: this driver usually suits a sealed box better.', ['Try it in Sealed', ()=> drvCarry(s, 'sealed'), { nav:true }]]);
@@ -14938,7 +14999,10 @@ const PC = (function(){
   // ---------- edge-diffraction estimate (on axis) ----------
   // edges: [{d: driver-to-edge distance (m), sp: extra path spread from edge rounding (m)}]; low f -> 0.5 (full space), high f -> 1 (half space)
   // v0.442: each piece of edge counts by the angle it fills as seen from the driver (w), the cone beams (edges.a, its radius), and the wave from one edge meets the others: q = S(1 - S). The three constants are fitted to six boxes solved in 3D (0.3 dB rms)
-  function diffH(f, edges){ const k = 2*PI*f/C0; let re = 0, im = 0, n = 0;
+  // v0.486 remembered: the same edge list at the same frequency always gives the same answer
+  const DH = new WeakMap();
+  function diffH(f, edges){ let c = DH.get(edges); if(!c || c.a!==edges.a || c.C!==C0) DH.set(edges, c = { a:edges.a, C:C0, m:new Map() }); let v = c.m.get(f); if(!v){ v = diffSum(f, edges); if(c.m.size > 2000) c.m.clear(); c.m.set(f, v); } return [v[0], v[1]]; }
+  function diffSum(f, edges){ const k = 2*PI*f/C0; let re = 0, im = 0, n = 0;
     edges.forEach(e=>{ const x = k*e.sp/2, w = e.w == null ? 1 : e.w, sc = w*(x < 1e-6 ? 1 : Math.sin(x)/x), ph = k*(0.97*e.d + e.sp/2); re += Math.cos(ph)*sc; im -= Math.sin(ph)*sc; n += w; });
     const y = k*(edges.a || 0), B = (y < 1e-3 ? 1 : y > 3.8317 ? 0 : 2*J1(y)/y)/(n || 1); re *= B; im *= B; const qr = re*(1 - re) + im*im, qi = im*(1 - re) - re*im;
     return [1 - 0.5*re - 0.0812*qr - 0.0467*qi, -0.5*im - 0.0812*qi + 0.0467*qr]; }
@@ -16334,7 +16398,7 @@ function gEnsureRen(){
   if(gRen) return;
   gRen = new THREE.WebGLRenderer({ antialias:true, alpha:true }); gRen.setPixelRatio(Math.min(devicePixelRatio, 2)); gRen.outputEncoding = THREE.sRGBEncoding; gRen.localClippingEnabled = true;
   gCam = new THREE.PerspectiveCamera(38, 1, 1, 60000); gCtl = new THREE.OrbitControls(gCam, gRen.domElement); gCtl.enableDamping = true; gCtl.dampingFactor = 0.08;
-  (function loop(){ requestAnimationFrame(loop); const t = GT[window.appTab]; if(!t || !t.scene || t.schematic) return; gCtl.update(); gRen.render(t.scene, gCam); try{ edmPlace(t); }catch(e){} })();
+  (function loop(){ requestAnimationFrame(loop); const t = GT[window.appTab]; if(!t || !t.scene || t.schematic) return; gCtl.update(); if(window.lsdNeedDraw && !lsdNeedDraw(gRen, t.scene, gCam)) return; gRen.render(t.scene, gCam); try{ edmPlace(t); }catch(e){} })();
 }
 // a typed value outside the allowed range is used at the nearest limit, and the field says so
 function gClampNote(el, f, typed, v){ const box = el.closest('.field'); if(!box) return; let n = box.querySelector('.g-clamp'); if(!n){ n = document.createElement('div'); n.className = 'g-clamp'; box.appendChild(n); }
@@ -16366,6 +16430,16 @@ function dxfDoc(){ const E = [], f = n=> (Math.round(n*1000)/1000).toString();
     rect(x,y,w,h,l){ this.line(x,y,x+w,y,l); this.line(x+w,y,x+w,y+h,l); this.line(x+w,y+h,x,y+h,l); this.line(x,y+h,x,y,l); },
     pline(pts, w, l){ E.push('0','POLYLINE','8',l,'66','1','10','0','20','0','30','0','40',f(w),'41',f(w)); pts.forEach(p=> E.push('0','VERTEX','8',l,'10',f(p[0]),'20',f(p[1]),'30','0')); E.push('0','SEQEND','8',l); },
     out(){ return ['0','SECTION','2','ENTITIES', ...E, '0','ENDSEC','0','EOF'].join('\r\n'); } }; }
+// what the cut list says is wrong or left out: rows with no size never reach a panel, so the drawings carry them as words
+function lsdCutWarn(){ const tab = window.appTab, t = GT[tab], out = []; if(!(tab==='sealed' || tab==='ported') || !t || !t.d || !t.cut) return out;
+  try{ const plain = v=> String(v == null ? '' : v).replace(/<[^>]+>/g, '');
+    t.cut(t.d, t.s).forEach(r=>{ const part = plain(r.part), note = plain(r.note), m = note.match(/CHECK: ([\s\S]*)$/);
+      const say = /^NOT LISTED/.test(part) || /could not be turned into a cut list/.test(part) ? part + ' - ' + note : /^CHECK/.test(part) ? part + ' - ' + note : m ? 'CHECK, ' + part + ': ' + m[1] : '';
+      if(say && !out.includes(say)) out.push(say); }); }catch(e){ lsdLog('cut list warnings', e); }
+  return out; }
+// the same words as DXF text (never lines, so nothing here can be cut), wrapped to a readable length
+function lsdWarnDxf(D, x, y, h, layer){ const L = []; lsdCutWarn().forEach(w=>{ let line = ''; w.replace(/[\u2013\u2014]/g, '-').replace(/\u00d8/g, 'dia ').split(' ').forEach(q=>{ if(line && (line + ' ' + q).length > 110){ L.push(line); line = '  ' + q; } else line = line ? line + ' ' + q : q; }); if(line) L.push(line); });
+  L.forEach((t, i)=> D.text(x, y + (L.length - 1 - i)*h*1.6, h, t, layer)); return L.length; }
 // the current tab's flat panels (from the cut list) with the holes the app knows
 function lsdPanelRows(){ const tab = window.appTab, rows = nestRows();
   if(tab==='tl'){ const d = computeDesign(state), L = mntTlLayout(d); rows.forEach(r=>{ if(/front baffle/i.test(r.name)) r.holes = mntDxfHoles(L.front, L.clr, r.w); else if(/^back panel/i.test(r.name)) r.holes = mntDxfHoles(L.back, L.clr, r.w); else if(/^bottom panel/i.test(r.name)) r.holes = mntDxfHoles(L.bottom, L.clr, r.w); });
@@ -16376,6 +16450,7 @@ function lsdPanelRows(){ const tab = window.appTab, rows = nestRows();
 function lsdPanelDxf(){ const D = dxfDoc(), rows = lsdPanelRows(); let ox = 0;
   rows.forEach(r=>{ const ln = (P, l)=> P.forEach((p, i)=>{ const q = P[(i + 1)%P.length]; D.line(ox + p[0], p[1], ox + q[0], q[1], l); }); if(r.poly) ln(pthClean(r.poly), 'OUTLINE'); else D.rect(ox, 0, r.w, r.h, 'OUTLINE'); (r.win || []).forEach(w=>{ D.E.push('0','POLYLINE','8','HOLES','66','1','10','0','20','0','30','0','70','1'); pthClean(w).forEach(p=> D.E.push('0','VERTEX','8','HOLES','10',(ox + p[0]).toFixed(3),'20',p[1].toFixed(3),'30','0','42',(p[2] || 0).toFixed(6))); D.E.push('0','SEQEND','8','HOLES'); }); dxfHoles(D, ox, r.holes);
     D.text(ox, r.h + 14, 10, `${String(r.name).replace(/<[^>]+>/g, '')} x${r.qty} - ${r.thk} mm - ${Math.round(r.w)} x ${Math.round(r.h)}`, 'TEXT'); if(r.note) D.text(ox, -14, 6, r.note, 'NOTES'); ox += r.w + 60; });
+  lsdWarnDxf(D, 0, Math.max(0, ...rows.map(r=> r.h)) + 50, 10, 'NOTES');
   return { dxf:D.out(), n:rows.length }; }
 function lsdDxfSave(b){ const o = lsdPanelDxf(); if(!o.n){ const t0 = b.textContent; b.textContent = 'No flat panels'; setTimeout(()=> b.textContent = t0, 1500); return; } lsdSave(`${window.appTab}-panels.dxf`, o.dxf, b); }
 // ---- planar trace pattern: a boustrophedon of runs, 1:1 in mm (origin at the film's bottom-left corner) ----
@@ -16450,7 +16525,8 @@ function uCtx(p, node){ if(p.closest('.readout')) return uFieldUnit(p);
     const m = ht.match(/\((mm|cm|m)\)/); if(m) return m[1]; if(/^(W|H|D|W \/ A|H \/ B|H \/ D|Thk|Length|Throat \/ W|Mouth \/ W)$/.test(ht.trim())) return 'mm'; }
   return null; }
 const uRec = new WeakMap();
-function uConvText(node){ const p = node.parentElement; if(!p || p.closest(U_SKIP)) return; const r = uRec.get(node); let orig = r && node.nodeValue===r.conv ? r.orig : node.nodeValue; if(!orig || !/\d|mm|cm|L|m/.test(orig)) { if(r) uRec.delete(node); return; }
+function uConvText(node){ if(!uImp() && !uRec.has(node) && !/[″"]|inch/.test(node.nodeValue)) return;   // v0.484 nothing to convert
+  const p = node.parentElement; if(!p || p.closest(U_SKIP)) return; const r = uRec.get(node); let orig = r && node.nodeValue===r.conv ? r.orig : node.nodeValue; if(!orig || !/\d|mm|cm|L|m/.test(orig)) { if(r) uRec.delete(node); return; }
   let out = orig;
   if(uImp()){ const ctx = uCtx(p, node);
     if(ctx && /^\s*[-\d.\s×x\/–]+$/.test(orig)) out = orig.replace(/-?\d+(?:\.\d+)?/g, n=> uNum(+n, ctx));
@@ -18102,11 +18178,9 @@ lsdLS.start();
     if(a==='retry'){ e.target.textContent = 'Saving…'; await lsdLS.retry(); show(); }
     if(a==='backup') lsdSave('loudspeaker-designer-backup.json', JSON.stringify({ app:'Loudspeaker Designer', version:APP_VERSION, saved:new Date().toISOString(), data:lsdLS.dump() }, null, 1), e.target); });
   const iv = setInterval(show, 3000); window.lsdSaveBanner = show; })();
-// ---- v3.84 the load animation fades once the app is built (and its saved design is read)
-function splashDone(){ const s = document.getElementById('lsd-splash'); if(!s || s.dataset.done) return; s.dataset.done = '1'; s.classList.add('out'); setTimeout(()=>{ s.hidden = true; }, 450); }
-(function(){ let n = 0; const go = ()=>{ if(typeof lsdLS!=='undefined' && !lsdLS.ready && ++n < 30) return void setTimeout(go, 100); requestAnimationFrame(()=> requestAnimationFrame(splashDone)); }; go(); })();
 </script>
 
+<script>if(window.lsdSplash) lsdSplash.at(24, 40, 4);</script>
 <script id="p2d-core">
 /* LSD 2D prototype core: width-weighted FDTD slice with T/S driver. Used by Node tests and the app's Web Worker. SI units. */
 function tl2dGrid(G, h) { // G (mm): taken from computeDesign() and the app state
@@ -19028,7 +19102,7 @@ onmessage=async e=>{ const j=e.data; try{ await at(j); if(j.bench) return postMe
   X.zAt = (rows, f, i, j) => X.at(rows, f, r => r.Z[i][j]);
   // v0.482 the air shut in a box rings at its own pitches, far sharper than the steps between solved frequencies. So the solved points (times f, which takes the spring out) are joined by one
   // rational curve for all openings (the AAA method: Nakatsukasa, Sete and Trefethen 2018), whose poles are those resonances. What it leaves at the points is added back in straight lines, so it goes through each of them
-  X.poles = rows => { const nZ = rows[0].Z.length, ij = [], n = rows.length, f = rows.map(r => r.f); for (let i = 0; i < nZ; i++) for (let j = 0; j < nZ; j++) ij.push([i, j]);
+  X.polesData = rows => { const nZ = rows[0].Z.length, ij = [], n = rows.length, f = rows.map(r => r.f); for (let i = 0; i < nZ; i++) for (let j = 0; j < nZ; j++) ij.push([i, j]);
     const F = ij.map(([i, j]) => rows.map(r => [r.Z[i][j][0] * r.f, r.Z[i][j][1] * r.f])), sc = F.map(v => Math.max(1e-30, ...v.map(ab))), wt = f.map((_, k) => 1 / (0.05 + Math.max(...F.map((v, e) => ab(v[k]) / sc[e])))), sup = [], isS = f.map(() => false); let W = [];
     const val = x => { let k = -1; for (let q = 0; q < sup.length; q++) if (f[sup[q]] === x) k = sup[q]; if (k >= 0) return F.map(v => v[k]); let dr = 0, di = 0; const N = F.map(() => [0, 0]); sup.forEach((s, q) => { const u = 1 / (x - f[s]), a = W[q][0] * u, b = W[q][1] * u; dr += a; di += b; F.forEach((v, e) => { const z = v[s]; N[e][0] += a * z[0] - b * z[1]; N[e][1] += a * z[1] + b * z[0]; }); }); const m = dr * dr + di * di; return N.map(q => [(q[0] * dr + q[1] * di) / m, (q[1] * dr - q[0] * di) / m]); };
     let R = f.map(() => F.map(v => v.reduce((a, z) => [a[0] + z[0] / n, a[1] + z[1] / n], [0, 0])));
@@ -19036,13 +19110,23 @@ onmessage=async e=>{ const j=e.data; try{ await at(j); if(j.bench) return postMe
       // the weights: the smallest direction of the Loewner matrix, by inverse iteration on its square
       const G = Array.from({ length: m }, () => new Float64Array(2 * m)); f.forEach((x, k) => { if (isS[k]) return; F.forEach((v, e) => { const g = wt[k] / sc[e], L = sup.map(s => { const u = g / (x - f[s]); return [(v[k][0] - v[s][0]) * u, (v[k][1] - v[s][1]) * u]; }); for (let p = 0; p < m; p++) for (let q = 0; q < m; q++) { G[p][2 * q] += L[p][0] * L[q][0] + L[p][1] * L[q][1]; G[p][2 * q + 1] += L[p][0] * L[q][1] - L[p][1] * L[q][0]; } }); });
       const D = G.map((r, p) => 1 / Math.sqrt(r[2 * p] || 1e-300)); G.forEach((r, p) => { for (let q = 0; q < m; q++) { r[2 * q] *= D[p] * D[q]; r[2 * q + 1] *= D[p] * D[q]; } }); W = X.least(G).map((v, p) => [v[0] * D[p], v[1] * D[p]]); R = f.map(val); }
-    if (!sup.length) return null; const rest = f.map((x, k) => isS[k] ? F.map(() => [0, 0]) : R[k].map((z, e) => [F[e][k][0] - z[0], F[e][k][1] - z[1]]));
+    if (!sup.length) return null; return { sup, W, F, f, n, rest: f.map((x, k) => isS[k] ? F.map(() => [0, 0]) : R[k].map((z, e) => [F[e][k][0] - z[0], F[e][k][1] - z[1]])) }; };
+  X.polesFn = d => { const { sup, W, F, f, n, rest } = d;
+    const val = x => { let k = -1; for (let q = 0; q < sup.length; q++) if (f[sup[q]] === x) k = sup[q]; if (k >= 0) return F.map(v => v[k]); let dr = 0, di = 0; const N = F.map(() => [0, 0]); sup.forEach((s, q) => { const u = 1 / (x - f[s]), a = W[q][0] * u, b = W[q][1] * u; dr += a; di += b; F.forEach((v, e) => { const z = v[s]; N[e][0] += a * z[0] - b * z[1]; N[e][1] += a * z[1] + b * z[0]; }); }); const m = dr * dr + di * di; return N.map(q => [(q[0] * dr + q[1] * di) / m, (q[1] * dr - q[0] * di) / m]); };
     return x => { const z = val(x); let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (f[m] > x) b = m; else a = m; } const t = Math.log(x / f[a]) / Math.log(f[b] / f[a]); return z.map((q, e) => [0, 1].map(k => (q[k] + rest[a][e][k] + (rest[b][e][k] - rest[a][e][k]) * t) / x)); }; };
+  X.poles = rows => { const d = X.polesData(rows); return d && X.polesFn(d); };
   // the eigenvector of the smallest eigenvalue of a Hermitian matrix with ones on its diagonal, rows of [re, im, re, im ...]
   X.least = G => { const m = G.length, A = G.map((r, p) => { const q = Float64Array.from(r); q[2 * p] += 1e-13 * m; return q; }), L = A.map(() => new Float64Array(2 * m)), d = new Float64Array(m); for (let j = 0; j < m; j++) { let v = A[j][2 * j]; for (let k = 0; k < j; k++) v -= (L[j][2 * k] ** 2 + L[j][2 * k + 1] ** 2) * d[k]; d[j] = Math.abs(v) < 1e-15 ? 1e-15 : v; for (let i = j + 1; i < m; i++) { let a = A[i][2 * j], b = A[i][2 * j + 1]; for (let k = 0; k < j; k++) { const p = L[i][2 * k], q = L[i][2 * k + 1], r = L[j][2 * k], s = L[j][2 * k + 1]; a -= (p * r + q * s) * d[k]; b -= (q * r - p * s) * d[k]; } L[i][2 * j] = a / d[j]; L[i][2 * j + 1] = b / d[j]; } }
     let x = Array.from({ length: m }, (_, i) => [Math.cos(i * 2.4), Math.sin(i * 1.7)]); for (let r = 0; r < 4; r++) { for (let i = 0; i < m; i++) for (let k = 0; k < i; k++) { const p = L[i][2 * k], q = L[i][2 * k + 1]; x[i] = [x[i][0] - p * x[k][0] + q * x[k][1], x[i][1] - p * x[k][1] - q * x[k][0]]; } x = x.map((v, i) => [v[0] / d[i], v[1] / d[i]]); for (let i = m - 1; i >= 0; i--) for (let k = i + 1; k < m; k++) { const p = L[k][2 * i], q = -L[k][2 * i + 1]; x[i] = [x[i][0] - p * x[k][0] + q * x[k][1], x[i][1] - p * x[k][1] - q * x[k][0]]; } const h = Math.sqrt(x.reduce((a, v) => a + v[0] * v[0] + v[1] * v[1], 0)); x = x.map(v => [v[0] / h, v[1] / h]); } return x; };
   // the curve only ever joins points solved on one and the same mesh (v0.483): each step of the mesh moves the resonances a little, and one curve through two meshes rings where nothing does
   const fits = new WeakMap(); X.fitOf = rows => { if (!fits.has(rows)) { let g = null; const N = {}; rows.forEach(r => { N[r.n] = (N[r.n] || 0) + 1; }); const n = Object.keys(N).sort((a, b) => N[b] - N[a])[0], one = rows.filter(r => String(r.n) === n); if (one.length >= 24) { try { g = X.poles(one); } catch (e) {} } fits.set(rows, { g, x: NaN, v: null, lo: one[0].f, hi: one[one.length - 1].f }); } return fits.get(rows); };
+  // v0.488 the same fit, worked in a background worker; if that fails it is worked here when first asked for, as before
+  let pw = null, pn = 0; const pend = new Map();
+  X.prefit = async rows => { if (fits.has(rows) || !window.Worker) return; const N = {}; rows.forEach(r => { N[r.n] = (N[r.n] || 0) + 1; }); const n = Object.keys(N).sort((a, b) => N[b] - N[a])[0], one = rows.filter(r => String(r.n) === n); if (one.length < 24) return;
+    try { if (!pw) { const src = 'const X = {}; const ab = a => Math.hypot(a[0], a[1]);\nX.least = ' + X.least + ';\nX.polesData = ' + X.polesData + ';\nonmessage = e => { let d = null, err = 0; try { d = X.polesData(e.data.rows); } catch (x) { err = String(x && x.message || x); } postMessage({ id: e.data.id, d, err }); };';
+        pw = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); pw.onmessage = e => { const p = pend.get(e.data.id); if (p) { pend.delete(e.data.id); p(e.data); } }; pw.onerror = () => { pw = null; pend.forEach(p => p({ err: 1 })); pend.clear(); }; }
+      const m = await new Promise(ok => { const id = ++pn; pend.set(id, ok); pw.postMessage({ id, rows: one }); });
+      if (!m.err && !fits.has(rows)) fits.set(rows, { g: m.d && X.polesFn(m.d), x: NaN, v: null, lo: one[0].f, hi: one[one.length - 1].f }); } catch (e) { lsdLog('curve fit', e); } };
   X.zIn = (rows, f, i, j) => { const K = X.fitOf(rows); if (!K.g || f <= K.lo || f >= K.hi) return X.zAt(rows, f, i, j); if (K.x !== f) { K.v = K.g(f); K.x = f; } const z = K.v[i * rows[0].Z.length + j]; return isFinite(z[0] + z[1]) ? i === j && z[0] < 0 ? [0, z[1]] : z : X.zAt(rows, f, i, j); };
   // v0.483 where the inside is solved: one mesh, and three points for every resonance the box has room for (Weyl's count, from its air, its walls and its mirrors), up to the pitch with 48 of them. Above that they run into each other, and no curve through solved points can be trusted
   X.plan = jobs => { jobs.forEach(j => { if (!j.inside || j.fs.length < 40 || j.at) return; const top = Math.max(...j.fs), c = j.c; let N; if (j.kind === 'ax') { let A = 0, l = 0; j.pts.forEach((p, i) => { const q = j.pts[(i + 1) % j.pts.length]; A += (p[0] * q[1] - q[0] * p[1]) / 2; l += Math.hypot(q[0] - p[0], q[1] - p[1]); }); N = f => Math.PI * Math.abs(A) * f * f / c / c + l * f / 2 / c; }
@@ -19050,9 +19134,9 @@ onmessage=async e=>{ const j=e.data; try{ await at(j); if(j.bench) return postMe
       let end = top; while (N(end) > 48 && end > 400) end /= 1.02; j.at = end; j.many = true; const fs = j.fs.filter(f => f < 120); let f = 120; while (f < end) { fs.push(f); let h = 1; while (N(f + h) - N(f) < 0.32 && h < 0.06 * f) h += 0.5; f += h; } fs.push(end); j.fs = fs; }); return jobs; };
   // then every peak the curve draws where nothing was solved is solved itself, until they all come out as drawn. Where that never happens the inside stops, and the curve says so
   X.refine = async (jobs, raw) => { const t0 = performance.now(); for (let i = 0; i < jobs.length; i++) { const J = jobs[i]; if (!J.at || raw[i].length < 40) continue; const ok = r => r.f < 400 || !(r.res > 0.01); let rows = raw[i].filter(ok), bad = []; const nm = q => Math.max(...q.map(r => Math.max(...r.map(ab)))), pk = Math.max(...rows.filter(r => r.f > 120).map(r => nm(r.Z) * r.f)), nZ = rows[0].Z.length;
-      for (let k = 0; k < 6; k++) { let fs = []; const dev = new Map(); for (let a = 0; a < rows.length - 1; a++) { const f0 = rows[a].f, f1 = rows[a + 1].f, m = 10; if (f0 < 119 || f1 - f0 < 0.6) continue; if (bad.includes(f0) || bad.includes(f1)) { fs.push(Math.sqrt(f0 * f1)); continue; } if (k > 3) continue; let at = 0, w = 0.1; for (let p = 0; p < nZ; p++) for (let q = p; q < nZ; q++) for (let e = 1; e < m; e++) { const f = f0 * Math.pow(f1 / f0, e / m), y = X.zIn(rows, f, p, q), l = X.zAt(rows, f, p, q), d = Math.hypot(y[0] - l[0], y[1] - l[1]) / Math.max(ab(l), 0.1 * pk / f); if (d > w) { w = d; at = f; } } if (at) { fs.push(at); dev.set(at, w); } }
+      for (let k = 0; k < 6; k++) { await X.prefit(rows); let fs = []; const dev = new Map(); for (let a = 0; a < rows.length - 1; a++) { const f0 = rows[a].f, f1 = rows[a + 1].f, m = 10; if (f0 < 119 || f1 - f0 < 0.6) continue; if (bad.includes(f0) || bad.includes(f1)) { fs.push(Math.sqrt(f0 * f1)); continue; } if (k > 3) continue; let at = 0, w = 0.1; for (let p = 0; p < nZ; p++) for (let q = p; q < nZ; q++) for (let e = 1; e < m; e++) { const f = f0 * Math.pow(f1 / f0, e / m), y = X.zIn(rows, f, p, q), l = X.zAt(rows, f, p, q), d = Math.hypot(y[0] - l[0], y[1] - l[1]) / Math.max(ab(l), 0.1 * pk / f); if (d > w) { w = d; at = f; } } if (at) { fs.push(at); dev.set(at, w); } }
         if (!fs.length) { bad = []; break; } if (dev.size > 48) { const lim = [...dev.values()].sort((u, v) => v - u)[47]; fs = fs.filter(f => !dev.has(f) || dev.get(f) >= lim); } const more = (await X.run([Object.assign({}, J, { fs })]))[0].filter(ok); bad = more.filter(r => { let e = 0; r.Z.forEach((q, a) => q.forEach((z, b) => { const y = X.zIn(rows, r.f, a, b); e = Math.max(e, Math.hypot(y[0] - z[0], y[1] - z[1]) / Math.max(nm(r.Z), 0.05 * pk / r.f)); })); return e > 0.02; }).map(r => r.f); rows = rows.concat(more).sort((u, v) => u.f - v.f); if (X.log) X.log.push([k, fs.length, bad.length, bad[0] | 0, rows.length, performance.now() - t0 | 0].join('/')); if (!bad.length || performance.now() - t0 > 90000) break; }
-      if (bad.length) { const b = Math.min(...bad); if (b > 300) rows = rows.filter(r => r.f < b); } raw[i] = rows; } return raw; };
+      if (bad.length) { const b = Math.min(...bad); if (b > 300) rows = rows.filter(r => r.f < b); } raw[i] = rows; await X.prefit(rows); } return raw; };
   // a cavity in the deep bass is a spring: below fc the exact stiffness takes over, with the mass found at fc
   // v0.451 what the walls of a box take, the same as in 1D: a hard wall next to nothing, a lining (L from linModel) its Q at every pitch, a fill (Qa at fc) its fixed resistance
   X.wallLoss = (A, V, L, Qa, fc) => ({ v: 1, k: L && L.on ? V / (L.Qa * A) : 0, b0: isFinite(Qa) && Qa > 0 ? 2 * Math.PI * fc * V / (air().c * A * Qa) : 0 });
@@ -19243,10 +19327,12 @@ onmessage=async e=>{ const j=e.data; try{ await at(j); if(j.bench) return postMe
     const ok = solvable(), v = ok ? vw() : '1D';
     [...sw.children].forEach(b => { const on = b.dataset.v === v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); b.disabled = !ok && b.dataset.v !== '1D'; });
     const done = !ok || allOk(), busy = FR.busy || !!worker && running === curTab(), g = go();
-    const txt = busy ? 'Solving…' : done ? 'Solved ✓' : 'SOLVE';
+    let noFit = ''; if (done && !busy) try { const n = uiNotes(curTab()).find(x => x && x[0] === 'bad' && /does not fit|cannot be built|longer than the box/i.test(x[1])); if (n) noFit = String(n[1]); } catch (e) {}
+    const txt = busy ? 'Solving…' : noFit ? 'Can’t fit ✗' : done ? 'Solved ✓' : 'SOLVE';
+    if (g.title !== noFit) g.title = noFit;
     if (g.textContent !== txt) g.textContent = txt;
     g.classList.toggle('solved', done && !busy);
-    g.parentElement.style.background = done && !busy ? '#2f8f4e' : '#6b7280';
+    g.parentElement.style.background = noFit ? '#b23b3b' : done && !busy ? '#2f8f4e' : '#6b7280';
     const n = box.querySelector('#p2d-note'), t = xfail && failed === key() ? xfail : !ok ? '2D / 3D not ready for this type yet.' : (R[curTab()] && !solved() && v !== '1D' ? 'Design changed: solve again.' : '');
     if (n.textContent !== t) n.textContent = t;
     { const L = window.lsdSys ? lsdSys.levels(curTab()).find(x => x.dim === v) : null, mx = L && L.solver && isX(curTab()) && XS.get(curTab()), rq = !mx && R[curTab()] && solved() && v !== '1D' ? R[curTab()].r.bem.out : [], hi = mx && mx.ok ? mx.d.top : rq.length ? rq[rq.length - 1].f : L && L.solver ? L.range[1] : 0; if (L && L.status === 'unchecked' && !tRunning) { const C = LSDCore, id = L.checks.filter(k => !C.done[k] && !C.pend[k]); if (id.length) { C.verify(id, true); Promise.allSettled(L.checks.map(k => C.pend[k]).filter(Boolean)).then(() => refreshUI()); } }
@@ -20133,14 +20219,20 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
   const COL = { verified: 'good', estimate: 'warn', failed: 'bad', unchecked: 'warn', 'not modelled': 'off' }, hz = f => f >= 1000 ? (f / 1000).toFixed(f < 9950 ? 1 : 0) + ' kHz' : Math.round(f) + ' Hz';
   const css = document.createElement('style'); css.textContent = '.slv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px}.slv>div{border:1px solid var(--border);border-left:4px solid var(--text-faint);border-radius:7px;padding:6px 8px;min-width:0;overflow-wrap:anywhere}.slv>.good{border-left-color:#2f8f4e}.slv>.warn{border-left-color:#c98a1b}.slv>.bad{border-left-color:#c0392b}.slv b{display:block}.slv .ls-src{margin:2px 0 0}.slv-now{display:flex;gap:6px;align-items:center;justify-content:space-between}.slv-now .btn{flex:none;width:auto;padding:4px 10px}.slv-c td{padding:3px 8px 3px 0;vertical-align:top}@media(max-width:600px){.slv{grid-template-columns:1fr}}'; document.head.appendChild(css);
   Y.cell = l => `<div class="${COL[l.status]}"><b>${l.dim}: ${l.status}</b><div class="ls-src">${l.solver ? escH(l.name) + ', ' + hz(l.range[0]) + ' to ' + hz(l.range[1]) + (l.estimate ? '. Estimate because ' + escH(l.estimate) : '') : escH(l.why)}</div></div>`;
-  OVL.solvers = { title: 'Solver status', render(body) { const slow = Object.keys(C.checks).filter(k => C.checks[k].slow && !C.done[k]); const again = () => { if (body.isConnected && body.querySelector('.slv')) OVL.solvers.render(body); }, wait = Object.values(C.pend); if (slow.some(k => !C.pend[k])) setTimeout(() => { C.verify(slow, true); again(); }, 50); else if (wait.length) Promise.race(wait).then(again); C.verify(Object.keys(C.checks).filter(k => !C.checks[k].slow)); const cur = window.appTab, tabs = Y.tabs.slice().sort((a, b) => (b === cur) - (a === cur));
+  OVL.solvers = { title: 'Solver status', render(body) { const slow = Object.keys(C.checks).filter(k => C.checks[k].slow && !C.done[k]); const again = () => { if (body.isConnected && body.querySelector('.slv')) OVL.solvers.render(body); }, wait = Object.values(C.pend); const quick = Object.keys(C.checks).filter(k => !C.checks[k].slow && !C.done[k]), todo = quick.concat(slow.filter(k => !C.pend[k])); if (typeof tRunning !== 'undefined' && tRunning) C.verify(quick); if (todo.some(k => !C.done[k])) { if (!OVL.solvers.stepping) { OVL.solvers.stepping = true; const step = () => { const t0 = performance.now(); let k, slowOne = false; while ((k = todo.shift()) !== undefined) { slowOne = !!C.checks[k].slow; try { C.verify([k], true); } catch (e) { lsdLog('solver checks', e); } if (slowOne || performance.now() - t0 > 60) break; } if (!todo.length) { OVL.solvers.stepping = false; return again(); } if (quick.length && !todo.some(x => !C.checks[x].slow) && !step.shown) { step.shown = true; again(); } setTimeout(step, 30); }; requestAnimationFrame(() => setTimeout(step, 30)); } } else if (wait.length) Promise.race(wait).then(again); const cur = window.appTab, tabs = Y.tabs.slice().sort((a, b) => (b === cur) - (a === cur));
     const y = body.scrollTop; setTimeout(() => { body.scrollTop = y; }); body.innerHTML = `<p>Every design has up to three solvers. <b>Verified</b> means the checks below pass against exact or published answers; it does not mean measured. <b>Estimate</b> means a known shortcut is in it. <b>Not modelled</b> means the app has no answer and will not make one up.</p>` + tabs.map(t => `<h4>${NAMES[t]}</h4><div class="slv">${Y.levels(t).map(Y.cell).join('')}</div>`).join('') + `<h4>Known-answer checks</h4><table class="slv-c">${Object.keys(C.checks).map(k => { const r = C.done[k], c = C.checks[k]; return `<tr><td>${r ? r.ok ? '✓' : '✗' : '–'}</td><td>${escH(c.what)}</td><td class="mono">${r ? isFinite(r.err) ? (+r.err.toPrecision(2)) + ' ' + c.unit : escH(r.why) : C.pend[k] ? 'running' : 'not run'}<br><span class="ls-src">limit ${c.tol} ${c.unit}</span></td></tr>`; }).join('')}</table>`; } };
   // v0.478 the solvers live in Settings: this design's three levels, and the full list behind one button
   { const sec = document.createElement('section'); sec.className = 'grp collapsed'; sec.id = 'slv-sec'; sec.innerHTML = '<h2 data-col="1" role="button" tabindex="0"><span class="chev">▾</span>Solver status</h2><div class="field" id="slv-say"></div><div class="field"><div class="slv" id="slv-mine" style="grid-template-columns:1fr;margin:0 0 8px"></div><div class="btnrow"><button type="button" class="btn" data-ovl="solvers" id="p2d-stb">All designs and checks</button></div></div>';
     const h = sec.firstChild, say = sec.querySelector('#slv-say'), mine = sec.querySelector('#slv-mine'), t = () => sec.classList.toggle('collapsed'); h.onclick = t; h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } };
     const put = () => { const c = window.lsdCurves, id = window.appTab === 'xo' ? FLOW.spk : window.appTab; if (c && c.say && c.say.parentElement !== say) say.appendChild(c.say); const x = Y.tabs.includes(id) ? Y.levels(id).map(Y.cell).join('') : '<p class="ls-src">This view has no shape to solve.</p>'; if (mine._x !== x) { mine._x = x; mine.innerHTML = x; } };
     const place = () => { if (typeof WS !== 'undefined' && WS.step !== 'display') sec.classList.add('collapsed'); const g = document.getElementById('gpu-sec'); if (g && g.parentElement && g.previousElementSibling !== sec) g.before(sec); put(); }; Y.place = place; Y.sec = sec; setTimeout(place, 0); setTimeout(place, 900); }
-  setTimeout(() => { try { C.verify(Object.keys(C.checks).filter(k => !C.checks[k].slow)); if (window.lsdCurves) lsdCurves.refresh(); } catch (e) { lsdLog('solver checks', e); } }, 1500);
+  // v0.484 the quick checks run in a background worker: on a phone they held the whole app for many seconds at the start. Without a worker they run here as before
+  setTimeout(() => { const quick = () => Object.keys(C.checks).filter(k => !C.checks[k].slow), show = () => { if (window.lsdCurves) lsdCurves.refresh(); if (Y.sec && Y.place) Y.place(); };
+    const here = () => { try { C.verify(quick()); show(); } catch (e) { lsdLog('solver checks', e); } };
+    try { const src = document.getElementById('lsd-core').textContent + `;onmessage=async e=>{const C=LSDCore,ids=e.data.filter(k=>C.checks[k]);C.verify(ids);await Promise.all(Object.values(C.pend));postMessage(ids.map(k=>C.done[k]).filter(Boolean));};`;
+      const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      w.onmessage = e => { w.terminate(); try { e.data.forEach(r => { if (!C.done[r.id]) C.note(r); }); C.verify(quick()); show(); /* any check added outside the core runs here */ } catch (x) { lsdLog('solver checks', x); } };
+      w.onerror = () => { w.terminate(); here(); }; w.postMessage(quick()); } catch (e) { here(); } }, 1500);
   // ---- words ----
   const GU = `<h4>Solvers (v0.437)</h4><p><b>Solver status</b> in Settings says how far the present solver can be trusted and how high it reaches. <b>All designs and checks</b> opens the full list: 1D, 2D and 3D for every design, each one verified, an estimate or not modelled, and the known-answer checks behind it. When a level is not modelled the app says why and shows nothing in its place.</p><p>With two or more drivers the crossover uses the woofer in the box you are designing, at the level chosen on the solver bar. A 2D or 3D solve that no longer fits the design is not used; the crossover goes back to 1D until you solve again.</p>`, MA = `<h4>The solver core (v0.437)</h4><p>Each design is written down once in SI units: air, driver (Sd, Cms, Mms, Rms, Bl, Re), and box. Solvers work on a locked copy. For the crossover a box is two numbers per frequency: z = Sd&sup2;Z<sub>box</sub> / Rms, its load on the cone, and T, all the sound leaving the design over the cone's own. Motional impedance = Res / (1 + jQms(f/Fs &minus; Fs/f) + z). Sound per ampere = j(f/Fs)Qms / (1 + jQms(f/Fs &minus; Fs/f) + z) &times; T. A 2D or 3D solve gives z from its impedance and T from its sound; over the top 30 % of its range it fades into 1D. An open baffle's four edge paths replace the edge estimate up to its dipole peak and fade out at twice that.</p>`;
   TL_GUIDE += GU; for (const id of ['sealed', 'ported', 'ob', 'print', 'esl', 'planar', 'th', 'fh', 'xo']) { const g = GT[id]; if (!g) continue; g.guide = (g.guide || '') + GU; const m0 = g.maths; g.maths = (d, q) => m0(d, q) + `<div class="mth">${MA}</div>`; }
@@ -20242,11 +20334,13 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
   const slotW = (o, wi) => o.w > 0 ? Math.min(o.w, wi) : wi;
   function slotWalls(items, o) { const [a, c] = o.pts, l = dist(a, c) || 1, n = [-(c[1] - a[1]) / l, (c[0] - a[0]) / l], m = lerp(a, c, 0.5); return [1, -1].filter(k => { const q = add(m, mul(n, k * (o.d / 2 + 2))); return !items.some(p => (p.type === 'panel' || p.type === 'curve') && segs(p).some(([e, f]) => dist(q, nearSeg(q, e, f)) <= (p.t || 18) / 2 + 1)); }); }
   // the centres of round ports that leave through a side panel, side by side along the depth
-  const drawnFace = (o, ox, Dd) => o.sl ? 'front' : o.out < 0 ? 'left' : o.out > 0 ? 'right' : Math.abs(o.pts[0][0] - ox - Dd) <= 25 ? 'back' : 'front';   // v0.434 the panel a drawn round port leaves through
+  const drawnFace = (o, ox, Dd, was) => o.sl ? 'front' : o.out < 0 ? 'left' : o.out > 0 ? 'right' : Math.abs(o.pts[0][0] - ox - Dd) <= 25 ? 'back' : Math.abs(o.pts[0][0] - ox) <= 25 ? 'front' : was === 'back' ? 'back' : 'front';   // v0.434 the panel a drawn round port leaves through
   const sidePts = o => Array.from({ length: o.n || 1 }, (_, i) => [o.pts[0][0] + (i - ((o.n || 1) - 1) / 2) * o.d * 1.3, o.pts[0][1]]);
   function volume(D) {
     const walls = D.items.filter(o => o.type === 'panel'), t = walls.length ? walls[0].t || 18 : 18, wi = Math.max(0, D.W - 2 * t), A = enclosed(D.items).area;
-    const port = D.items.filter(o => o.type === 'port').reduce((s, o) => { if (!o.sl) return s + Math.PI * Math.pow(o.d / 2, 2) * pathLen(o) * (o.n || 1); const w = slotW(o, wi), L = Math.max(0, pathLen(o) - t); return s + L * (w * (o.d + t * slotWalls(D.items, o).length) + (w < wi - 1 ? t * (o.d + t) : 0)); }, 0);   // v0.422 a slot takes its air, its shelf and its side wall
+    const X = walls.flatMap(o => o.pts.map(q => q[0])), x0 = Math.min(...X) - t / 2, x1 = Math.max(...X) + t / 2;
+    const inLen = o => !o.out && X.length && o.pts.some(q => q[0] < x0 - 0.5 || q[0] > x1 + 0.5) ? Math.min(pathLen(o), Math.max(0, x1 - x0 - t - 10)) : pathLen(o);
+    const port = D.items.filter(o => o.type === 'port').reduce((s, o) => { if (!o.sl) return s + Math.PI * Math.pow(o.d / 2, 2) * inLen(o) * (o.n || 1); const w = slotW(o, wi), L = Math.max(0, inLen(o) - t); return s + L * (w * (o.d + t * slotWalls(D.items, o).length) + (w < wi - 1 ? t * (o.d + t) : 0)); }, 0);   // v0.422 a slot takes its air, its shelf and its side wall
     return { litres: A > 0 ? Math.max(0, A * wi - port) / 1e6 : 0, wi, port: port / 1e6 };
   }
   // snapping: the nearest special point within reach wins, then lines, then the grid
@@ -20282,8 +20376,8 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
         if (v === 'front') open(0, [a, t], [a, t + mh], [a, t], [a, t + mh]); else if (v === 'rear') open(2, [D - a, t + 6], [D - a, t + 6 + mh], [D - a, t + 6 + mh], [D - a, t + 6]); else { const c = d.lastLaneCenterFromFront + t; open(3, [c - mh / 2, a], [c + mh / 2, a], [c + mh / 2, a], [c - mh / 2, a]); }
         const holes = mntTlLayout(d).front.filter(o => !o.rect && o.kind !== 'port'); (holes.length ? holes : [{ y: H * state.driverHeightPct, od: state.dia }]).forEach(o => drv(/tweet/i.test(o.who || '') ? 'tweeter' : /mid/i.test(o.who || '') ? 'mid' : 'woofer', 0, Math.round(o.y), o.od || state.dia)); }
       else { mntBoxLayout(id, d, s).front.filter(o => o.kind === 'drv').forEach(o => { drv(/tweet/i.test(o.who) ? 'tweeter' : /mid/i.test(o.who) ? 'mid' : 'woofer', 0, Math.round(o.y), o.od); if (posRole(o.who) === 'u') items[items.length - 1].r = 'u'; });
-        if (id === 'ported' && s.pType === 'round' && d.Lp > 0) { const q = mntBoxLayout(id, d, s), F = s.ptFace || 'front', L = q.front.concat(q.back, q.left || [], q.right || []).filter(o => o.kind === 'port'), y = Math.round((L[0] || { y: 60 }).y), mx = L.length ? L.reduce((a, o) => a + o.x, 0) / L.length : 0, Lp = d.Lp * 10, x0 = F === 'back' ? D : F === 'front' ? 0 : Math.round(D / 2 + (F === 'left' ? -mx : mx)), o = { type: 'port', pts: [[x0, y], [F === 'back' ? Math.max(t + 10, D - Lp) : F === 'front' ? Math.min(D - t - 10, Lp) : x0 + Math.round(Lp), y]], d: s.Dp * 10, n: s.Np || 1 }; if (F === 'left') o.out = -1; if (F === 'right') o.out = 1; items.push(o); }
-        if (id === 'ported' && d.slot && d.Lp > 0) items.push({ type: 'port', sl: 1, pts: [[0, t + (d.box.wY0 || 0) + s.sH / 2], [Math.max(t + 5, Math.min(D - t - 10, d.Lp * 10)), t + (d.box.wY0 || 0) + s.sH / 2]], d: +s.sH, w: s.sW > 0 ? Math.round(d.slotW) : 0, n: 1 }); }
+        if (id === 'ported' && s.pType === 'round' && d.Lp > 0) { const q = mntBoxLayout(id, d, s), F = s.ptFace || 'front', L = q.front.concat(q.back, q.left || [], q.right || []).filter(o => o.kind === 'port'), y = Math.round((L[0] || { y: 60 }).y), mx = L.length ? L.reduce((a, o) => a + o.x, 0) / L.length : 0, Lp = d.Lp * 10, x0 = F === 'back' ? D : F === 'front' ? 0 : Math.round(D / 2 + (F === 'left' ? -mx : mx)), o = { type: 'port', pts: [[x0, y], [F === 'back' ? D - Lp : F === 'front' ? Lp : x0 + Math.round(Lp), y]], d: s.Dp * 10, n: s.Np || 1 }; if (F === 'left') o.out = -1; if (F === 'right') o.out = 1; items.push(o); }
+        if (id === 'ported' && d.slot && d.Lp > 0) items.push({ type: 'port', sl: 1, pts: [[0, t + (d.box.wY0 || 0) + s.sH / 2], [Math.max(t + 5, d.Lp * 10), t + (d.box.wY0 || 0) + s.sH / 2]], d: +s.sH, w: s.sW > 0 ? Math.round(d.slotW) : 0, n: 1 }); }
     } catch (e) { try { lsdLog('2D edit: from design', e, true); } catch (x) {} }
     return { items, W };
   }
@@ -20295,12 +20389,40 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
   const OLD = id => KEY(id) + '-old', DRVS = ['woofer', 'mid', 'tweeter', 'pr'];
   const stored = (id, old) => { try { const D = JSON.parse(lsdLS.getItem(old ? OLD(id) : KEY(id)) || 'null'); return D && Array.isArray(D.items) ? D : null; } catch (e) { return null; } };
   const stampOf = b => JSON.stringify([b.W, b.items]);
-  const save = () => { try { E.D.base = stampOf(fromDesign(E.id)); lsdLS.setItem(KEY(E.id), JSON.stringify(E.D)); } catch (e) {} };
+  const save = () => { try { E.D.base = stampOf(fromDesign(E.id)); E.D.auto = stampOf(E.D) === E.D.base; lsdLS.setItem(KEY(E.id), JSON.stringify(E.D)); } catch (e) {} };
   function setAside(id, D) { try { if (D && D.items.length) lsdLS.setItem(OLD(id), JSON.stringify(D)); lsdLS.removeItem(KEY(id)); } catch (e) {} }
+  // The design's numbers are the only copy. A stored drawing holds what you drew differently: the parts you left alone are read
+  // from the design every time it is shown. D.base is what the design drew when the drawing was saved, so the two can be told apart.
+  function fromNumbers(D, base) {
+    let old; try { const q = JSON.parse(D.base); old = { W: q[0], items: q[1] }; } catch (e) { return null; }
+    const grp = o => o.type + (o.div ? '/div' : ''), isWall = o => (o.type === 'panel' || o.type === 'curve') && !o.div;
+    const near = (a, b) => grp(a) === grp(b) && a.pts.length === b.pts.length && a.pts.every((p, i) => Math.abs(p[0] - b.pts[i][0]) <= 6 && Math.abs(p[1] - b.pts[i][1]) <= 6) && (a.t || 0) === (b.t || 0);
+    const keyed = L => { const n = {}; return L.map(o => { const g = grp(o); n[g] = (n[g] || 0) + 1; return { o, k: g + n[g] }; }); };
+    const O = keyed(old.items), N = keyed(base.items), used = new Set(), match = D.items.map(o => { const m = O.find(q => !used.has(q.k) && near(o, q.o)); if (m) used.add(m.k); return m; });
+    // the outside walls go together: if you reshaped any of them, all stay as drawn so the box stays closed
+    const wallsAsDrawn = O.filter(q => isWall(q.o)).some(q => !used.has(q.k)) || D.items.some((o, i) => isWall(o) && !match[i] && D.items.length && O.filter(q => isWall(q.o)).length !== N.filter(q => isWall(q.o)).length);
+    const oldT = (old.items.find(isWall) || {}).t, newT = (base.items.find(isWall) || {}).t, items = [];
+    D.items.forEach((o, i) => {
+      let m = match[i];
+      if (m && !wallsAsDrawn) { const n = N.find(q => q.k === m.k); if (n) items.push(JSON.parse(JSON.stringify(n.o))); return; }   // left alone: straight from the design
+      const c = JSON.parse(JSON.stringify(o));
+      if (c.type === 'panel' || c.type === 'curve') { if (c.t === oldT && newT) c.t = newT; }
+      else if (c.type !== 'dim' && c.type !== 'damp') {   // a driver or port you moved stays where you put it; its sizes are still the design's
+        const k = grp(o) + D.items.slice(0, i + 1).filter(q => grp(q) === grp(o)).length, a = (m || O.find(q => q.k === k) || {}).o, b = (N.find(q => q.k === (m ? m.k : k)) || {}).o;
+        if (a && b) { const dx = b.pts[0][0] - a.pts[0][0], dy = b.pts[0][1] - a.pts[0][1]; if (c.type === 'port' && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) c.pts = c.pts.map(p => [p[0] + dx, p[1] + dy]);   // the port moved in the menu (drivers moved in the menu or 3D are written into the drawing by syncDrv)
+          ['size', 'd', 'n', 'w', 'sl', 'out'].forEach(p => { if (a[p] !== b[p]) c[p] = b[p]; });
+          if (c.type === 'port' && Math.abs(pathLen(a) - pathLen(b)) > 1) { const l = pathLen(c) || 1, L = pathLen(b); c.pts = [c.pts[0], [c.pts[0][0] + (c.pts[1][0] - c.pts[0][0]) * L / l, c.pts[0][1] + (c.pts[1][1] - c.pts[0][1]) * L / l]]; } }
+      }
+      items.push(c);
+    });
+    N.forEach(q => { if (!O.some(a => a.k === q.k) && !(isWall(q.o) && wallsAsDrawn)) items.push(JSON.parse(JSON.stringify(q.o))); });   // a part the design has gained since
+    return Object.assign({}, D, { items, W: D.W === old.W ? base.W : D.W });
+  }
   // the drawing as this design's own, or null when it is not: D stored, base what the design draws by itself
   function fitDrawing(id, D, base) {
     if (!D || !D.items.length || !base.items.length) return null; const box = id === 'sealed' || id === 'ported', same = D.base === stampOf(base);
     if (box) { const t = GT[id]; if (!t || !(D.live && D.sig === sigOf(t.s))) return null; } else if (!same) return null;
+    if (box && !same && D.base) { const M = fromNumbers(D, base); if (M) return volume(M).litres > 0.05 ? M : null; }
     if (id !== 'ob' && !(volume(D).litres > 0.05)) return null;
     const isD = o => DRVS.includes(o.type), of = (X, k) => X.items.filter(o => o.type === k), cnt = X => DRVS.map(k => of(X, k).length).join();
     if (id !== 'ob' && !same && cnt(D) !== cnt(base)) { const hy = X => { const y = X.items.filter(o => o.type === 'panel' || o.type === 'curve').flatMap(o => poly(o).map(p => p[1])); return Math.max(...y) - Math.min(...y); };
@@ -20586,10 +20708,53 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
     return R.length >= 3 ? R : null;
   }
   const PC = { k: '', v: null };
+  function footprints(items) {
+    const solid = items.filter(q => q.type === 'panel' || q.type === 'curve'), SG = [], prints = []; solid.forEach(q => segs(q).forEach(([a, c]) => { if (dist(a, c) >= 1) SG.push({ a, c, t: q.t, q }); }));
+    const ln = (p, d, q, e) => { const k = d[0] * e[1] - d[1] * e[0]; if (Math.abs(k) < 1e-6) return null; const u = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / k; return [p[0] + d[0] * u, p[1] + d[1] * u]; };
+    const endCut = (S, i, P, u) => {   // u points away from the end P along this segment
+      const tol = Math.max(1.5, S.t * 0.6); let mate = null, tee = null;
+      SG.forEach(o => { if (o === S) return; [[o.a, o.c], [o.c, o.a]].forEach(([e, f]) => { if (dist(e, P) <= tol) { const l = dist(e, f), v = [(f[0] - e[0]) / l, (f[1] - e[1]) / l]; if (!mate) mate = v; } }); });
+      if (mate) { const dt = u[0] * mate[0] + u[1] * mate[1]; return dt < -0.9999999 ? [-u[1], u[0]] : [u[0] + mate[0], u[1] + mate[1]]; }
+      SG.forEach(o => { if (o === S || tee) return; const l = dist(o.a, o.c), v = [(o.c[0] - o.a[0]) / l, (o.c[1] - o.a[1]) / l], w = [P[0] - o.a[0], P[1] - o.a[1]], k = w[0] * v[0] + w[1] * v[1], pe = Math.abs(w[0] * v[1] - w[1] * v[0]), sn = Math.abs(u[0] * v[1] - u[1] * v[0]); if (k > -1 && k < l + 1 && pe <= tol && sn > 0.2) { tee = v; const in_ = Math.max(0, (o.t || 18) / 2 - pe) / sn; P[0] += u[0] * in_; P[1] += u[1] * in_; } });
+      return tee || [-u[1], u[0]];
+    };
+    SG.forEach(S0 => { const l = dist(S0.a, S0.c), u = [(S0.c[0] - S0.a[0]) / l, (S0.c[1] - S0.a[1]) / l], n = [-u[1], u[0]], h = S0.t / 2, pa = S0.a.slice(), pc = S0.c.slice(), ca = endCut(S0, 0, pa, u), cc = endCut(S0, 1, pc, [-u[0], -u[1]]), S = { a: pa, c: pc, t: S0.t, q: S0.q };
+      const A1 = ln(S.a, ca, [S.a[0] + n[0] * h, S.a[1] + n[1] * h], u), A2 = ln(S.a, ca, [S.a[0] - n[0] * h, S.a[1] - n[1] * h], u), C1 = ln(S.c, cc, [S.c[0] + n[0] * h, S.c[1] + n[1] * h], u), C2 = ln(S.c, cc, [S.c[0] - n[0] * h, S.c[1] - n[1] * h], u);
+      const ok = [A1, A2, C1, C2].every(p => p && (dist(p, S.a) < S.t * 4 || dist(p, S.c) < S.t * 4));
+      const P4 = ok ? [A1, C1, C2, A2] : [[S.a[0] + n[0] * h, S.a[1] + n[1] * h], [S.c[0] + n[0] * h, S.c[1] + n[1] * h], [S.c[0] - n[0] * h, S.c[1] - n[1] * h], [S.a[0] - n[0] * h, S.a[1] - n[1] * h]];
+      prints.push({ fp: P4, q: S.q, seg: [S.a, S.c] }); });
+    return prints;
+  }
+  // the outline of the panels as they are cut: their footprints joined, outer edge only
+  function outlineOf(items) {
+    const E = 0.05, area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+    const polys = footprints(items).map(f => area(f.fp) < 0 ? f.fp.slice().reverse() : f.fp);
+    const inside = (p, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    const edges = []; polys.forEach(P => P.forEach((a, i) => { const c = P[(i + 1) % P.length]; if (dist(a, c) > E) edges.push({ a, c }); }));
+    const verts = edges.map(e => e.a), bits = [];
+    edges.forEach(e => {
+      const l = dist(e.a, e.c), u = [(e.c[0] - e.a[0]) / l, (e.c[1] - e.a[1]) / l], at = [0, l];
+      verts.forEach(p => { const k = (p[0] - e.a[0]) * u[0] + (p[1] - e.a[1]) * u[1], off = Math.abs((p[0] - e.a[0]) * u[1] - (p[1] - e.a[1]) * u[0]); if (off < E && k > E && k < l - E) at.push(k); });
+      edges.forEach(f => { const v = [f.c[0] - f.a[0], f.c[1] - f.a[1]], den = u[0] * v[1] - u[1] * v[0]; if (Math.abs(den) < 1e-9) return; const w = [f.a[0] - e.a[0], f.a[1] - e.a[1]], k = (w[0] * v[1] - w[1] * v[0]) / den, q = (w[0] * u[1] - w[1] * u[0]) / den; if (q > -1e-6 && q < 1 + 1e-6 && k > E && k < l - E) at.push(k); });
+      at.sort((x, y) => x - y);
+      for (let i = 1; i < at.length; i++) { if (at[i] - at[i - 1] <= E) continue; const k = (at[i] + at[i - 1]) / 2, m = [e.a[0] + u[0] * k + u[1] * 0.02, e.a[1] + u[1] * k - u[0] * 0.02]; if (polys.some(P => inside(m, P))) continue;
+        const a = [e.a[0] + u[0] * at[i - 1], e.a[1] + u[1] * at[i - 1]], c = [e.a[0] + u[0] * at[i], e.a[1] + u[1] * at[i]]; if (!bits.some(b => dist(b.a, a) < 0.2 && dist(b.c, c) < 0.2)) bits.push({ a, c }); }
+    });
+    const used = new Set(); let best = null;
+    bits.forEach((first, i) => {
+      if (used.has(i)) return; const loop = [first.a]; let cur = first; used.add(i);
+      for (let n = 0; n < bits.length; n++) { if (dist(cur.c, loop[0]) < 0.3) break; const j = bits.findIndex((b, k) => !used.has(k) && dist(b.a, cur.c) < 0.3); if (j < 0) return; used.add(j); cur = bits[j]; loop.push(cur.a); }
+      if (dist(cur.c, loop[0]) < 0.3 && (!best || area(loop) > area(best))) best = loop;
+    });
+    if (!best) return null;
+    let L = best.filter((p, i, A) => dist(p, A[(i + A.length - 1) % A.length]) > 0.3);
+    for (let again = true; again && L.length > 3;) { again = false; for (let i = 0; i < L.length; i++) { const a = L[(i + L.length - 1) % L.length], p = L[i], c = L[(i + 1) % L.length], l = dist(a, c) || 1; if (Math.abs((p[0] - a[0]) * (c[1] - a[1]) - (p[1] - a[1]) * (c[0] - a[0])) / l < 0.3) { L.splice(i, 1); again = true; break; } } }
+    return L.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]);
+  }
   function profile(D) {
     const k = JSON.stringify(D.items); if (PC.k === k) return PC.v; PC.k = k; PC.v = null;
     const g = gridOf(D.items); if (!g) return null; let n = 0; for (let i = 0; i < g.G.length; i++) if (!g.G[i]) n++; if (!n) return null;
-    const outer = contour(g, v => v !== 2), inner = contour(g, v => v === 0); if (outer && inner) PC.v = { outer, inner };
+    const traced = contour(g, v => v !== 2), inner = contour(g, v => v === 0), joined = traced && outlineOf(D.items), big = P => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)), outer = joined && big(joined) > 0.9 * big(traced) ? joined : traced; if (outer && inner) PC.v = { outer, inner };
     return PC.v;
   }
   // the 3D parts of a drawing, drawn with the drawing's depth along -z and its height along y (width centred on x = 0)
@@ -20602,20 +20767,7 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
     const tube = (a, c, r, m, x) => { const l = dist(a, c) || 2, u = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 32, 1, true), m); u.position.copy(V(lerp(a, c, 0.5))); u.position.x = x || 0; u.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), V(c).sub(V(a)).normalize()); edge(u); g.add(u); };
     const solid = D.items.filter(q => q.type === 'panel' || q.type === 'curve'), t = solid.length ? solid[0].t : 18, wi = Math.max(10, W - 2 * t);
     // v0.421 panels are cut to their joints: two ends meeting make a mitre, an end on another panel stops on that panel's centre line, a free end is square (the old bars overshot every end, so corners doubled up)
-    const SG = []; solid.forEach(q => segs(q).forEach(([a, c]) => { if (dist(a, c) >= 1) SG.push({ a, c, t: q.t }); }));
-    const ln = (p, d, q, e) => { const k = d[0] * e[1] - d[1] * e[0]; if (Math.abs(k) < 1e-6) return null; const u = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / k; return [p[0] + d[0] * u, p[1] + d[1] * u]; };
-    const endCut = (S, i, P, u) => {   // u points away from the end P along this segment
-      const tol = Math.max(1.5, S.t * 0.6); let mate = null, tee = null;
-      SG.forEach(o => { if (o === S) return; [[o.a, o.c], [o.c, o.a]].forEach(([e, f]) => { if (dist(e, P) <= tol) { const l = dist(e, f), v = [(f[0] - e[0]) / l, (f[1] - e[1]) / l]; if (!mate) mate = v; } }); });
-      if (mate) { const dt = u[0] * mate[0] + u[1] * mate[1]; return dt < -0.98 ? [-u[1], u[0]] : [u[0] - mate[0], u[1] - mate[1]]; }
-      SG.forEach(o => { if (o === S || tee) return; const l = dist(o.a, o.c), v = [(o.c[0] - o.a[0]) / l, (o.c[1] - o.a[1]) / l], w = [P[0] - o.a[0], P[1] - o.a[1]], k = w[0] * v[0] + w[1] * v[1], pe = Math.abs(w[0] * v[1] - w[1] * v[0]); if (k > -1 && k < l + 1 && pe <= tol && Math.abs(u[0] * v[1] - u[1] * v[0]) > 0.2) tee = v; });
-      return tee || [-u[1], u[0]];
-    };
-    SG.forEach(S => { const l = dist(S.a, S.c), u = [(S.c[0] - S.a[0]) / l, (S.c[1] - S.a[1]) / l], n = [-u[1], u[0]], h = S.t / 2, ca = endCut(S, 0, S.a, u), cc = endCut(S, 1, S.c, [-u[0], -u[1]]);
-      const A1 = ln(S.a, ca, [S.a[0] + n[0] * h, S.a[1] + n[1] * h], u), A2 = ln(S.a, ca, [S.a[0] - n[0] * h, S.a[1] - n[1] * h], u), C1 = ln(S.c, cc, [S.c[0] + n[0] * h, S.c[1] + n[1] * h], u), C2 = ln(S.c, cc, [S.c[0] - n[0] * h, S.c[1] - n[1] * h], u);
-      const ok = [A1, A2, C1, C2].every(p => p && dist(p, S.a) < S.t * 4 && dist(p, S.c) < S.t * 4);
-      const P4 = ok ? [A1, C1, C2, A2] : [[S.a[0] + n[0] * h, S.a[1] + n[1] * h], [S.c[0] + n[0] * h, S.c[1] + n[1] * h], [S.c[0] - n[0] * h, S.c[1] - n[1] * h], [S.a[0] - n[0] * h, S.a[1] - n[1] * h]];
-      const m = new THREE.Mesh(prism(P4, wi, -wi / 2), mat(0x9aa1ab, bop)); m.userData.wall = true; m.userData.fp = P4; edge(m); g.add(m); });
+    footprints(D.items).forEach(f => { const m = new THREE.Mesh(prism(f.fp, wi, -wi / 2), mat(0x9aa1ab, bop)); m.userData.wall = true; m.userData.fp = f.fp; m.userData.item = f.q; m.userData.seg = f.seg; edge(m); g.add(m); });
     // v0.422 port mouths, tubes that leave through a side panel, and slots with the shelf and side wall they need
     const part = (geo, m, what) => { const x = new THREE.Mesh(geo, m); x.userData.wall = true; x.userData.d2port = what; if (what !== 'mouth') edge(x); g.add(x); return x; }, dark = () => new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 1, side: THREE.DoubleSide });
     const portParts = q => {
@@ -20642,17 +20794,87 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
     if (pf && volume(D).litres > 0.05) [-1, 1].forEach(s => { const m = new THREE.Mesh(prism(pf.outer, t, s * (W - t) / 2 - t / 2), mat(0x9aa1ab, op)); edge(m); g.add(m); });
     return { g, pf, t, wi };
   }
+  // how far a drawn front or back port's mouth is from its panel, at the port's height (0 when it sits on it)
+  function portGap(A, s) {
+    const p = A && A.D.items.find(o => o.type === 'port' && !o.out && !o.sl), F = s.ptFace || 'front'; if (!p || (F !== 'front' && F !== 'back')) return 0;
+    const P = A.pf.outer, y = p.pts[0][1], xs = []; P.forEach((a, i) => { const c = P[(i + 1) % P.length]; if ((a[1] > y) !== (c[1] > y)) xs.push(a[0] + (c[0] - a[0]) * (y - a[1]) / (c[1] - a[1])); });
+    if (!xs.length) return 0; const g = F === 'back' ? Math.max(...xs) - p.pts[0][0] : p.pts[0][0] - Math.min(...xs); return Math.abs(g) > 3 ? Math.round(g) : 0;
+  }
+  const gapText = (F, g) => `In your drawing the ${F} port ${g > 0 ? 'stops ' + g + ' mm short of' : 'sticks ' + -g + ' mm out past'} the ${F} panel. It stays a ${F} port: drag its end onto the panel in 2D edit.`;
+  { const t = GT.ported, plain = t.notes; t.notes = (d, s) => { const n = plain(d, s); if (s !== t.s || !d || !d.box) return n; try { const g = portGap(activeDrawing({ id: 'ported', d, s }), s); if (g) n.push(['warn', gapText(s.ptFace || 'front', g)]); } catch (e) {} return n; }; }
+  // v0.492 the cut list is made from what the 3D model shows: once your drawing differs from the plain box, its panels are the cut list
+  const shellOf = D => D.items.filter(o => o.type === 'panel' || o.type === 'curve' || o.type === 'brace');
+  function reshaped(A, id) { const a = shellOf(A.D), b = shellOf(fromDesign(id)); return a.length !== b.length || a.some(o => !b.some(q => q.type === o.type && Math.abs((q.t || 0) - (o.t || 0)) < 0.5 && q.pts.length === o.pts.length && q.pts.every((p, i) => Math.abs(p[0] - o.pts[i][0]) <= 1 && Math.abs(p[1] - o.pts[i][1]) <= 1))); }
+  function drawnCut(id, d, s, plain) {
+    const A = activeDrawing({ id, d, s }); if (!A || !reshaped(A, id)) return null;
+    const D = A.D, B = buildProfile(D, { noDrv: true }), wi = B.wi, r1 = v => Math.round(v * 10) / 10, seen = new Map();
+    B.g.traverse(m => { const q = m.userData && m.userData.item; if (q) (seen.get(q) || seen.set(q, []).get(q)).push({ a: m.userData.seg[0], c: m.userData.seg[1], fp: m.userData.fp }); if (m.geometry) m.geometry.dispose(); });
+    const outer = A.pf.outer, ox = Math.min(...outer.map(p => p[0])), oy = A.oy, Ws = Math.max(...outer.map(p => p[0])) - ox, Hs = Math.max(...outer.map(p => p[1])) - oy, clr = s.clr || 0;
+    const inPoly = p => { let c = false; for (let i = 0, j = outer.length - 1; i < outer.length; j = i++) { const a = outer[i], b = outer[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    // each drawn panel: its long-point length, and which face of the box it is (by the way it faces, so a leaning panel counts)
+    const panels = D.items.filter(o => seen.has(o)).map(o => {
+      const S = seen.get(o), a = o.pts[0], c = o.pts[o.pts.length - 1];
+      if (o.type === 'curve') return { o, face: '', l: S.reduce((n, q) => n + dist(q.a, q.c), 0) };
+      let u = [S[0].c[0] - S[0].a[0], S[0].c[1] - S[0].a[1]]; const l0 = Math.hypot(u[0], u[1]); u = [u[0] / l0, u[1] / l0]; if (u[1] < -1e-6 || (Math.abs(u[1]) <= 1e-6 && u[0] < 0)) u = [-u[0], -u[1]];
+      const k = S[0].fp.map(p => (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]), k0 = Math.min(...k), k1 = Math.max(...k), mid = lerp(a, c, 0.5), h = (o.t || 18) / 2 + 1.5;
+      let n = [u[1], -u[0]]; const out = v => !inPoly([mid[0] + v[0] * h, mid[1] + v[1] * h]);
+      if (!out(n)) n = out([-n[0], -n[1]]) ? [-n[0], -n[1]] : null;
+      const face = o.div || !n ? '' : n[0] <= -0.7 ? 'front' : n[0] >= 0.7 ? 'back' : n[1] >= 0.7 ? 'top' : n[1] <= -0.7 ? 'bottom' : '';
+      return { o, a, u, k0, l: k1 - k0, face, lean: Math.abs(u[1]) < 1e-3 ? 0 : Math.atan2(Math.abs(u[0]), u[1]) * 180 / Math.PI, y0: a[1] + u[1] * k0 - oy, y1: a[1] + u[1] * k1 - oy };
+    });
+    // every cut-out goes on the panel at its height, measured up that panel from its foot
+    const L = mntBoxLayout(id, d, s), lost = [], lists = { left: [], right: [] };
+    const drawnY = (o, face) => {
+      if (o.kind === 'port' || o.kind === 'slot') { const q = D.items.find(p => p.type === 'port' && !p.out && (o.kind === 'slot') === !!p.sl && (p.sl || (Math.abs(p.pts[0][0] - ox - Ws) <= 25 ? 'back' : 'front') === face)) || D.items.find(p => p.type === 'port' && !p.out && (o.kind === 'slot') === !!p.sl); return q ? q.pts[0][1] - oy : o.y; }
+      if (o.kind !== 'drv' || face !== 'front') return o.y;
+      const role = posRole(o.who || ''), kind = { w: 'woofer', m: 'mid', t: 'tweeter', u: 'mid', b: 'woofer' }[role], list = D.items.filter(q => q.type === kind).map(q => q.pts[0][1] - oy).sort((a, c) => a - c), same = L.front.filter(q => q.kind === 'drv' && posRole(q.who || '') === role).sort((a, c) => a.y - c.y);
+      return list.length === same.length && list.length ? list[same.indexOf(o)] : o.y; };
+    ['front', 'back'].forEach(F => (L[F] || []).forEach(o => {
+      const Y = drawnY(o, F), R = (o.rect ? o.h : Math.max(o.cut, o.od > 0 ? o.od + clr : 0)) / 2, p = panels.find(p => p.face === F && Y >= p.y0 - 0.5 && Y <= p.y1 + 0.5);
+      if (!p) { lost.push({ who: o.who, at: `${f0(Y)} mm up on the ${F}` }); return; }
+      const k = (Y + oy - p.a[1]) / p.u[1] - p.k0; (p.holes || (p.holes = [])).push(Object.assign({}, o, { py: k }));
+      if (k - R < 0 || k + R > p.l) p.off = (p.off || []).concat(o.who.toLowerCase());
+    }));
+    // the sides are the whole drawn outline: across is from the front edge on the right side and from the back edge on the left, as seen from outside
+    const sidePut = (F, o, X, Y) => lists[F].push(Object.assign({}, o, { pxD: F === 'left' ? Ws - X : X, py: Y }));
+    const ports = D.items.filter(p => p.type === 'port' && !p.sl && p.out);
+    ['left', 'right'].forEach(F => (L[F] || []).forEach(o => { if (o.kind === 'port' && ports.length) return; const px = o.px != null ? o.px : o.x + d.box.D / 2; sidePut(F, o, F === 'left' ? d.box.D - px : px, o.y); }));
+    const tpl = [].concat(L.front, L.back || [], L.left || [], L.right || []).find(q => q.kind === 'port');
+    ports.forEach(p => { const F = p.out < 0 ? 'left' : 'right'; sidePts(p).forEach((c, i) => sidePut(F, Object.assign({ cut: p.d + 6, od: 0, depth: 0, nH: 0, est: [] }, tpl, { kind: 'port', rect: false, who: (p.n || 1) > 1 ? 'Port ' + (i + 1) : 'Port' }), c[0] - ox, c[1] - oy)); });
+    const rows = [], count = {}, nth = {}; let n = 0;
+    panels.forEach(p => count[p.face] = (count[p.face] || 0) + 1);
+    panels.forEach(p => { const o = p.o, base = o.div ? 'Chamber divider' : { front: 'Front baffle', back: 'Back', top: 'Top', bottom: 'Bottom' }[p.face], name = base ? base + (p.face && count[p.face] > 1 ? ' ' + (nth[p.face] = (nth[p.face] || 0) + 1) : '') : (o.type === 'curve' ? 'Curved panel ' : 'Panel ') + (++n);
+      const row = { part: name, qty: 1, a: r1(wi), b: r1(p.l), thk: o.t, drawn: true, note: 'from your 2D drawing' + (o.type === 'curve' ? '; length round the curve' : '; long-point length, mitre or trim the ends to match') + (p.lean > 0.5 ? `; leans ${p.lean.toFixed(1)}°` : '') + (p.off ? `; CHECK: the ${p.off.join(' and the ')} cut-out runs off this panel` : '') + ((p.holes || []).some(q => q.kind === 'port') && portGap(A, s) ? '; CHECK: ' + gapText(p.face, portGap(A, s)) : '') };
+      if (p.holes) row.holes = mntDxfHoles(p.holes, clr, row.a); rows.push(row); });
+    D.items.filter(o => o.type === 'brace').forEach(o => rows.push({ part: 'Brace (drawn)', qty: 1, a: r1(wi), b: r1(pathLen(o)), thk: 12, drawn: true, note: 'from your 2D drawing' }));
+    const px = outer.map(p => p[0] - ox), py = outer.map(p => p[1] - oy), poly = outer.map(p => [r1(p[0] - ox), r1(p[1] - oy)]), side = { a: r1(Ws), b: r1(Hs), thk: B.t, poly, drawn: true, note: 'cut to the outline of your 2D drawing' };
+    if (lists.left.length || lists.right.length) ['left', 'right'].forEach(F => { const row = Object.assign({ part: F === 'left' ? 'Left side' : 'Right side', qty: 1 }, side); if (lists[F].length) row.holes = mntDxfHoles(lists[F], clr, row.a); if (F === 'right') { row.poly = poly; } else { row.poly = poly.map(p => [r1(Ws - p[0]), p[1]]).reverse(); } rows.push(row); });
+    else rows.push(Object.assign({ part: 'Side panel', qty: 2 }, side));
+    D.items.filter(o => o.type === 'port' && o.sl).forEach(o => { const w = slotW(o, wi), l = Math.max(0, pathLen(o) - B.t), k = slotWalls(D.items, o).length; if (k) rows.push({ part: 'Slot port shelf', qty: k, a: r1(w), b: r1(l), thk: B.t, drawn: true, note: 'from your 2D drawing' }); if (w < wi - 1) rows.push({ part: 'Slot port side', qty: 1, a: r1(o.d + B.t), b: r1(l), thk: B.t, drawn: true, note: 'from your 2D drawing' }); });
+    // a cut-out that no drawn panel can take is said, never left out
+    lost.forEach(q => rows.push({ part: `NOT LISTED: ${q.who} cut-out`, qty: 1, a: '—', b: '—', thk: '—', note: `no panel of your drawing is at ${q.at}; mark it out by hand or move it in 2D edit` }));
+    // what the drawing does not hold stays as the design has it: port tubes, radiators, lining and bracing
+    const other = plain.filter(q => /Port tube|Passive radiator|^Lining|^Brace, /.test(q.part));
+    const at = (L2, F) => (L2.holes || []), f = panels.flatMap(p => p.face === 'front' ? p.holes || [] : []), bk = panels.flatMap(p => p.face === 'back' ? p.holes || [] : []);
+    const holes = (f.length || bk.length ? mntRows({ front: f, back: bk, clr }, '1 · Front baffle', '2 · Back') : []).concat(lists.left.length || lists.right.length ? mntRows({ front: lists.left.map(o => Object.assign({}, o, { px: o.pxD })), back: lists.right.map(o => Object.assign({}, o, { px: o.pxD })), clr }, '3 · Left side', '4 · Right side') : []);
+    return rows.concat(other, holes);
+  }
+  ['sealed', 'ported'].forEach(id => { const t = GT[id], plain = t.cut; t.cut = (d, s) => { const rows = plain(d, s); if (s !== t.s || !d || !d.box) return rows; try { return drawnCut(id, d, s, rows) || rows; } catch (e) { try { lsdLog('cut list from the drawing', e, true); } catch (x) {} return [{ part: 'Your 2D drawing could not be turned into a cut list', qty: 0, a: '—', b: '—', thk: '—', note: 'This is not a cut list of the box in the 3D view. Open 2D edit and use its Cut list.' }]; } }; });
+  const PR_PLAIN = 'With passive radiators the 3D view and cut list do not follow your reshaped 2D drawing yet: they show the plain box.';
+  const prPlain = (d, s) => { if (s.pType !== 'pr') return false; const A = activeDrawing({ id: 'ported', d, s }, true); return !!A && reshaped(A, 'ported'); };
+  { const t = GT.ported, notes = t.notes, cut = t.cut; t.notes = (d, s) => { const n = notes(d, s); if (s !== t.s || !d || !d.box) return n; try { if (prPlain(d, s)) n.push(['warn', PR_PLAIN]); } catch (e) {} return n; };
+    t.cut = (d, s) => { const rows = cut(d, s); if (s !== t.s || !d || !d.box) return rows; try { if (prPlain(d, s)) return [{ part: 'CHECK: this is not your 2D drawing', qty: 0, a: '—', b: '—', thk: '—', note: PR_PLAIN }].concat(rows); } catch (e) {} return rows; }; }
   // a polygon in the drawing's plane (depth, height) pushed across the width from x0 to x0 + th
   function prism(poly, th, x0) { const sh = new THREE.Shape(poly.map(p => new THREE.Vector2(p[0], p[1]))), geo = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false, curveSegments: 1 }); geo.rotateY(Math.PI / 2); geo.translate(x0, 0, 0); return geo; }
   const sigOf = s => [s.Vb, s.prop, s.rH, s.rD, s.shape].join('|');
   // the Sealed or Ported model shows the drawing when the design still holds what the drawing last wrote into it
   // the drawing the model is showing now (null when the design has moved on from it)
-  function activeDrawing(t) {
+  function activeDrawing(t, anyKind) {
     const id = t.id; if (id !== 'sealed' && id !== 'ported') return null; const b = t.d && t.d.box; if (!b || t.d.ok === false || !(b.shape === undefined || b.shape === 'rect')) return null;
     const mine = E.on && E.id === id; let D = mine ? E.D : stored(id);
-    if (!D || !D.live || !Array.isArray(D.items) || D.sig !== sigOf(t.s)) return null; if (!mine) { D = fitDrawing(id, D, fromDesign(id)); if (!D) return null; }
-    if (id === 'ported') { const s = t.s, p = D.items.find(o => o.type === 'port'); if (s.pType !== 'round' && s.pType !== 'slot') return null;   // v0.422 slots too, while the drawn port is still the design's kind and size
-      if (p && !p.sl && D.pf) { const X = D.items.filter(o => o.type === 'panel').flatMap(o => o.pts.map(q => q[0])); if (X.length && drawnFace(p, Math.min(...X) - 9, Math.max(...X) - Math.min(...X) + 18) !== (s.ptFace || 'front')) return null; }   // v0.434 the port moved to another panel in the menu
+    if (!D || !D.live || !Array.isArray(D.items) || D.sig !== sigOf(t.s)) return null; if (!mine && D.auto && D.base !== stampOf(fromDesign(id))) return null; if (!mine) { D = fitDrawing(id, D, fromDesign(id)); if (!D) return null; }
+    if (id === 'ported' && !anyKind) { const s = t.s, p = D.items.find(o => o.type === 'port'); if (s.pType !== 'round' && s.pType !== 'slot') return null;   // v0.422 slots too, while the drawn port is still the design's kind and size
+      if (p && !p.sl && D.pf) { const X = D.items.filter(o => o.type === 'panel').flatMap(o => o.pts.map(q => q[0])); if (X.length && drawnFace(p, Math.min(...X) - 9, Math.max(...X) - Math.min(...X) + 18, s.ptFace) !== (s.ptFace || 'front')) return null; }   // v0.434 the port moved to another panel in the menu
       if (p && !!p.sl !== (s.pType === 'slot')) return null; if (p && p.sl && (Math.abs(p.d - s.sH) > 0.6 || Math.abs((p.w || 0) - (+s.sW || 0)) > 0.6)) return null; }
     const pf = profile(D); if (!pf) return null;
     const xs = pf.outer.map(p => p[0]), ys = pf.outer.map(p => p[1]), ox = Math.min(...xs), oy = Math.min(...ys), Dd = Math.max(...xs) - ox, Hd = Math.max(...ys) - oy, zF = b.D / 2;
@@ -20670,7 +20892,7 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
   function syncDrv(id) {
     const t = GT[id], A = t && activeDrawing(t); if (!A || t.s.posMode !== 'custom') return false; const D = JSON.parse(JSON.stringify(A.D)), roles = { woofer: 'w', mid: 'm', tweeter: 't', upper: 'u' }; let moved = false;
     Object.keys(roles).forEach(k => { const v = t.s[roles[k] + 'PY'], list = D.items.filter(o => (o.r === 'u' ? 'upper' : o.type) === k && o.size); if (!list.length || !(v > POS_UNSET + 1)) return; const dy = v + A.oy - list.reduce((a, o) => a + o.pts[0][1], 0) / list.length; if (Math.abs(dy) < 0.5) return; list.forEach(o => { o.pts[0][1] = Math.round((o.pts[0][1] + dy) * 10) / 10; }); moved = true; });
-    if (!moved) return false; if (E.on && E.id === id) { E.D = D; paint(); } try { lsdLS.setItem(KEY(id), JSON.stringify(D)); } catch (e) {} return true;
+    if (!moved) return false; if (E.on && E.id === id) { E.D = D; paint(); } try { D.base = stampOf(fromDesign(id)); lsdLS.setItem(KEY(id), JSON.stringify(D)); } catch (e) {} return true;
   }
   function mainDraw(t) {
     const A = activeDrawing(t); if (!A) return; const { D, pf, ox, oy, zF } = A;
@@ -20687,27 +20909,36 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
   function liveNow() { clearTimeout(liveT); liveT = 0; if (!E.on || !E.dirty || !E.D || !E.D.items.length) return; try { useDesign(true); } catch (e) { try { lsdLog('2D edit: live', e, true); } catch (x) {} } statPaint(); }
   function statText() { const v = volume(E.D), T = GT[E.id]; return v.litres > 0.05 ? (E.D.live && T && T.s && E.D.sig === sigOf(T.s) ? 'Live · ' : 'Inside ') + v.litres.toFixed(1) + ' L' + (E.id !== 'tl' && clash(E.D) ? ' · ' + clash(E.D) : '') : E.id === 'ob' ? clash(E.D) : 'Not closed' + (T && T.s && T.s.Vb > 0 && E.D.items.length ? ': the design keeps ' + gFix(T.s.Vb, 1) + ' L' : ''); }
   const statPaint = () => { const st = E.el && E.el.querySelector('.d2-stat'); if (!st) return; st.textContent = statText(); st.classList.toggle('bad', /Not closed|overlap|past/.test(st.textContent)); };
-  function useDesign(silent) {
-    const id = E.id, v = volume(E.D), I = E.D.items, say = m => { if (!silent) { E.msg = m; paint(); } return m; };
-    if (id === 'ob') { const P = I.filter(o => o.type === 'panel').flatMap(o => o.pts); if (!P.length) return say('Draw the baffle first.'); const t = GT.ob, w = I.find(o => o.type === 'woofer'); Object.assign(t.s, { H: Math.round(Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1]))), W: Math.round(E.D.W) }); if (w) t.s.y = Math.round(w.pts[0][1]); gChanged(t); return say('Baffle width, height and driver height follow the drawing.'); }
+  // what a drawing says the design should hold
+  function drawn(id, D) {
+    const v = volume(D), I = D.items, say = m => ({ err: m });
+    if (id === 'ob') { const P = I.filter(o => o.type === 'panel').flatMap(o => o.pts); if (!P.length) return say('Draw the baffle first.'); const w = I.find(o => o.type === 'woofer'), ch = { H: Math.round(Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1]))), W: Math.round(D.W) }; if (w) ch.y = Math.round(w.pts[0][1]); return { ch, done: () => 'Baffle width, height and driver height follow the drawing.' }; }
     if (id === 'tl') return say('A transmission line cannot take a drawing yet. Use the cut list, 3D preview and export here.');
     if (!(v.litres > 0.05)) return say('The panels do not close up a space yet, so there is no volume to use.');
     const t = GT[id], ch = { Vb: Math.round(v.litres * 10) / 10, shape: 'rect' }; let extra = '', slotL = 0;
     if (id === 'sealed') ch.vbMode = 'vb';
     const p = I.find(o => o.type === 'port');
-    if (id === 'ported' && p && p.sl && t.s.pType !== 'pr') { const iw = Math.max(10, E.D.W - 2 * ((I.find(o => o.type === 'panel') || {}).t || 18)), Dq = 2 * Math.sqrt(slotW(p, iw) * p.d / 100 / Math.PI), k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.pType = 'slot'; ch.sH = Math.round(p.d * 10) / 10; ch.sW = p.w > 0 ? Math.round(p.w * 10) / 10 : 0; ch.Fb = Math.round(Math.sqrt(23406 * Math.pow(GC / 343, 2) * Dq * Dq / ((pathLen(p) / 10 + 0.6 * Dq) * ch.Vb)) * 10) / 10; slotL = pathLen(p); }
+    if (id === 'ported' && p && p.sl && t.s.pType !== 'pr') { const iw = Math.max(10, D.W - 2 * ((I.find(o => o.type === 'panel') || {}).t || 18)), Dq = 2 * Math.sqrt(slotW(p, iw) * p.d / 100 / Math.PI), k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.pType = 'slot'; ch.sH = Math.round(p.d * 10) / 10; ch.sW = p.w > 0 ? Math.round(p.w * 10) / 10 : 0; ch.Fb = Math.round(Math.sqrt(23406 * Math.pow(GC / 343, 2) * Dq * Dq / ((pathLen(p) / 10 + 0.6 * Dq) * ch.Vb)) * 10) / 10; slotL = pathLen(p); }
     else if (id === 'ported' && p && t.s.pType !== 'pr') { ch.pType = 'round'; const Dp = p.d / 10, k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.Dp = Math.round(Dp * 10) / 10; ch.Np = p.n || 1; ch.Fb = Math.round(Math.sqrt(23406 * Math.pow(GC / 343, 2) * Dp * Dp * ch.Np / ((pathLen(p) / 10 + k * Dp) * ch.Vb)) * 10) / 10; extra = `, tuning ${ch.Fb} Hz from the port`;
-      const X = I.filter(o => o.type === 'panel').flatMap(o => o.pts), hw = ((I.find(o => o.type === 'panel') || {}).t || 18) / 2; if (X.length) { const x0 = Math.min(...X.map(q => q[0])) - hw, y0 = Math.min(...X.map(q => q[1])) - hw, Dd = Math.max(...X.map(q => q[0])) + hw - x0, F = drawnFace(p, x0, Dd); ch.ptFace = F; ch.ptY = Math.max(1, Math.round(p.pts[0][1] - y0)); ch.ptX = F === 'left' ? Math.round(Dd / 2 - p.pts[0][0] + x0) : F === 'right' ? Math.round(p.pts[0][0] - x0 - Dd / 2) : 0; E.D.pf = 1; } }
+      const X = I.filter(o => o.type === 'panel').flatMap(o => o.pts), hw = ((I.find(o => o.type === 'panel') || {}).t || 18) / 2; if (X.length) { const x0 = Math.min(...X.map(q => q[0])) - hw, y0 = Math.min(...X.map(q => q[1])) - hw, Dd = Math.max(...X.map(q => q[0])) + hw - x0, F = drawnFace(p, x0, Dd, t.s.ptFace); ch.ptFace = F; ch.ptY = Math.max(1, Math.round(p.pts[0][1] - y0)); ch.ptX = F === 'left' ? Math.round(Dd / 2 - p.pts[0][0] + x0) : F === 'right' ? Math.round(p.pts[0][0] - x0 - Dd / 2) : 0; D.pf = 1; } }
     // the front of the drawing is the front of the box: its width and height set the baffle, the depth makes up the volume
-    const pf = profile(E.D), wt = (I.find(o => o.type === 'panel') || {}).t || 18;
-    if (pf) { const iw = Math.max(50, E.D.W - 2 * wt), ys = pf.outer.map(q => q[1]), wy = I.filter(o => o.type === 'woofer').map(o => o.pts[0][1]), wm = wy.reduce((a, q) => a + q, 0) / (wy.length || 1), dv = wy.length ? I.filter(o => o.div).map(o => ({ y: (o.pts[0][1] + o.pts[1][1]) / 2, h: (o.t || wt) / 2 })) : [], yT = Math.min(Math.max(...ys) - wt, ...dv.filter(q => q.y > wm).map(q => q.y - q.h)), yB = Math.max(Math.min(...ys) + wt, ...dv.filter(q => q.y < wm).map(q => q.y + q.h)), ih = Math.max(50, yT - yB), dd = (ch.Vb + (id === 'ported' && ch.pType ? v.port || 0 : 0)) * 1e6 / (iw * ih);   // v0.471 the port's room is part of the drawn box
+    const pf = profile(D), wt = (I.find(o => o.type === 'panel') || {}).t || 18;
+    if (pf) { const iw = Math.max(50, D.W - 2 * wt), ys = pf.outer.map(q => q[1]), wy = I.filter(o => o.type === 'woofer').map(o => o.pts[0][1]), wm = wy.reduce((a, q) => a + q, 0) / (wy.length || 1), dv = wy.length ? I.filter(o => o.div).map(o => ({ y: (o.pts[0][1] + o.pts[1][1]) / 2, h: (o.t || wt) / 2 })) : [], yT = Math.min(Math.max(...ys) - wt, ...dv.filter(q => q.y > wm).map(q => q.y - q.h)), yB = Math.max(Math.min(...ys) + wt, ...dv.filter(q => q.y < wm).map(q => q.y + q.h)), ih = Math.max(50, yT - yB), dd = (ch.Vb + (id === 'ported' && ch.pType ? v.port || 0 : 0)) * 1e6 / (iw * ih);   // v0.471 the port's room is part of the drawn box
       ch.prop = 'custom'; ch.rH = Math.round(Math.min(4, Math.max(0.5, ih / iw)) * 1000) / 1000; ch.rD = Math.round(Math.min(2.5, Math.max(0.3, dd / iw)) * 1000) / 1000;
       const y0 = Math.min(...ys), roles = { woofer: 'w', mid: 'm', tweeter: 't', upper: 'u' }; let moved = false;
       Object.keys(roles).forEach(k => { const r = roles[k], list = I.filter(o => (o.r === 'u' ? 'upper' : o.type) === k && o.size); if (!list.length || typeof posHas !== 'function' || !posHas(r)) return; ch[r + 'PY'] = Math.round(list.reduce((a, o) => a + o.pts[0][1], 0) / list.length - y0); ch[r + 'PX'] = 0; moved = true; });
       if (moved) ch.posMode = 'custom'; }
-    Object.assign(t.s, ch);
-    if (slotL > 0) { let a = 8, b = 200; for (let i = 0; i < 26; i++) { const m = (a + b) / 2, L = t.compute(Object.assign({}, t.s, { Fb: m })).Lp * 10; if (L > slotL) a = m; else b = m; } t.s.Fb = Math.round((a + b) * 50) / 100; extra = `, tuning ${t.s.Fb.toFixed(1)} Hz from the slot`; }   // v0.475 the tuning whose slot is as long as the drawn one
-    E.D.live = true; E.D.sig = sigOf(t.s); save(); gChanged(t); say(`Design follows the drawing: ${ch.Vb} L inside${extra}.`);
+    if (slotL > 0) { let a = 8, b = 200; for (let i = 0; i < 26; i++) { const m = (a + b) / 2, L = t.compute(Object.assign({}, t.s, ch, { Fb: m })).Lp * 10; if (L > slotL) a = m; else b = m; } ch.Fb = Math.round((a + b) * 50) / 100; extra = `, tuning ${ch.Fb.toFixed(1)} Hz from the slot`; }   // v0.475 the tuning whose slot is as long as the drawn one
+    return { ch, done: () => `Design follows the drawing: ${ch.Vb} L inside${extra}.` };
+  }
+  function useDesign(silent) {
+    const id = E.id, say = m => { if (!silent) { E.msg = m; paint(); } return m; }, now = drawn(id, E.D);
+    if (now.err) return say(now.err);
+    const t = GT[id], base = fromDesign(id), was = (base.items.length && drawn(id, base).ch) || {}, moved = k => JSON.stringify(now.ch[k]) !== JSON.stringify(was[k]);
+    // box sizes go together, and so do the driver positions; anything else goes only if the drawing changed it
+    const size = ['Vb', 'rH', 'rD'].some(moved), pos = Object.keys(now.ch).some(k => /^[wbmut]P[XY]$/.test(k) && moved(k)), ch = {};
+    Object.keys(now.ch).forEach(k => { if (/^(Vb|rH|rD|prop|shape|vbMode)$/.test(k) ? size : /^([wbmut]P[XY]|posMode)$/.test(k) ? pos : moved(k)) ch[k] = now.ch[k]; });
+    Object.assign(t.s, ch); E.D.live = true; E.D.sig = sigOf(t.s); save(); if (Object.keys(ch).length) gChanged(t); else gDraw(t); say(now.done());
   }
   function preview() {
     const b = sheet('3D preview', '<div class="d2-gl"></div>'), el = b.querySelector('.d2-gl'), w = el.clientWidth || 320, h = el.clientHeight || 280;
@@ -20904,6 +21135,82 @@ both:   (Z<sub>r1</sub> + Z<sub>33</sub>)U<sub>1</sub> + Z<sub>x</sub>U<sub>2</s
     finally { d2Set(false); if (was === null) lsdLS.removeItem(KEY('ported')); else lsdLS.setItem(KEY('ported'), was); Object.keys(t.s).forEach(k => delete t.s[k]); Object.assign(t.s, JSON.parse(s0)); gRefresh(t); clearTimeout(t.timer); window.setAppTab(keep); }
     return bad; };
   tAdd('Structure', 'v422.ldb', 'Roadmap: the dropped loudspeakerdatabase.com browsing idea is not listed or queued', () => { const bad = []; if (ROADMAP.some(r => r.id === 'ldb-feed')) bad.push('still on the roadmap'); if (rmDoc().items.some(r => r.id === 'ldb-feed')) bad.push('still queued'); return res(!bad.length, bad.join(', ') || 'gone'); });
+  tAdd('Function', 'v489.longport', 'A port longer than the box is deep is drawn at its real length in 2D edit, and editing the drawing keeps the tuning and the volume', () => {
+    const bad = portTest(({ t, bad }) => { Object.assign(t.s, { pType: 'round', shape: 'rect', ptFace: 'front', Vb: 6.4, Fb: 38, Dp: 4, Np: 1 });
+      ['front', 'back'].forEach(F => { t.s.ptFace = F; t.s.Fb = 38; t.s.Vb = 6.4; gRefresh(t); clearTimeout(t.timer); gCommit(t); const Lp = t.d.Lp * 10; if (!(Lp > t.d.box.d)) { bad.push('the test port is not longer than the box'); return; }
+        E.D = fromDesign('ported'); const p = E.D.items.find(o => o.type === 'port'), L = p ? Math.hypot(p.pts[1][0] - p.pts[0][0], p.pts[1][1] - p.pts[0][1]) : 0; if (Math.abs(L - Lp) > 1) bad.push(`${F}: drawn ${L.toFixed(0)} mm for ${Lp.toFixed(0)} mm`);
+        E.dirty = true; liveNow(); gRefresh(t); if (Math.abs(t.s.Fb - 38) > 0.6) bad.push(`${F}: tuning moved to ${t.s.Fb} Hz`); if (Math.abs(t.s.Vb - 6.4) > 0.25) bad.push(`${F}: volume moved to ${t.s.Vb} L`); }); });
+    return res(!bad.length, bad.join(', ') || 'front and back'); });
+  tAdd('Function', 'v489.nofit', 'A port that is longer than the space in the box is a red problem and the Solve pill says it cannot fit', () => {
+    const bad = portTest(({ t, bad }) => { d2Set(false); Object.assign(t.s, { pType: 'round', shape: 'rect', ptFace: 'front', Vb: 6.4, Fb: 38, Dp: 4, Np: 1 }); gRefresh(t); clearTimeout(t.timer); gCommit(t);
+      if (!t.notes(t.d, t.s).some(n => n[0] === 'bad' && /does not fit/.test(n[1]))) bad.push('no red check');
+      Object.assign(t.s, { Vb: 18, Dp: 5, Fb: 45 }); gRefresh(t); clearTimeout(t.timer); if (t.notes(t.d, t.s).some(n => n[0] === 'bad' && /does not fit/.test(n[1]))) bad.push('a port that fits is refused'); });
+    return res(!bad.length, bad.join(', ') || 'refused, and a fitting port is not'); });
+  tAdd('Function', 'v490.onecopy', 'A drawing with your own brace in it follows the design for everything else: wall thickness, port and driver size come from the design', () => {
+    const bad = portTest(({ t, bad }) => { d2Set(false); Object.assign(t.s, { pType: 'round', shape: 'rect', ptFace: 'front', Vb: 18, Fb: 40, Dp: 5, Np: 1, t: 18, posMode: 'auto' }); gRefresh(t); clearTimeout(t.timer); gCommit(t); lsdLS.removeItem(KEY('ported'));
+      d2Set(true, 'ported'); const P = E.D.items.filter(o => o.type === 'panel').flatMap(o => o.pts), x = Math.min(...P.map(q => q[0])), y = (Math.min(...P.map(q => q[1])) + Math.max(...P.map(q => q[1]))) / 2;
+      E.D.items.push({ type: 'panel', pts: [[x, y], [x + 40, y]], t: 12 }); E.dirty = true; liveNow(); d2Set(false);
+      t.s.t = 25; gRefresh(t); clearTimeout(t.timer); gCommit(t); const A = activeDrawing(t); if (!A) { bad.push('the drawing was dropped'); return; }
+      const want = fromDesign('ported'), walls = A.D.items.filter(o => o.type === 'panel'), brace = walls.filter(o => o.t === 12);
+      if (brace.length !== 1) bad.push('your brace was not kept'); if (walls.filter(o => o.t === 25).length !== 4) bad.push('the walls did not take the new thickness');
+      const port = D => D.items.filter(o => o.type === 'port').map(o => [o.d, Math.round(Math.hypot(o.pts[1][0] - o.pts[0][0], o.pts[1][1] - o.pts[0][1]))].join()).join(); if (port(A.D) !== port(want)) bad.push(`port ${port(A.D)} for ${port(want)}`); });
+    return res(!bad.length, bad.join(', ') || 'brace kept, the rest from the design'); });
+  tAdd('Function', 'v492.cut', 'After a 2D edit the cut list, sheets and DXF are made from the drawing the 3D model shows', () => {
+    const bad = portTest(({ t, bad, L }) => { t.s.pType = 'round'; E.D.items = L().concat([{ type: 'woofer', pts: [[0, 150]], size: 170, ang: 180 }, { type: 'panel', pts: [[9, 200], [80, 200]], t: 18 }]); E.dirty = true; liveNow(); d2Set(false); gRefresh(t); clearTimeout(t.timer); gDraw(t);
+      const A = activeDrawing(t); if (!A) { bad.push('no drawing'); return; } const rows = t.cut(t.d, t.s), side = rows.find(r => r.part === 'Side panel'), walls = rows.filter(r => r.drawn && r.part !== 'Side panel');
+      if (!side || Math.abs(side.a - A.Dd) > 0.6 || Math.abs(side.b - A.Hd) > 0.6) bad.push('the sides are not the drawn outline'); if (walls.length !== 7) bad.push(walls.length + ' drawn panels, want 7');
+      const front = walls.find(r => r.part === 'Front baffle'); if (!front || !front.holes || !front.holes.length) bad.push('the front has no driver hole');
+      const n = lsdPanelRows().filter(r => /drawing/.test(r.note || '')).length; if (n < 8) bad.push('the sheets have ' + n + ' drawn rows'); });
+    return res(!bad.length, bad.join(', ') || 'panels, outline and holes from the drawing'); });
+  tAdd('Function', 'v493.fit', 'Boards cut from a reshaped box go together: panel lengths, side outline and every cut-out match the drawing', () => {
+    const bad = portTest(({ t, bad }) => { d2Set(false); Object.assign(t.s, { pType: 'round', shape: 'rect', ptFace: 'front', posMode: 'auto', t: 18, Dp: 5, Np: 1, Vb: 18, Fb: 40, term: 'posts' }); gRefresh(t); clearTimeout(t.timer); gCommit(t); lsdLS.removeItem(KEY('ported'));
+      const s0 = JSON.stringify(t.s), t0 = 18;
+      [['back out 80', (p, x1) => { if (Math.abs(p[0] - x1) < 1) p[0] += 80; }, 0], ['leaning front', (p, x1, x0, y1) => { if (Math.abs(p[0] - x0) < 1 && Math.abs(p[1] - y1) < 1) p[0] += 30; }, 30]].forEach(([nm, mv, lean]) => {
+        Object.assign(t.s, JSON.parse(s0)); gRefresh(t); clearTimeout(t.timer); lsdLS.removeItem(KEY('ported')); d2Set(true, 'ported');
+        const P = E.D.items.filter(o => o.type === 'panel').flatMap(o => o.pts), x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1])), H = y1 - y0 + t0;
+        E.D.items.filter(o => o.type === 'panel').forEach(o => o.pts.forEach(p => mv(p, x1, x0, y1))); E.dirty = true; liveNow(); d2Set(false); gRefresh(t); clearTimeout(t.timer); gDraw(t);
+        const A = activeDrawing(t); if (!A) { bad.push(nm + ': no drawing'); return; } const rows = t.cut(t.d, t.s), r = n => rows.find(q => q.part === n), front = r('Front baffle'), back = r('Back'), top = r('Top'), side = r('Side panel');
+        const D = x1 - x0 + t0 + (nm === 'back out 80' ? 80 : 0), fl = Math.hypot(H - t0, lean), want = lean ? null : { 'Front baffle': H, Back: H, Top: D };
+        if (!front || !back || !top || !side) { bad.push(nm + ': a panel is not named'); return; }
+        if (!lean) { const B = buildProfile(A.D, { noDrv: true }), fp = []; B.g.traverse(m => { if (m.userData && m.userData.item) fp.push(...m.userData.fp); }); const xs = fp.map(p => p[0]), ys = fp.map(p => p[1]); [Math.min(...xs), Math.max(...xs)].forEach(x => [Math.min(...ys), Math.max(...ys)].forEach(y => { if (!fp.some(p => Math.hypot(p[0] - x, p[1] - y) < 0.6)) bad.push(nm + ': a corner is mitred the wrong way'); })); }
+        if (want) Object.entries(want).forEach(([n, v]) => { if (Math.abs(r(n).b - v) > 0.8) bad.push(`${nm}: ${n} ${r(n).b} for ${v.toFixed(1)}`); }); else if (Math.abs(front.b - H * fl / (H - t0)) > 4) bad.push(`${nm}: front ${front.b} long`);
+        if (Math.abs(side.b - H) > 0.8 || Math.abs(side.a - D) > 0.8) bad.push(`${nm}: side ${side.a} × ${side.b} for ${D.toFixed(1)} × ${H.toFixed(1)}`);
+        const L = mntBoxLayout('ported', t.d, t.s), cnt = a => (a || []).length; if (cnt(front.holes) !== cnt(L.front) || cnt(back.holes) !== cnt(L.back)) bad.push(`${nm}: holes ${cnt(front.holes)}+${cnt(back.holes)} for ${cnt(L.front)}+${cnt(L.back)}`);
+        const w = E.D.items.length && A.D.items.find(o => o.type === 'woofer'), h = (front.holes || []).find(q => /woofer/i.test(q.label)); if (w && h) { const want = (w.pts[0][1] - A.oy) * (lean ? fl / (H - t0) : 1); if (Math.abs(h.y - want) > (lean ? 3 : 1)) bad.push(`${nm}: woofer hole ${h.y.toFixed(0)} mm up, drawn ${want.toFixed(0)}`); } else bad.push(nm + ': no woofer hole');
+      });
+      Object.assign(t.s, JSON.parse(s0), { ptFace: 'left' }); gRefresh(t); clearTimeout(t.timer); lsdLS.removeItem(KEY('ported')); d2Set(true, 'ported'); const P = E.D.items.filter(o => o.type === 'panel').flatMap(o => o.pts), x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0]));
+      E.D.items.filter(o => o.type === 'panel').forEach(o => o.pts.forEach(p => { if (Math.abs(p[0] - x1) < 1) p[0] += 80; })); E.dirty = true; liveNow(); d2Set(false); gRefresh(t); clearTimeout(t.timer); gDraw(t);
+      const A = activeDrawing(t), left = t.cut(t.d, t.s).find(q => q.part === 'Left side'), port = A && A.D.items.find(o => o.type === 'port' && o.out), hole = left && (left.holes || []).find(q => /port/i.test(q.label));
+      if (!port || !hole) bad.push('side port: no hole on the left side'); else { const X = port.pts[0][0] - x0 + 9, Y = port.pts[0][1] - A.oy; if (Math.abs(hole.x - (left.a - X)) > 1 || Math.abs(hole.y - Y) > 1) bad.push(`side port at ${hole.x.toFixed(0)}, ${hole.y.toFixed(0)}; drawn ${(left.a - X).toFixed(0)}, ${Y.toFixed(0)}`); } });
+    return res(!bad.length, bad.join(', ') || 'lengths, sides and holes match'); });
+  tAdd('Function', 'v494.sides', 'A reshaped box: four panels give a four-cornered side, a side port is cut as big as on the plain box, and a back port stays on the back', () => {
+    const bad = portTest(({ t, bad }) => { d2Set(false); Object.assign(t.s, { pType: 'round', shape: 'rect', ptFace: 'left', posMode: 'auto', t: 18, Dp: 5, Np: 1, Vb: 56, Fb: 35 }); gRefresh(t); clearTimeout(t.timer); gCommit(t); const s0 = JSON.stringify(t.s);
+      const run = (F, T, mv, pType) => { Object.assign(t.s, JSON.parse(s0), { ptFace: F, t: T, pType: pType || 'round' }); gRefresh(t); clearTimeout(t.timer); lsdLS.removeItem(KEY('ported')); d2Set(true, 'ported');
+        const P = E.D.items.filter(o => o.type === 'panel').flatMap(o => o.pts), x1 = Math.max(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1]));
+        E.D.items.filter(o => o.type === 'panel').forEach(o => o.pts.forEach(p => mv(p, x1, y0, y1))); E.dirty = true; liveNow(); d2Set(false); gRefresh(t); clearTimeout(t.timer); gDraw(t); return t.cut(t.d, t.s); };
+      [18, 25].forEach(T => [(p, x1, y0, y1) => { if (Math.abs(p[0] - x1) < 1 && Math.abs(p[1] - y1) < 1) p[0] -= 60; }, (p, x1, y0) => { if (Math.abs(p[0] - x1) < 1 && Math.abs(p[1] - y0) < 1) p[0] += 30; }].forEach((mv, i) => {
+        const rows = run('back', T, mv), side = rows.find(r => r.part === 'Side panel'); if (!side || side.poly.length !== 4) bad.push(`${T} mm, box ${i}: the side has ${side ? side.poly.length : 'no'} corners`); if (t.s.ptFace !== 'back') bad.push(`${T} mm, box ${i}: the back port moved to the ${t.s.ptFace}`); }));
+      const rows = run('left', 18, (p, x1) => { if (Math.abs(p[0] - x1) < 1) p[0] += 80; }), left = rows.find(r => r.part === 'Left side'), h = left && (left.holes || []).find(q => /port/i.test(q.label)), want = mntBoxLayout('ported', t.d, t.s).left.find(q => q.kind === 'port');
+      if (!h || !want || Math.abs(h.r - want.cut / 2) > 0.1) bad.push(`side port hole Ø${h ? h.r * 2 : '?'} for Ø${want ? want.cut : '?'}`);
+      run('back', 18, (p, x1) => { if (Math.abs(p[0] - x1) < 1) p[0] += 60; }); if (t.s.ptFace !== 'back') bad.push('wall out 60: the back port moved to the ' + t.s.ptFace); if (!t.notes(t.d, t.s).some(n => /stops \d+ mm short of the back panel/.test(n[1]))) bad.push('nothing says the port stops short'); if (!activeDrawing(t)) bad.push('the 3D model dropped the drawing');
+      run('back', 18, (p, x1, y0, y1) => { if (Math.abs(p[0] - x1) < 1 && Math.abs(p[1] - y1) < 1) p[0] -= 60; }, 'pr'); if (!t.notes(t.d, t.s).some(n => /do not follow your reshaped/.test(n[1])) || !t.cut(t.d, t.s).some(r => /not your 2D drawing/.test(r.part))) bad.push('passive radiator box: the drawing is dropped without saying'); });
+    return res(!bad.length, bad.join(', ') || 'corners, port hole, port face'); });
+  tAdd('Function', 'v495.said', 'A reshaped box: what the cut list cannot draw is written on both DXF files and the printed sheets, and a shallow bend is mitred', () => {
+    const bad = portTest(({ t, bad }) => { d2Set(false); Object.assign(t.s, { pType: 'round', shape: 'rect', ptFace: 'back', posMode: 'auto', t: 25, Dp: 5, Np: 1, Vb: 56, Fb: 35 }); gRefresh(t); clearTimeout(t.timer); gCommit(t); const s0 = JSON.stringify(t.s);
+      const run = (mv, pType) => { Object.assign(t.s, JSON.parse(s0), { pType: pType || 'round' }); gRefresh(t); clearTimeout(t.timer); lsdLS.removeItem(KEY('ported')); d2Set(true, 'ported');
+        const P = E.D.items.filter(o => o.type === 'panel'), X = P.flatMap(o => o.pts.map(p => p[0])), Y = P.flatMap(o => o.pts.map(p => p[1])); mv(P, Math.max(...X), Math.min(...Y), Math.max(...Y)); E.dirty = true; liveNow(); d2Set(false); gRefresh(t); clearTimeout(t.timer); gDraw(t); };
+      const words = (what, re) => { setAppTab('ported'); const L = nestList(nestRun()), cnc = nestDxf(L), pan = lsdPanelDxf().dxf, page = nestBuildSheets(); [['panels DXF', pan], ['sheets DXF', cnc], ['printed sheets', page]].forEach(([n, txt]) => { if (!re.test(txt.replace(/\r?\n {0,2}/g, ' '))) bad.push(`${what}: nothing on the ${n}`); }); };
+      const lean = (P, x1, y0, y1) => P.forEach(o => o.pts.forEach(p => { if (Math.abs(p[0] - x1) < 1 && Math.abs(p[1] - y1) < 1) p[0] -= 60; }));
+      run((P, x1, y0, y1) => P.forEach(o => o.pts.forEach(p => { if (Math.abs(p[1] - y1) < 1) p[1] -= (y1 - y0) * (Math.abs(p[0] - x1) < 1 ? 0.7 : 0.6); }))); words('top lowered below the woofer', /NOT LISTED/);
+      run(lean, 'pr'); words('passive radiators', /this is not your 2D drawing/);
+      run((P, x1, y0, y1) => P.forEach(o => o.pts.forEach(p => { if (Math.abs(p[0] - x1) < 1) p[0] += Math.abs(p[1] - y1) < 1 ? 80 : 50; }))); words('port short of the wall', /mm short of/);
+      // two back panels meeting at a shallow bend: each as long as its outer face (worked out here), and the side gets one corner there, not a notch
+      [27, 2].forEach(out => { let want = 0; run((P, x1, y0, y1) => { const back = P.find(o => o.pts.every(p => Math.abs(p[0] - x1) < 1)), ym = (y0 + y1) / 2, a = [x1, y0], m = [x1 + out, ym], c = [x1, y1], h = back.t / 2;
+          E.D.items.splice(E.D.items.indexOf(back), 1, { type: 'panel', t: back.t, pts: [a.slice(), m.slice()] }, { type: 'panel', t: back.t, pts: [m.slice(), c.slice()] });
+          const l = Math.hypot(out, ym - y0), bend = Math.atan2(out, ym - y0); want = l + h * Math.tan(bend) + h * (1 - Math.sin(bend)) / Math.cos(bend); });
+        const all = t.cut(t.d, t.s), rows = all.filter(r => r.drawn && /^Back/.test(r.part)), side = all.find(r => r.drawn && /Side panel/.test(r.part));
+        if (rows.length !== 2 || !rows.every(r => Math.abs(r.b - want) < 0.4)) bad.push(`bend ${out} mm: back panels ${rows.map(r => r.b).join(' and ')} long for ${want.toFixed(1)}`); if (!side || side.poly.length !== 5) bad.push(`bend ${out} mm: the side has ${side ? side.poly.length : 'no'} corners`); }); });
+    return res(!bad.length, bad.join(', ') || 'warnings written, bend mitred'); });
   tAdd('Function', 'v422.slot', 'A slot port drawn in 2D edit sets the design (slot, height, width, tuning) and shows in the 3D model with its shelf; a narrower slot gets a side wall, and it detaches when the slot is changed in the settings', () => {
     const bad = portTest(({ t, bad, draw, L }) => { t.s.pType = 'round'; E.D.items = L().concat([{ type: 'port', sl: 1, pts: [[0, 33], [200, 33]], d: 30, w: 0, n: 1 }]); E.dirty = true; liveNow(); let m = draw();
       if (t.s.pType !== 'slot' || t.s.sH !== 30 || t.s.sW !== 0) bad.push(`design holds ${t.s.pType} ${t.s.sH} x ${t.s.sW}`); if (Math.abs(t.d.Lp * 10 - 200) > 4) bad.push(`the design slot is ${(t.d.Lp * 10).toFixed(0)} mm long, drawn 200`);
@@ -21104,21 +21411,84 @@ tAdd('Function', 'v473.turn', 'Match the subs: straight after a match the window
 docWrap('ported', null, `<h4>Slot ports (v0.475)</h4><p>The slot's length is worked out for its own shape, the box around it and the floor. Set <b>Box stands</b> to where the speaker will be used. A slot worked out before v0.475 tuned lower than asked, so the list now gives a shorter one for the same tuning.</p>`);
 docWrap('ob', null, `<h4>Driver values (v0.475)</h4><p>The bass curve needs only F<sub>s</sub>, Q<sub>ts</sub> and S<sub>d</sub>. Impedance, loudness and the crossover also need V<sub>as</sub> and R<sub>e</sub>. When they are missing, Checks says so and names the estimate it uses until you enter them.</p>`);
 </script>
+<script>if(window.lsdSplash) lsdSplash.at(40, 60, 5);</script>
 <script>
 /* v0.476 the air that has to move with an open baffle driver: the still-air solve of the real baffle, wings and plate */
 (function () {
   const seen = new Map();
   // extra moving air per driver in kg, over the free air on both sides of a bare cone, which the maker's mass already has in it
   const room = (O, x, y) => O.reduce((m, p, i) => { const q = O[(i + 1) % O.length], ux = q[0] - p[0], uy = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * ux + (y - p[1]) * uy) / (ux * ux + uy * uy || 1))); return Math.min(m, Math.hypot(p[0] + t * ux - x, p[1] + t * uy - y)); }, 1e9);   // the largest round board round the cone
-  window.obAirAdd = (s, d) => { const Sd = s.Sd / 1e4, a = Math.sqrt(Sd / Math.PI), N = d.N || 1, key = JSON.stringify([s.Sd, s.W, s.wing, s.wing > 0 && s.wShape, s.wTop, s.wAng, !!s.bot, s.botD, s.shape, s.topW, s.rad, d.H, d.ys, d.xC]); if (seen.has(key)) return seen.get(key); let r = 0;
-    try { const G = obSheet(s, d.O, d.H), M = obMesh(G.rows, i => G.wd[i], G.bot, 0), dia = 2 * Math.sqrt(s.Sd * 100 / Math.PI), Z = tlSheet({ H: d.H, W: s.W, sheet: { quads: M.P.map(p => p.v), base: M.P.map(p => !!p.base), ctr: M.P.map(p => p.c), off: Math.abs(d.xC) > 1 }, drivers: d.ys.map(y => ({ x: d.xC, y, dia, b: room(d.O.pts, d.xC, y) })) }, [], { still: 1 }); r = Z.add; if (!isFinite(r) || Math.abs(r) > 48 * a * a * a) r = 0; } catch (e) { if (window.lsdLog) lsdLog('open baffle air', e); }
-    if (seen.size > 300) seen.clear(); seen.set(key, r); return r; };
+  const key = (s, d) => JSON.stringify([s.Sd, s.W, s.wing, s.wing > 0 && s.wShape, s.wTop, s.wAng, !!s.bot, s.botD, s.shape, s.topW, s.rad, d.H, d.ys, d.xC]);
+  const solve = (s, d) => { const Sd = s.Sd / 1e4, a = Math.sqrt(Sd / Math.PI); let r = 0;
+    try { const G = obSheet(s, d.O, d.H), M = obMesh(G.rows, i => G.wd[i], G.bot, 0), dia = 2 * Math.sqrt(s.Sd * 100 / Math.PI), Z = tlSheet({ H: d.H, W: s.W, sheet: { quads: M.P.map(p => p.v), base: M.P.map(p => !!p.base), ctr: M.P.map(p => p.c), off: Math.abs(d.xC) > 1 }, drivers: d.ys.map(y => ({ x: d.xC, y, dia, b: room(d.O.pts, d.xC, y) })) }, [], { still: 1 }); r = Z.add; if (!isFinite(r) || Math.abs(r) > 48 * a * a * a) r = 0; } catch (e) { if (typeof lsdLog === 'function') lsdLog('open baffle air', e); } return r; };
+  window.obAirAdd = (s, d) => { const k = key(s, d); if (seen.has(k)) return seen.get(k); const r = solve(s, d); if (seen.size > 300) seen.clear(); seen.set(k, r); return r; };
+  obAirAdd.key = key; obAirAdd.seen = seen; obAirAdd.solve = solve; obAirAdd.room = room;
   let gw = 0; window.obGoldwood = () => { if (!gw) { const T = GT.ob; gw = T.compute(Object.assign({}, T.defaults, SYS_BUILTIN.find(y => y.id === 'sys-mjk-ob').gt.ob)).on.Fs; } return gw; };   // the text can never drift from what the app gives
   window.obOnBaffle = (s, d) => { let k = 1; try { const D = PC.drv(Object.assign({}, lsdObDrv(s))); if (D.Mms > 0) k = Math.max(0.85, 1 + obAirAdd(s, d) / D.Mms); } catch (e) {} const r = Math.sqrt(k); return { k, Fs: s.Fs / r, Qts: s.Qts * r }; };
   try { if (GT.ob.d) { GT.ob.d = GT.ob.compute(GT.ob.s); if (window.appTab === 'ob') gRefresh(GT.ob); } } catch (e) {}
 })();
 docWrap('ob', d => `<div class="mth"><h4>Air on the baffle (v0.476)</h4><div class="formula">Fs on the baffle = Fs / &radic;(1 + &Delta;m / Mms) = ${gFix(d.on.Fs, 1)} Hz, Qts on the baffle = ${gFix(d.on.Qts, 2)}</div><p>A baffle, its wings and its plate make the cone move more air than it does hanging free. &Delta;m is that extra air. The air a free disc moves is known exactly (8/3&middot;&rho;a&sup3;), so the still-air solve of the real panels only adds what the board, wings and plate change. A heavier load lowers the resonance and raises Q<sub>ts</sub>. The Goldwood example says ${gFix(obGoldwood(), 1)} Hz; Martin King measured about 28 Hz in his H frame. His frame is deeper than the one drawn here, and his 30 Hz was taken on a flat baffle, so the two do not match exactly.</p></div>`, `<h4>Resonance on the baffle (v0.476)</h4><p>The graph and Checks use the driver's resonance on your baffle, a little lower than on the maker's sheet. Deeper wings lower it further.</p>`);
 </script>
+<script>
+/* v0.485 slow sums off the main thread. An open baffle needs two large solves for every new size (the air the baffle moves, and the front-to-back distance), which held the app for
+   many seconds on a phone. Now the app carries on with the last answers, dims the numbers that are waiting, solves in a background worker and then repeats the refresh, so the final
+   figures are the same as before. While a handle or a driver is being pulled only the 3D model is redrawn. Without a worker, or while the checks run, everything is worked out on the spot as before */
+(function () {
+  const air = window.obAirAdd, deff = obDeff, B = window.lsdBg = { jobs: null, last: {}, busy: false, queue: new Map(), stale: new Set(), seq: 0, off: !window.Worker };
+  const dKey = q => JSON.stringify([q.rows, q.wd, q.bot, q.ang]);
+  window.obAirAdd = (s, d) => { if (!B.jobs) return B.last.air = air(s, d); const k = air.key(s, d); if (air.seen.has(k)) return B.last.air = air.seen.get(k);
+    B.jobs.set(k, { kind: 'air', key: k, s: JSON.parse(JSON.stringify(s)), d: { N: d.N, H: d.H, xC: d.xC, ys: d.ys, O: d.O } }); return B.last.air; };
+  window.obAirAdd.air = air;
+  obDeff = function (s, O, H, xC, ys) { const q = obSheet(s, O, H), key = dKey(q), slot = 'de' + (s.Nd || 1);
+    if (!B.jobs || OBL.has(key)) return B.last[slot] = deff(s, O, H, xC, ys);
+    if (!(B.last[slot] > 0)) return B.last[slot] = deff(s, O, H, xC, ys);   // nothing to stand in with yet: work it out now
+    B.jobs.set(key, { kind: 'deff', key, q }); return B.last[slot]; };
+  // run fn with the slow solves noted down instead of done; returns the ones that were missing
+  B.note = fn => { if (B.jobs) { fn(); return []; } const m = B.jobs = new Map(); try { fn(); } finally { B.jobs = null; } return [...m.values()]; };
+  B.can = () => !B.off && !!window.lsdBooted && !(typeof tRunning !== 'undefined' && tRunning) && B.last.air !== undefined;
+  const dim = () => { ['ob', 'xo'].forEach(id => { const p = document.getElementById('tab-' + id); if (p) p.classList.toggle('lsd-wait', B.stale.size > 0); }); };
+  let w = null, url = null;
+  const source = () => [polyRay, obWing, obPlateD, obSheet, obMesh, obSolve, tlSolveMulti, tlSheet].map(String).join('\n') + '\nconst room = ' + air.room + ';\nconst solve = ' + air.solve + `;
+onmessage = e => { const j = e.data; try { postMessage({ key: j.key, kind: j.kind, out: j.kind === 'air' ? solve(j.s, j.d) : obSolve(j.q.rows, i => j.q.wd[i], j.q.bot, j.q.ang) }); } catch (x) { postMessage({ key: j.key, err: String(x && x.message || x) }); } };`;
+  const finish = () => { if (B.queue.size || B.busy || B.holding()) return; const ids = [...B.stale]; B.stale.clear(); dim(); ids.forEach(id => { try { const t = GT[id]; gChanged(t); gDraw(t); } catch (e) { lsdLog('background sums', e); } }); };
+  const fail = why => { lsdLog('background sums', why); B.off = true; if (w) w.terminate(); w = null; B.busy = false; B.queue.clear(); finish(); };
+  const pump = () => { if (B.busy) return; const j = B.queue.values().next().value; if (!j) return finish();
+    try { if (!w) { url = url || URL.createObjectURL(new Blob([source()], { type: 'text/javascript' })); w = new Worker(url);
+        w.onmessage = e => { const m = e.data; if (m.err) return fail(m.err); if (m.kind === 'air') air.seen.set(m.key, m.out); else { if (OBL.size > 40) OBL.clear(); OBL.set(m.key, m.out); } B.queue.delete(m.key); B.busy = false; pump(); };
+        w.onerror = e => fail(e.message || 'worker failed'); }
+      B.busy = true; w.postMessage(j); } catch (e) { fail(e.message); } };
+  // only the newest sizes are worth solving
+  B.send = jobs => { const run = B.busy ? B.queue.keys().next().value : null, keep = run ? B.queue.get(run) : null; B.queue.clear(); if (keep) B.queue.set(run, keep); jobs.forEach(j => B.queue.set(j.key, j)); pump(); };
+  const g0 = gRefresh;
+  gRefresh = function (t) { if (!(t && t.id === 'ob' && B.can())) return g0.apply(this, arguments);
+    let r; const self = this, args = arguments, jobs = B.note(() => { r = g0.apply(self, args); });
+    if (jobs.length) { B.stale.add('ob'); dim(); B.send(jobs); } return r; };
+  // ---- pulling a handle or a driver: the model follows, the figures wait for the release ----
+  B.pulled = new Set(); B.holding = () => (typeof BXD !== 'undefined' && BXD.on) || (typeof DRG !== 'undefined' && DRG.on);
+  const quick = () => !(typeof tRunning !== 'undefined' && tRunning) || B.inTest;
+  B.model = id => { if (id === 'tl') return rebuildModel(computeDesign(state)); const t = GT[id]; B.note(() => { try { posInit(id); } catch (e) {} let d = null; try { d = t.compute(t.s); } catch (e) {} if (d) { t.d = d; gDraw(t); } }); };
+  B.release = id => { B.pulled.delete(id); if (id === 'tl') { setTimeout(() => { if (!B.holding()) refresh(); }, 30); return; } const t = GT[id]; clearTimeout(t.timer); gCommit(t);   // undo and save at once
+    B.stale.add(id); if (id === 'ob') dim();
+    const jobs = id === 'ob' && B.can() ? B.note(() => { try { posInit(id); posLayout(id, true); posLayout(id, false); t.compute(t.s); } catch (e) {} }) : [];
+    if (jobs.length) B.send(jobs); else setTimeout(finish, 30); };
+  const redraw0 = hdlRedraw, apply0 = boxDragApply, to0 = posDragTo, done0 = posDragDone;
+  hdlRedraw = function (id, done) { if (!quick()) return redraw0(id, done); if (B.holding()) { B.pulled.add(id); return B.model(id); } if (done || B.pulled.has(id)) return B.release(id); return redraw0(id, done); };
+  boxDragApply = function () { if (!quick() || BXD.id === 'tl') return apply0(); B.note(apply0); };   // fitting a shaped box asks for the size several times
+  posDragTo = function (id, r, x, y) { if (!quick() || !DRG.on || id === 'tl') return to0(id, r, x, y); const o = posObj(id); if (!o) return;
+    B.note(() => { if (posMode(id) !== 'custom') { o.posMode = 'custom'; posInit(id); } o[posKey(id, r, 'X')] = x; o[posKey(id, r, 'Y')] = y; }); B.pulled.add(id); B.model(id); };
+  posDragDone = function (id) { if (!quick() || !B.pulled.has(id)) return done0(id); GT[id].lastFix = null; B.release(id); };
+  const css = document.createElement('style'); css.textContent = '.lsd-wait .g-hud, .lsd-wait .g-notes, .lsd-wait .g-fp svg{opacity:.45;transition:opacity .2s;}'; document.head.appendChild(css);
+})();
+docWrap('ob', null, `<h4>Changing the size (v0.485)</h4><p>Each new size needs the air on the baffle and the front-to-back distance solved again. They are solved in the background: the numbers and graph dim while they wait, then update. While you pull a handle only the model moves.</p>`);
+docWrap('sealed', null, `<h4>Pulling a handle (v0.485)</h4><p>While you pull a handle or a driver only the model moves. The numbers and graph update when you let go.</p>`);
+docWrap('ported', null, `<h4>Pulling a handle (v0.485)</h4><p>While you pull a handle or a driver only the model moves. The numbers and graph update when you let go.</p>`);
+tAdd('Function', 'v485.bg', 'Slow open-baffle sums: noted down, not done, while a handle is pulled; the model follows the pull; the background sources hold everything they need; and a background answer is the same as the one worked out on the spot', () => { const bad = [], B = window.lsdBg, T = GT.ob, keep = window.appTab, all = tKeepAll(); try { setAppTab('ob'); gRefresh(T); const W0 = T.d && T.s.W;
+    T.s.W = W0 + 35; const t0 = performance.now(), jobs = B.note(() => { T.d = T.compute(T.s); }), ms = performance.now() - t0; if (!jobs.some(j => j.kind === 'air') || !jobs.some(j => j.kind === 'deff')) bad.push('noted only ' + jobs.map(j => j.kind).join());
+    const d = T.compute(T.s), j = jobs.filter(q => q.kind === 'air').pop(); if (j) { const src = [polyRay, obWing, obPlateD, obSheet, obMesh, obSolve, tlSolveMulti, tlSheet].map(String).join('\n') + '\nconst room = ' + obAirAdd.air.room + ';\nreturn (' + obAirAdd.air.solve + ')(s, d);', v = new Function('s', 'd', src)(j.s, j.d); const k = obAirAdd.air.key(j.s, j.d), v2 = obAirAdd.air.seen.get(k); if (v2 !== undefined && Math.abs(v - v2) > 1e-9) bad.push('background air ' + v + ' is not ' + v2); }
+    B.inTest = true; try { B.model('ob'); } finally { B.inTest = false; } if (Math.abs(T.d.H - d.H) > 0.5) bad.push('the model did not follow'); }
+  catch (e) { bad.push(e.message); } finally { all(); setAppTab(keep); } return res(!bad.length, bad.join('; ') || 'noted, followed, same answer'); });
+</script>
+<script>if(window.lsdSplash) lsdSplash.at(60, 82, 7);</script>
 <style>
 .xo-con{flex-direction:column;gap:0;margin:-10px 0 0;padding:0 0 4px;}
 .xo-con .xo-head{position:relative;height:28px;cursor:pointer;user-select:none;}
@@ -21725,12 +22095,12 @@ body.ws-mob #run-bar .rb-opt{width:112px;}
     if (s.opt) { put(opt, 'textContent', s.opt.textContent); put(opt, 'title', s.opt.title); put(opt, 'disabled', s.opt.disabled);
       const c = 'rb-opt ' + [...s.opt.classList].filter(n => n !== 'optbtn').join(' '); put(opt, 'className', c.trim()); if (opt.style.background !== s.opt.style.background) opt.style.background = s.opt.style.background; }
     if (xo) { const X = GT.xo, can = xoTS(X.s), busy = Date.now() < xoBusy, done = !busy && (!can || window.xoSolved()); put(go, 'textContent', busy ? 'Solving…' : done ? 'Solved ✓' : 'SOLVE'); put(go, 'disabled', !can); const bg = done ? '#2f8f4e' : '#6b7280'; if (solve.dataset.bg !== bg) { solve.dataset.bg = bg; solve.style.background = bg; }
-      put(auto, 'checked', !!X.s.auto); put(auto, 'disabled', !can); dims.forEach(b => { const on = b.dataset.v === '1D'; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); put(b, 'disabled', !on); put(b, 'title', 'The crossover is solved as a circuit'); put(b.style, 'display', on ? '' : 'none'); }); }
+      put(auto, 'checked', !!X.s.auto); put(auto, 'disabled', !can); dims.forEach(b => { const on = b.dataset.v === '1D'; b.classList.toggle('active', on); if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', on); put(b, 'disabled', !on); put(b, 'title', 'The crossover is solved as a circuit'); put(b.style, 'display', on ? '' : 'none'); }); }
     else if (s.box) {
       const rg = s.box.querySelector('#p2d-go'), ra = s.box.querySelector('#p2d-auto');
       if (rg) { put(go, 'textContent', rg.textContent); put(go, 'disabled', rg.disabled); const bg = rg.parentElement.style.background; if (solve.style.background !== bg) solve.style.background = bg; }
       if (ra) { put(auto, 'checked', ra.checked); put(auto, 'disabled', ra.disabled); }
-      dims.forEach(b => { put(b.style, 'display', ''); const r = s.box.querySelector(`#p2d-dim [data-v="${b.dataset.v}"]`); if (!r) return; const on = r.classList.contains('active'); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); put(b, 'disabled', r.disabled); put(b, 'title', r.title); });
+      dims.forEach(b => { put(b.style, 'display', ''); const r = s.box.querySelector(`#p2d-dim [data-v="${b.dataset.v}"]`); if (!r) return; const on = r.classList.contains('active'); b.classList.toggle('active', on); if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', on); put(b, 'disabled', r.disabled); put(b, 'title', r.title); });
     }
   }
   const press = sel => { const s = src(); const r = s.box && s.box.querySelector(sel); if (r) r.click(); sync(); };
@@ -22982,12 +23352,14 @@ body.fp-min .fp-head{width:100%;}
     els.forEach(x => { if (!x.offsetParent) return; const a = x.getBoundingClientRect(); if (!a.width) return;
       if (rs.some(b => a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1)) x.classList.add('hud-ovl'); });
   }
-  window.hudOvl = hudOvl;
-  let q = 0; const soon = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { hudOvl(); } catch (e) {} }); };
+  window.hudOvl = () => { hudOvl(); last = state(); };
+  // v0.488 the twice-a-second backstop does nothing while the graph and read-outs are as it left them
+  let last = ''; const state = () => [...document.querySelectorAll('#freqpanel, #meh-freqpanel, .g-fp, .g-hud, #hud, #meh-hud, #hs-cell')].map(e => { if (!e.offsetParent) return ''; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height, e.textContent.length, e.childElementCount].join(); }).join(';') + window.innerWidth + 'x' + window.innerHeight;
+  let q = 0; const soon = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { hudOvl(); last = state(); } catch (e) {} }); };
   window.addEventListener('resize', soon);
   if (window.ResizeObserver) { const ro = new ResizeObserver(soon); document.querySelectorAll('#freqpanel, #meh-freqpanel, .g-fp, .g-hud, #hud, #meh-hud').forEach(e => ro.observe(e)); }
   document.querySelectorAll('.g-hud, #hud, #meh-hud').forEach(h => new MutationObserver(soon).observe(h, { childList: true }));
-  setInterval(soon, 500); soon();
+  setInterval(() => { if (state() !== last) soon(); }, 500); soon();
 
   // ---- the one-line value bar of the full screen graph window
   const U = (ch, f) => ch.lin ? f : Math.log(f), Ui = (ch, u) => ch.lin ? u : Math.exp(u);
@@ -24659,5 +25031,61 @@ window.lsdRew = (() => {
   docWrap('xo', () => `<div class="mth"><h4>Two measurements compared (v0.467)</h4><div class="formula">d(f) = L<sub>app</sub>(f) &minus; L<sub>REW</sub>(f) &minus; median(L<sub>app</sub> &minus; L<sub>REW</sub>)</div><p>Both are read at 48 points per octave and smoothed the same way first. The average is the root mean square of d. If both files hold phase, the start time and polarity that line them up best between 300 Hz and 12 kHz are taken out, and the rest is given in degrees. An impulse response gets the same time window as the app's own sweep.</p></div>`, '');
   return { P, DEF, now, verdict, open, cut, irOf, mine, draw, html, get B() { return B; }, set: q => { B = q; } };
 })();
+</script>
+<script>
+/* v0.487 a screen you have already seen shows at once when you tap its tab; its figures (dimmed for a moment) are brought up to date just after. The sums are the same ones as before */
+(function () {
+  const waiting = new Map(); let on = false;
+  const mark = (t, x) => { const p = document.getElementById('tab-' + t.id); if (p) p.classList.toggle('lsd-wait', x || !!(window.lsdBg && lsdBg.stale.has(t.id))); };
+  const g0 = gRefresh;
+  const run = () => { const list = [...waiting.values()]; waiting.clear(); list.forEach(t => { mark(t, false); try { g0(t); if (window.appTab === t.id) gDraw(t); } catch (e) { lsdLog('screen refresh', e); } }); };
+  const later = t => { if (!waiting.size) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(run, 0))); waiting.set(t.id, t); mark(t, true); };
+  gRefresh = function (t) { if (on && t && t.d && t.noteList) return later(t); if (t) waiting.delete(t.id); return g0.apply(this, arguments); };
+  window.lsdSwitch = { run, waiting, tap: fn => { on = true; try { fn(); } finally { on = false; } } };
+  document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.apptab') || (typeof tRunning !== 'undefined' && tRunning)) return; on = true; setTimeout(() => { on = false; }, 0); }, true);
+})();
+/* v0.487 the 3D views are drawn when something moves or changes (and twice a second as a backstop), not on every frame */
+(function () {
+  let touched = performance.now(); const seen = new WeakMap(), touch = () => { touched = performance.now(); };
+  ['pointerdown', 'pointerup', 'wheel', 'keydown', 'input', 'change', 'click', 'resize', 'touchmove'].forEach(n => window.addEventListener(n, touch, { capture: true, passive: true }));
+  window.addEventListener('pointermove', e => { if (e.buttons) touch(); }, { capture: true, passive: true });
+  window.lsdNeedDraw = (ren, scene, cam) => { const now = performance.now(), c = ren.domElement, p = cam.position, q = cam.quaternion, key = [p.x, p.y, p.z, q.x, q.y, q.z, q.w, cam.zoom, cam.fov, cam.aspect, c.width, c.height, scene.uuid].join();
+    let s = seen.get(ren); if (!s) seen.set(ren, s = { key: '', last: 0, n: 0 }); if (key === s.key && now - touched > 700 && now - s.last < 500) return false; s.key = key; s.last = now; s.n++; return true; };
+  lsdNeedDraw.touch = touch; lsdNeedDraw.count = ren => (seen.get(ren) || { n: 0 }).n;
+  const g = gDraw; gDraw = function () { touch(); return g.apply(this, arguments); };
+  const r = rebuildModel; rebuildModel = function () { touch(); return r.apply(this, arguments); };
+  const m = mehRefresh; mehRefresh = function () { touch(); return m.apply(this, arguments); };
+})();
+tAdd('Function', 'v487.tap', 'A screen already seen shows at once when its tab is tapped, and its figures are brought up to date just after', () => { const bad = [], keep = window.appTab, all = tKeepAll(); try { setAppTab('sealed'); setAppTab('ported'); const t = GT.sealed; lsdSwitch.tap(() => setAppTab('sealed')); if (!lsdSwitch.waiting.has('sealed')) bad.push('the refresh did not wait'); if (document.getElementById('tab-sealed').hidden) bad.push('the screen did not show');
+    lsdSwitch.run(); if (lsdSwitch.waiting.size || document.getElementById('tab-sealed').classList.contains('lsd-wait')) bad.push('the screen stayed waiting'); const n = t.noteList; gRefresh(t); if (lsdSwitch.waiting.size) bad.push('an ordinary refresh waited'); }
+  finally { all(); setAppTab(keep); } return res(!bad.length, bad.join('; ') || 'shown, then refreshed'); });
+tAdd('Function', 'v487.draw', '3D views are drawn when the view moves or something changes, and left alone while still', () => { const bad = [], ren = { domElement: { width: 10, height: 10 } }, sc = { uuid: 'a' }, cam = { position: { x: 0, y: 0, z: 1 }, quaternion: { x: 0, y: 0, z: 0, w: 1 }, zoom: 1, fov: 45, aspect: 1 };
+  if (!lsdNeedDraw(ren, sc, cam)) bad.push('the first frame was skipped'); cam.position.x = 5; if (!lsdNeedDraw(ren, sc, cam)) bad.push('a moved view was skipped'); lsdNeedDraw.touch(); if (!lsdNeedDraw(ren, sc, cam)) bad.push('a change was skipped'); return res(!bad.length, bad.join('; ') || 'drawn when needed'); });
+</script>
+<script>
+/* v0.488 where a full update is slow on this device, holding a slider moves only the 3D model; the figures and graph (dimmed meanwhile) follow when you let go */
+(function () {
+  const cost = {}, SLOW = 150; let slide = null, idle = 0, busy = false;
+  const testing = () => !window.lsdSlide.inTest && typeof tRunning !== 'undefined' && tRunning;
+  const dim = (id, on) => { const p = document.getElementById('tab-' + id); if (p) p.classList.toggle('lsd-wait', on || !!(window.lsdBg && lsdBg.stale.has(id))); };
+  const light = id => { dim(id, true); try { if (id !== 'tl') gSync(GT[id]); lsdBg.model(id); } catch (e) { lsdLog('slider', e); } };
+  const g0 = gRefresh;
+  gRefresh = function (t) { if (t && slide === t.id && !busy && !testing()) return light(t.id); const a = performance.now(), r = g0.apply(this, arguments); if (t && t.d && window.appTab === t.id) cost[t.id] = performance.now() - a; return r; };
+  const f0 = window.refresh;
+  window.refresh = function () { if (slide === 'tl' && !busy && !testing()) return light('tl'); const a = performance.now(), r = f0.apply(this, arguments); if (window.appTab === 'tl') cost.tl = performance.now() - a; return r; };
+  const finish = () => { clearTimeout(idle); const id = slide; if (!id) return; slide = null; busy = true;
+    try { dim(id, false); if (id === 'tl') refresh(); else gRefresh(GT[id]); } catch (e) { lsdLog('slider', e); } finally { busy = false; } };
+  const idOf = el => { if (!el || el.type !== 'range' || el.dataset.app) return null; const p = el.closest('.tabpane'), id = p && p.id.slice(4); if (id === 'tl') return id; const t = id && GT[id]; return t && t.scene && !t.schematic && el.dataset.g ? id : null; };
+  document.addEventListener('input', e => { const id = idOf(e.target); if (!id || testing() || !(cost[id] > SLOW)) return; slide = id; clearTimeout(idle); idle = setTimeout(finish, 1500); }, true);
+  ['change', 'pointerup', 'pointercancel', 'touchend'].forEach(n => document.addEventListener(n, () => { if (slide) setTimeout(finish, 0); }, true));
+  window.lsdSlide = { cost, finish, idOf, inTest: false, on: () => slide };
+})();
+docWrap('sealed', null, `<h4>Sliders (v0.488)</h4><p>If a full update is slow on your device, only the model moves while you hold a slider. The figures and graph dim, then update when you let go.</p>`);
+docWrap('ported', null, `<h4>Sliders (v0.488)</h4><p>If a full update is slow on your device, only the model moves while you hold a slider. The figures and graph dim, then update when you let go. The crossover is refitted then.</p>`);
+docWrap('print', null, `<h4>Sliders (v0.488)</h4><p>If a full update is slow on your device, only the model moves while you hold a slider. The figures and graph dim, then update when you let go.</p>`);
+tAdd('Function', 'v488.slide', 'On a slow device a slider moves the model while held, and the figures follow when it is let go', () => { const bad = [], keep = window.appTab, all = tKeepAll(), was = lsdSlide.cost.sealed; try { setAppTab('sealed'); const t = GT.sealed, el = t.pane.querySelector('input[type=range][data-g="Vb"]') || t.pane.querySelector('input[type=range][data-g]');
+    lsdSlide.inTest = true; lsdSlide.cost.sealed = 999; const notes = t.noteList, v = +el.value; el.value = v + (+el.step || 1); el.dispatchEvent(new Event('input', { bubbles: true }));
+    if (lsdSlide.on() !== 'sealed') bad.push('the hold was not seen'); if (t.noteList !== notes) bad.push('the figures were worked out while held'); lsdSlide.finish(); if (lsdSlide.on() || t.noteList === notes) bad.push('the figures did not follow'); }
+  catch (e) { bad.push(e.message); } finally { lsdSlide.finish(); lsdSlide.inTest = false; lsdSlide.cost.sealed = was; all(); setAppTab(keep); } return res(!bad.length, bad.join('; ') || 'moved, then followed'); });
 </script>
 </body></html>

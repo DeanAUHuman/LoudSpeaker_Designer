@@ -2,6 +2,87 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.495 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Warnings about a reshaped box (a cut-out not listed, a port short of its wall) are now written on the DXF files, printed sheets and build pack. Panels that meet at a shallow bend are sized correctly.
+
+## v0.494 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Fixed for reshaped boxes: side panels could lose a corner, a side port hole was cut too small, and moving the back panel could move a back port to the front. Passive radiator boxes now say when the 3D view and cut list do not follow your drawing.
+
+## v0.493 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Fixed the cut list from a reshaped box: panels were one wall short, corner mitres ran the wrong way, side outlines were a little off, and some driver, port and terminal holes were missing or misplaced.
+
+## v0.492 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. After you reshape a box in 2D edit, the cut list, DXF, cut sheets and build pack are made from your drawing, the same one the 3D model shows. Before, they still listed the plain box.
+
+## v0.491 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Fixed one of the app’s own checks, which failed or passed depending on which check ran before it. Nothing changes in your designs.
+
+## v0.490 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. 2D edit and the 3D model now read the same numbers. A saved drawing keeps only what you drew differently; wall thickness, port and driver sizes always come from the design.
+
+## v0.489 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Fixed: 2D edit drew a port longer than the box cut off at the back wall, and the next change there retuned the box to that short length. The port is now drawn at its real length, as in 3D.
+- Fixed: opening 2D edit and changing nothing no longer changes the design (box shape, size, tuning or driver positions).
+- A port that cannot fit in the box is now a red problem, and the top bar says Can’t fit instead of Solved.
+
+## v0.488 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Much less work is done while a screen is just sitting there.
+- Where a full update is slow, holding a slider moves only the 3D model; the figures follow when you let go.
+- The curve fit used by 2D and 3D solves runs in the background.
+
+## v0.487 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. A screen you have already opened shows at once when you tap its tab; its figures catch up a moment later.
+- The 3D views are drawn only when something moves or changes, to save battery.
+- Solver status runs its checks one at a time, so the app answers while they run.
+
+## v0.486 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Faster typing in the Library search: the list updates when you pause.
+- Faster crossover fitting after a change to the box: an edge estimate it asked for again and again is now remembered.
+
+## v0.485 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Pulling a 3D handle: the model follows your finger and the numbers and graph update when you let go.
+- Open baffle: the slow sums for a new size now run in the background, so sliders, handles and typing no longer hold the app. The numbers dim until they are ready.
+
+## v0.484 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Loading screen: it now stays until the app is ready, keeps moving while the app starts, and shows a progress bar with a percentage.
+- Faster start: the solver self-check runs in the background, and the units pass no longer re-reads every label.
+
 ## v0.483 — 2026-12-25
 
 Requested by Dean Hawes · built by Claude (Anthropic)
