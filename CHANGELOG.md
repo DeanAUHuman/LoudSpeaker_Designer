@@ -2,6 +2,166 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.526 — 2026-12-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Bandpass is on. Its level and impedance were checked against Hornresp on three boxes, from 20 to 200 Hz. It is a 1D sum so far.
+- The 3D solve of the front also takes separate boxes as one stack (new in v0.525).
+- Open baffle: the 1D sum read too low above its bass peak, by more than 10 dB around 300 Hz on a large baffle, because the way round the edge was counted twice. It now agrees with five exactly solved discs within 0.6 dB and with the 3D solve of flat boards within about 1.5 dB. Crossover parts the app fitted on that sum change; parts you typed do not.
+- A crossover typed in as built is saved at once and has its own Undo step. Before, it was lost on a restart if nothing else was changed after it.
+- With a box for each woofer, the Undo button lights up again after a change of box type.
+- View buttons that are on are filled, all of them. The graph buttons fit their column at every text size. The words under the panel flex colours stay on the screen, and the size labels step aside for the readouts.
+- Fixed: a round port narrower than 20 mm came back as 100 mm after a restart or an Undo. Every number field is now checked over its whole range.
+- A crossover you wired yourself still counts as solved after a restart, so its parts follow a new driver again.
+- Headings in the menu keep all their words on small screens and at large text sizes, and the switches keep their full words.
+- Fixed: opening a design had become slower since v0.520.
+- 3D edit: an arrow says so when the driver has no more room that way. Optimise says which box it worked on when the woofers have boxes of their own.
+- Fixed: changing one separate box between sealed and ported could drop a woofer. The number of woofers in the box and their wiring now stay.
+
+## v0.525 — 2026-12-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The 3D solve of the front now takes the boxes on top of the speaker with it, as one shape. Each driver gets the level, phase and off-axis sound it has there. It also works on top of folded and tapped horns.
+- Fixed: Where it stands no longer says that the folded horn plays at a place you took back with Undo.
+- A readout no longer disappears when you zoom in on a phone.
+- 3D edit: when two drivers lie on each other, both can still be picked.
+- The names in the phone bar have a stricter check.
+
+## v0.524 — 2026-12-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The woofer of an open baffle can have a waveguide or a horn in front, flush in the panel or standing before it. The back stays open. The bass sum is an estimate, checked against 2D solves of round baffles.
+- Ported boxes with a horn before them: the mouth is nearer to you than the port, and the sum now counts that distance.
+
+## v0.523 — 2026-12-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Folded horns, tapped horns and bandpass boxes can now be 2-way, 3-way or 4-way. The midrange and tweeter stand on top in their own small boxes, with a horn or waveguide if you add one, and are in the crossover, 3D model, cut list and sheets.
+- Designs saved before this stay as they were, with one driver.
+
+## v0.522 — 2026-12-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. New speaker type: Bandpass. The driver stands on a shelf inside the box and only the ports are heard. 4th order, 6th order with both ports outside, and 6th order in series, with round ports or slots.
+- Size the box for this driver tries the air spaces and tunings for the lowest note you want, then picks a cabinet and ports that fit.
+- Response, Max SPL, Excursion, Impedance, port air speed, 3D model, cut list, sheets and DXF. 1D only so far.
+
+## v0.521 — 2026-12-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. New: Boxes, under Type, on sealed and ported designs with two or more woofers. Choose All in one box or A box for each. Each box is sealed or ported, with its own size and tuning, and they stand on top of each other.
+- Boxes with the same woofer can be linked, so a change to one changes the others. If they differ, you choose which one to copy.
+- Every driver has a Box row that moves it to another box. Edit opens a box, Hide takes one out of the picture without changing the sound.
+- The crossover adds up the currents and the sound of all boxes. The cut list, the sheets, the DXF, the driver list and the outside size hold every box.
+
+## v0.520 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. In 3D edit the blue arrows that move a driver now stand outside it, each with room for a finger. Hold left or right to slide it both ways across, or up or down to slide it both ways up and down. A tap moves it 1 mm, and the ring in the middle moves it freely.
+- The readouts over the 3D view (design, Model accuracy, F3, Sensitivity and size) keep off the model. When the model is behind them they move to the side that is free, once it stops moving. If no side is free they go where they cover the least.
+- Electrostatic and Planar are grey in the list of speaker types: they are not ready yet. A design saved with one of them still opens.
+- Fixed: Solve and Optimise fit inside a small phone screen, whatever they say, also with larger text.
+- The start screen has rings that keep spreading while the app loads.
+- Fixed: Where it stands now goes along when you change to another speaker type. A folded horn kept its own place before.
+- Fixed: on an open baffle, the crossover could be fitted again the next time the app was opened.
+- Fixed: on a slow phone, opening the app on a transmission line could fit the crossover again before the line was worked out. The saved parts now stay.
+
+## v0.519 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The quick sum of a waveguide or horn is new: it follows the wave shapes across the horn instead of one flat wave. The old one read up to 8 dB low at 3 kHz for a tweeter waveguide. It is now within about 1 dB of the 3D solve up to 4 kHz for round and oval mouths and 4 dB for rectangular ones. Crossovers with a waveguide or horn are fitted again.
+- Fixed: with a horn on a woofer, the box graph and the crossover showed different levels above 200 Hz.
+- Fixed: the 3D solve of the front could end with "the solve did not settle" for a horn on a transmission line. It now takes more steps, and keeps everything below the first note that it misses.
+- Fixed: after Optimise, opening a system with a crossover as built, such as the House Party Speaker, lost its tweeter pad when the app was opened again.
+- The External size counts a horn before the box and a box on top, and Sensitivity says that it is the driver without its horn.
+- Fixed: a slot port from wall to wall stopped short of the side panel when the box grew, for example the House Party Speaker after Auto-optimise. It now follows the box and its length is worked out again for the tuning. A slot you made narrower stays as you set it, with a note and a button.
+- The Solve button fills in green. The message in the middle of the screen is gone for every kind of solve, and for placing the drivers of a multiple entry horn.
+- Model accuracy goes down while a horn or waveguide has only the quick sum. Opening a ready design clears the mark of an earlier Optimise.
+
+## v0.518 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. New: Where it stands, under Type and in the Room step. Choose Open floor, Against a wall, In a corner or Custom. The speakers move there in the Room step, a horn sized by its lowest note gets the mouth for that place, and the crossover and its graphs count the bass that the walls and the floor add.
+- Parts you typed in, parts fitted with automatic fitting off and sizes you set by hand stay as they are; a line says what changed. One Undo takes it all back. Designs stay as they were until you choose a place.
+
+## v0.517 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The Solve button is now the progress bar: it fills up and says what is being solved and how far it is, such as Box 12% or Front 63%. The × on it stops the solve. The separate progress card is gone.
+- A stopped solve keeps its fill in orange, and a solve that fails says why under the button.
+- Fixed: on the Crossover the button said Solved after the front was solved, also when the box had changed since its own solve. It now says Solve box.
+
+## v0.516 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. New: a Front row on each driver under Type. Choose Open, Waveguide, Horn or your own shape, with nine flares, for tweeters, midranges and woofers, up to a bass horn of 6 m with the box behind it. Woofers take one in sealed and ported boxes; the others also on transmission lines and open baffles.
+- Set the lowest note, the mouth, the depth or the angles; the app works out the rest. The response, impedance, cone travel, crossover, 3D view, holes, cut list and DXF all follow.
+- New: Where it sits, for every driver: flush, on the baffle, or on top of the speaker in a small closed box of its own (tweeters and midranges). The box on top is in the 3D view, the cut list and the DXF, and its own edges are in the response.
+- Fixed: on a transmission line, Undo or Redo of a step that changed the line and its crossover together was lost when the app was opened again.
+- Fixed: a transmission line opened from a file, a share code or the Library was gone after a restart unless you had changed it.
+- Fixed: a tweeter saved without a size came back as 20 mm after Undo or a restart, which moved the drivers of the House Party Speaker in the crossover.
+- Fixed: after a 2D or 3D solve of a sealed box, the crossover counted the box’s effect on the woofer twice, so its bass came out too low.
+
+## v0.515 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Fixed: with Auto-optimise on, a transmission line that Undo, Redo, a file or a share code brought back was optimised again a few seconds later. It now stays as it is until you change something, like every other type.
+- Fixed: one Undo after Optimise now takes back the enclosure and the crossover parts together. On a transmission line, Undo also takes back a step that changed both.
+- Fixed: on the Crossover the button in the top bar said Solved while the front was still being solved in 3D. It now shows the percentage, on a phone too, and offers Solve front if you cancelled it.
+- Fixed: two percentages were drawn over each other on the loading screen, and the Enclosure and Crossover names touched in the bottom bar on some phones.
+- Fixed: switching AUTO on did nothing until the next change. It now runs Optimise on the open design straight away.
+- The Crossover now says when the front was solved in 3D for an earlier shape. A front that the processor solved to a lower frequency is solved again to 20 kHz when the graphics card is ready.
+- Library: Our 2-way is now called Ported 2-way. Open at start is now Open on start, coloured and ticked when it is on.
+
+## v0.514 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The front of the speaker is solved in 3D only when something open uses it: the Crossover and its parts on every type, and the off-axis graphs and the balloon on transmission lines and open baffles. SOLVE is finished sooner, and the front starts by itself when you open one of those.
+- Fixed: on a graphics card the 3D solve of a large front could stop, and the processor took over at a lower top frequency.
+- Fixed: the Processor setting listed the graphics card. Each setting now shows its own device. A browser does not give the name of the processor, only its number of threads.
+- Notes about a saved box list its size as width, depth, height, like the size badge.
+- The line about systems in the Library is much shorter.
+- Fixed: with Auto-optimise on, opening a design changed it straight away. The House Party Speaker went from LR2 to LR4 and its box grew, and the planar waveguide became a round one. A design now opens as it was saved and stays so until you change something. Undo is no longer optimised away.
+- Optimise never changes the crossover type, its wiring, or the shape of a printed part. The checks still offer it as a button.
+
+## v0.513 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Opening a saved design never changes its outside size. When the sizes found for its driver would move a board, a note gives the old and the new size and nothing moves until you press the button.
+- An estimated woofer cut-out is never smaller than the cone, and always says ESTIMATE. The SS15 tapped horn no longer shows the hole of another 15 inch driver.
+- Fixed: several low-ohm drivers in parallel were counted as 1 ohm at the least in the crossover.
+
+## v0.512 — 2026-12-25
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Library: Drivers and Systems are two large buttons. In the LSD menu it now reads All Drivers & Systems, and the two AI items are one, Assistants.
+- Measure has its own place on the left strip, with Sound sweep, Impedance and My measurements.
+- Build pack is a heading at the bottom of Lists.
+- Air path switch beside Balloon and in Settings.
+- Panel flex shows on the model as a still colour map, with a tone picker. Sealed and ported boxes use fixed colours against the woofer. On other types, red means the part that moves most.
+- The Walls switch beside the graphs is gone. Its graph stays in the Wall vibration window.
+- Fixed: a transmission line with two drivers counted as one in the crossover. Opening such a design fits its crossover again, so check the parts. Built parts and parts you set stay as saved, and a note says what changed.
+- Fixed: with Fit the parts again after every change switched off, a change of woofer or wiring still moved the parts.
+- Fixed: loading a Library system could give its woofer the cut-out of the starting 6.5 inch woofer (145 mm for a 12 inch one). Systems now carry the sizes from the datasheet, designs saved with the wrong hole are put right on opening, and a cut-out smaller than the cone gets a red note.
+- Older saves with a wrong woofer cut-out are put right on opening, and a note says what changed. An estimated hole says ESTIMATE beside its size in the cut list and the DXF.
+- A cut-out you type goes along to the other box types with the same driver.
+- On a phone all steps of the main menu fit without a swipe.
+
 ## v0.511 — 2026-12-25
 
 Requested by Dean Hawes · built by Claude (Anthropic)
