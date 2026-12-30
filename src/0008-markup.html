@@ -1,0 +1,614 @@
+</script>
+<div id="app">
+  <header>
+    <button class="roundbtn" id="side-toggle" title="Show / hide the controls" aria-label="Show or hide the controls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="8" cy="17" r="2" fill="var(--panel)"/></svg></button>
+    <div class="hbrand">
+      <button class="brandbtn" id="hm-btn" aria-haspopup="true" aria-expanded="false" title="Header menu">
+        <span class="brand-name"><span class="bn-full">Loudspeaker Designer v0.536<span class="bn-beta">beta</span></span><span class="bn-short">LSD v0.536<span class="bn-beta">beta</span></span></span>
+        <span class="hm-badge" id="hm-badge" title="Tests failing -- open Test in this menu"></span><span class="caret">&#9662;</span>
+      </button>
+      <div class="hmenu" id="hm-menu" role="menu" hidden>
+        <button class="hm-item" role="menuitem" id="hm-new" title="Start a blank design on the 2D drawing board"><span class="ic">+</span>New</button>
+        <button class="hm-item" role="menuitem" id="hm-save" title="Save the open design as a file"><span class="ic">&#11015;</span>Save</button>
+        <button class="hm-item" role="menuitem" id="hm-load" title="Load a design file"><span class="ic">&#11014;</span>Load</button>
+        <button class="hm-item" role="menuitem" data-ovl="library"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C10 4.500 7 4 3.500 4v14c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4C17 4 14 4.500 12 6zM12 6v14"/></svg></span>Library</button>
+        <button class="hm-item" role="menuitem" data-ovl="compare"><span class="ic"><svg width="22" height="17" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.500" y="8" width="10" height="15" rx="1.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="6.500" cy="11.500" r=".9"/><rect x="20.500" y="8" width="10" height="15" rx="1.500"/><circle cx="25.500" cy="17.500" r="2.500"/><circle cx="25.500" cy="11.500" r=".9"/><path d="M9 3h14M11.500 .8L9 3l2.500 2.200M20.500 .8L23 3l-2.500 2.200"/></svg></span>Compare designs</button>
+        <div class="hm-sep"></div>
+        <button class="hm-item" role="menuitem" data-ovl="ai"><span class="ic">&#10022;</span>Assistants</button>
+        <div class="hm-sep"></div>
+        <button class="hm-item" role="menuitem" data-ovl="changelog"><span class="ic">&#9776;</span>Changelog</button>
+        <button class="hm-item" role="menuitem" data-ovl="roadmap"><span class="ic">&#10148;</span>Roadmap</button>
+        <button class="hm-item" role="menuitem" data-ovl="license"><span class="ic">&sect;</span>License</button>
+        <div class="hm-sep"></div>
+        <button class="hm-item hm-test" role="menuitem" data-ovl="test"><span class="ic">&#10003;</span>Test</button>
+      </div>
+    </div>
+    <button class="tabsburger" id="tabs-burger" aria-haspopup="true" title="Choose a design tab">&#9776; <span id="tabs-cur">Transmission Line</span> <span class="caret">&#9662;</span></button>
+    <nav class="apptabs" id="apptabs" role="tablist">
+      <button class="apptab active" data-tab="tl" role="tab"><span class="tfull">Transmission Line</span><span class="tshort">TL</span></button>
+      <button class="apptab" data-tab="meh" role="tab"><span class="tfull">Multi Entry Horns</span><span class="tshort">MEH</span></button>
+    </nav>
+    <div class="hsum" id="hsum" title="The design you are working on"></div>
+    <div class="hright">
+      <button class="roundbtn" id="btn-lib" data-ovl="library" title="Library" aria-label="Library"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C10 4.500 7 4 3.500 4v14c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4C17 4 14 4.500 12 6zM12 6v14"/></svg></button>
+      <button class="roundbtn" id="btn-theme" type="button"></button>
+    </div>
+  </header>
+  <div id="side-back"></div>
+
+  <div id="tab-tl" class="tabpane">
+  <div id="sidebar" class="sidepane">
+    <div class="sidetop" id="tl-top"><div class="histrow"><button class="btn" id="tl-undo" title="Undo (Ctrl+Z)">&#8630; Undo</button><button class="btn" id="tl-redo" title="Redo (Ctrl+Y / Ctrl+Shift+Z)">&#8631; Redo</button><button class="btn" id="tl-save" title="Download this design as a .json file">&#11015; Save</button><button class="btn" id="tl-load" title="Load a design .json file">&#11014; Load</button><button class="btn" data-ovl="library" title="Library: pick, add or edit drivers">Library</button></div><input type="file" id="tl-load-file" accept=".json,application/json" hidden></div>
+    <section class="grp g-chk" id="tl-checks"><h2 data-key="Checks"><span class="dot"></span>Checks<span class="g-chk-n" title="Red: problems · yellow: worth a look · green: fine"></span></h2><div class="g-fixdone" hidden></div><div class="g-notes"></div></section>
+    <section class="grp">
+      <h2 data-key="Driver"><span class="dot"></span>Driver<span class="h2-drv" id="tl-drvname" role="button" tabindex="0" title="Open the Library"></span></h2>
+      <div class="field">
+        <div class="field-row"><label>Size preset</label></div>
+        <div class="seg" id="driverpreset" style="flex-wrap:wrap;height:auto">
+          <button data-v="76">3&Prime;</button>
+          <button data-v="102">4&Prime;</button>
+          <button data-v="133">5.25&Prime;</button>
+          <button data-v="165" class="active">6.5&Prime;</button>
+          <button data-v="200">8&Prime;</button>
+          <button data-v="250">10&Prime;</button>
+          <button data-v="300">12&Prime;</button>
+          <button data-v="380">15&Prime;</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Free-air resonance F<sub>s</sub> <span class="hint">Hz</span></label><span class="readout mono" id="v-fs">32</span></div>
+        <div class="slidewrap"><input type="range" id="fs" min="16" max="200" step="1" value="32"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Driver size (frame) <span class="hint">mm</span> <span class="tip" tabindex="0" data-tip="Sets the smallest baffle">i</span></label><span class="readout mono" id="v-dia">165</span></div>
+        <div class="slidewrap"><input type="range" id="dia" min="75" max="380" step="5" value="165"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Cone area S<sub>d</sub> <span class="hint">cm², 0 = estimate</span> <span class="tip" tabindex="0" data-tip="0 = from the driver size">i</span></label><span style="display:flex;align-items:center;gap:6px"><span class="hint mono" id="sd-auto"></span><input type="number" class="dimval mono" id="sd-cm2" min="0" max="3000" step="1" value="0"></span></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Q<sub>ts</sub> <span class="tip" tabindex="0" data-tip="Below 0.4 suits a line">i</span></label><span class="readout mono" id="v-qts">0.35</span></div>
+        <div class="slidewrap"><input type="range" id="qts" min="0.20" max="1.20" step="0.01" value="0.35"></div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <div class="field-row"><label>Number of drivers</label></div>
+          <div class="seg" id="drivercount">
+            <button data-v="1" class="active">1</button>
+            <button data-v="2">2</button>
+          </div>
+        </div>
+        <div class="field" id="wiring-field" style="display:none">
+          <div class="field-row"><label>Wiring <span class="tip" tabindex="0" data-tip="Stacked, areas add up">i</span></label></div>
+          <div class="seg" id="driverwiring">
+            <button data-v="parallel" class="active">Parallel</button>
+            <button data-v="series">Series</button>
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:11px">
+        <button class="btn" id="btn-driverlib" style="width:100%" hidden>&#128218; Library</button>
+        <div class="note" id="driverlib-note" style="display:none;margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section class="grp">
+      <h2><span class="dot"></span>Line tuning <span class="tip" tabindex="0" data-tip="Length = a quarter wave">i</span></h2>
+      <div class="field">
+        <div class="field-row"><label>Tune to</label></div>
+        <div class="seg" id="tunemode">
+          <button data-v="fs" class="active">F<sub>s</sub> (line resonance)</button>
+          <button data-v="custom">Custom</button>
+        </div>
+      </div>
+      <div class="field" id="tl-lenwrap">
+        <div class="field-row"><label>Line length <span class="hint">mm</span> <span class="tip" tabindex="0" data-tip="Changes the tuning too">i</span></label><span class="gpair"><input type="number" class="dimval mono" id="tl-len" min="200" max="8000" step="10"><span class="hint">= <span id="tl-lenhz" class="mono">30</span> Hz</span></span></div>
+      </div>
+      <div class="field" id="customfreqwrap" style="display:none">
+        <div class="field-row"><label>Target frequency <span class="hint">Hz</span></label><span class="readout mono" id="v-tunef">32</span></div>
+        <div class="slidewrap"><input type="range" id="tunef" min="16" max="200" step="1" value="32"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Start area <span class="hint">&times; S<sub>d</sub></span></label><span class="readout mono" id="v-startmult">1.15</span></div>
+        <div class="slidewrap"><input type="range" id="startmult" min="0.8" max="2.0" step="0.05" value="1.15"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Taper (terminus &divide; throat area)</label><span class="readout mono" id="v-taper">0.65</span></div>
+        <div class="slidewrap"><input type="range" id="taper" min="0.35" max="1.20" step="0.05" value="0.65"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Mouth type</label></div>
+        <div class="seg" id="mouthtype">
+          <button data-v="slot" class="active">Slot mouth</button>
+          <button data-v="mltl">MLTL mouth</button>
+        </div>
+      </div>
+      <div class="field" id="mltlratiowrap" style="display:none">
+        <div class="field-row"><label>Mouth &divide; line area ratio</label><span class="readout mono" id="v-mltlratio">0.40</span></div>
+        <div class="slidewrap"><input type="range" id="mltlratio" min="0.10" max="1.00" step="0.05" value="0.40"></div>
+      </div>
+      <div class="field" style="margin-top:11px" hidden>
+        <div class="field-row"><label>Helmholtz / passive resonator <span class="tip" tabindex="0" data-tip="Not modelled yet">i</span></label></div>
+        <div class="seg" id="resonators">
+          <button data-v="off" class="active">Off</button>
+          <button data-v="on">On</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grp">
+      <h2><span class="dot"></span>Stuffing <span class="tip" tabindex="0" data-tip="Slows the sound, lowers the tuning">i</span></h2>
+      <div class="field">
+        <div class="field-row"><label>Fill density</label><span class="readout mono" id="v-stuffingdensity">0%</span></div>
+        <div class="slidewrap"><input type="range" id="stuffingdensity" min="0" max="100" step="5" value="0"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Fill at the mouth end <span class="tip" tabindex="0" data-tip="100 % is even; 30–60 % is lighter at the mouth">i</span></label><span class="readout mono" id="v-stuffmouth">100%</span></div>
+        <div class="slidewrap"><input type="range" id="stuffmouth" min="0" max="100" step="5" value="100"></div>
+      </div>
+      <div class="note" id="stuffing-note"></div>
+    </section>
+
+    <section class="grp">
+      <h2><span class="dot"></span>Enclosure</h2>
+      <div class="two-col">
+        <div class="field">
+          <div class="field-row"><label style="font-size:10.5px">External panel thickness <span class="hint">mm</span></label></div>
+          <input type="number" id="ext-thickness" min="3" max="50" step="1" value="18">
+        </div>
+        <div class="field">
+          <div class="field-row"><label style="font-size:10.5px">Internal panel thickness <span class="hint">mm</span></label></div>
+          <input type="number" id="int-thickness" min="3" max="50" step="1" value="12">
+        </div>
+      </div>
+      <div class="field" style="margin-top:9px;margin-bottom:11px"><label class="checkline"><input type="checkbox" id="chk-link-thickness"> &#128279; Link internal to external thickness</label> <span class="tip" tabindex="0" data-tip="Same board inside and out">i</span></div>
+      <div class="field">
+        <div class="field-row"><label>Terminus location</label></div>
+        <div class="seg" id="ventloc">
+          <button data-v="front" class="active">Front, low</button>
+          <button data-v="rear">Rear, low</button>
+          <button data-v="base">Base, down</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Driver height on baffle <span class="hint">&times; enclosure height</span></label><span class="readout mono" id="v-drivery">0.62</span></div>
+        <div class="slidewrap"><input type="range" id="drivery" min="0.30" max="0.90" step="0.01" value="0.62"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Lean back <span class="hint">front, back &amp; dividers</span> <span class="tip" tabindex="0" data-tip="Lane areas stay the same">i</span></label><span class="readout mono" id="v-tilt">0.0°</span></div>
+        <div class="slidewrap"><input type="range" id="tilt" min="0" max="25" step="0.5" value="0"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label style="font-size:10.5px">DRIVER SAFETY MARGIN <span class="hint">mm, all sides</span> <span class="tip" tabindex="0" data-tip="Clear space round the cut-out">i</span></label></div>
+        <input type="number" id="driver-margin" min="0" max="60" step="1" value="10">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Folds inside enclosure</label><span class="readout mono" id="v-folds">3</span></div>
+        <div class="slidewrap"><input type="range" id="folds" min="1" max="5" step="1" value="3"></div>
+        <div class="note" id="folds-note" style="display:none"></div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label>External width <span class="hint">mm</span></label>
+          <span style="display:flex;align-items:center;gap:6px">
+            <button class="lockbtn" id="lock-w" data-dim="w" title="Lock this dimension">&#128275;</button>
+            <input type="number" class="dimval mono" id="val-w" step="1" value="276" disabled>
+          </span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label>External depth <span class="hint">mm</span></label>
+          <span style="display:flex;align-items:center;gap:6px">
+            <button class="lockbtn" id="lock-d" data-dim="d" title="Lock this dimension">&#128275;</button>
+            <input type="number" class="dimval mono" id="val-d" step="1" value="0" disabled>
+          </span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label>External height <span class="hint">mm</span></label>
+          <span style="display:flex;align-items:center;gap:6px">
+            <button class="lockbtn" id="lock-h" data-dim="h" title="Lock this dimension">&#128275;</button>
+            <input type="number" class="dimval mono" id="val-h" step="1" value="0" disabled>
+          </span>
+        </div>
+      </div>
+      <div class="note" id="lock-note"></div>
+      <div class="note" id="minwidth-note" style="display:none;margin-top:9px">Width is clamped to the driver's own footprint -- it can't go narrower than the driver(s) plus panel thickness and a safety margin on each side.</div>
+      <div class="note" id="minheight-note" style="display:none;margin-top:9px"><b id="minheight-tune"></b></div>
+    </section>
+
+    <section class="grp" id="sec-cutlist">
+      <h2><span class="dot"></span>Cut list</h2>
+      <div class="cutwrap"><table class="cutlist" id="cutlist-table"><thead>
+        <tr><th>Part</th><th>Qty</th><th>W</th><th>H / D</th><th>Thk</th></tr>
+      </thead><tbody></tbody></table></div>
+      <div class="btnrow"><button class="btn" id="btn-copy">Copy</button><button class="btn primary" id="btn-csv">CSV</button><button class="btn" id="btn-dxf-tl" title="Every panel 1:1 in mm with the driver hole, for CAD / CNC">DXF</button><button class="btn" data-ovl="cutlist" title="Open the cut list in a larger window">Expand</button><button class="btn" data-ovl="nest" title="Lay the panels out on sheets; weight, cost and printable build sheets">Sheets</button></div>
+    </section>
+
+    <section class="grp">
+      <h2><span class="dot"></span>Display</h2>
+      <div class="field"><label class="checkline"><input type="checkbox" data-app="showDrv"> Show the driver</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" id="tl-sect"> Section view <span class="tip" tabindex="0" data-tip="Shows the folded line">i</span></label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-app="grid"> Show floor grid</label></div>
+      <div class="field">
+        <div class="field-row"><label>Grid transparency</label><span class="readout mono" data-appout="gridOpacity">0.50</span></div>
+        <div class="slidewrap"><input type="range" data-app="gridOpacity" min="0.05" max="1" step="0.01" value="0.5"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Panel transparency</label><span class="readout mono" id="v-panelopacity">0.22</span></div>
+        <div class="slidewrap"><input type="range" id="panelopacity" min="0.05" max="1" step="0.01" value="0.22"></div>
+      </div>
+      <div class="field"><label class="checkline"><input type="checkbox" id="chk-internals" checked> Show internal fold baffles</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" id="chk-shell" checked> Show outer shell</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" id="chk-flowpath" checked> Show air path</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" id="chk-stuffing" checked> Show stuffing fill</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" id="chk-labels" checked> Show panel numbers</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" id="chk-vol" checked> Colour the line by its size</label> <span class="tip" tabindex="0" data-tip="Green is right, red too narrow or wide">i</span></div>
+      <div class="field"><button class="btn mathsbtn" id="btn-maths" style="width:100%">TL maths</button></div>
+      <div class="field"><button class="btn mathsbtn" data-ovl="gguide" style="width:100%">TL guide</button></div>
+      <div class="field"><button class="btn mathsbtn" data-ovl="vary" style="width:100%" title="The same design built 200 times with real part tolerances">How much do real parts vary?</button></div>
+      <div class="field"><button class="btn mathsbtn" data-ovl="hornresp" style="width:100%" title="Values to type into Hornresp for a full simulation">Hornresp Outputs</button></div>
+    </section>
+  </div>
+
+  <div id="main" class="mainpane">
+    <div id="hud">
+      <div class="stat acc good" id="s-accbox"><div class="k">Accuracy</div><div class="v mono" id="s-acc">&mdash;<span class="u">%</span></div></div>
+      <div class="stat"><div class="k">Line length</div><div class="v mono" id="s-length">&mdash;<span class="u">mm</span></div></div>
+      <div class="stat"><div class="k">Internal volume</div><div class="v mono" id="s-vol">&mdash;<span class="u">L</span></div></div>
+      <div class="stat"><div class="k">External size (W&times;D&times;H)</div><div class="v mono" id="s-ext">&mdash;<span class="u">mm</span></div></div>
+      <div class="stat"><div class="k">1st-mode standing wave</div><div class="v mono" id="s-f1">&mdash;<span class="u">Hz</span></div></div>
+    </div>
+    <div id="viewport"></div>
+    <div id="viewctl">
+      <button class="iconbtn g-edit" id="btn-edit3d" aria-pressed="false">&#10021;&nbsp; Edit</button>
+      <button class="iconbtn" id="btn-section" hidden>&#9681;&nbsp; Section view</button>
+      <button class="iconbtn" id="btn-reset" title="Reset view" aria-label="Reset view">&#8635;</button>
+    </div>
+    <div id="vcube-wrap" title="Click a face to snap the view">
+      <button class="vc-arrow vc-arrow-up" id="vc-arrow-up" title="Orbit up">&#9650;</button>
+      <button class="vc-arrow vc-arrow-down" id="vc-arrow-down" title="Orbit down">&#9660;</button>
+      <button class="vc-arrow vc-arrow-left" id="vc-arrow-left" title="Orbit left">&#9664;</button>
+      <button class="vc-arrow vc-arrow-right" id="vc-arrow-right" title="Orbit right">&#9654;</button>
+      <div id="vcube-stage">
+        <div id="vcube">
+          <div class="vc-face vc-front" data-view="front">FRONT</div>
+          <div class="vc-face vc-back" data-view="back">BACK</div>
+          <div class="vc-face vc-right" data-view="right">RIGHT</div>
+          <div class="vc-face vc-left" data-view="left">LEFT</div>
+          <div class="vc-face vc-top" data-view="top">TOP</div>
+          <div class="vc-face vc-bottom" data-view="bottom">BOTTOM</div>
+        </div>
+      </div>
+    </div>
+    <div id="mathdrawer">
+      <div class="dh"><h3>Transmission-line maths</h3><button id="mathdrawer-close" title="Close" aria-label="Close">&times;</button></div>
+      <div class="db" id="mathdrawer-body"></div>
+    </div>
+    <div id="freqpanel">
+      <div class="fp-head">
+        <span class="fp-title">Line response (solved)</span>
+        <span class="fp-legend">
+          <span><i style="background:var(--accent)"></i>modelled SPL</span>
+          <span><i style="background:var(--mid-c)"></i>with baffle step + edges</span>
+          <span><i style="background:var(--copper)"></i>line resonances</span>
+        </span>
+      </div>
+      <svg id="freq-svg" viewBox="0 0 640 150" preserveAspectRatio="none"></svg>
+    </div>
+    <div id="loading">loading viewer&hellip;</div>
+  </div>
+
+  </div>
+<div id="tab-meh" class="tabpane" hidden>
+  <div id="meh-sidebar" class="sidepane">
+    <div class="sidetop" id="meh-top">
+      <div class="histrow"><button class="btn" id="meh-undo" title="Undo (Ctrl+Z)">&#8630; Undo</button><button class="btn" id="meh-redo" title="Redo (Ctrl+Y / Ctrl+Shift+Z)">&#8631; Redo</button><button class="btn" id="meh-save" title="Download this design as a .json file">&#11015; Save</button><button class="btn" id="meh-load" title="Load a design .json file">&#11014; Load</button><button class="btn" data-ovl="library" title="Library: pick, add or edit drivers">Library</button></div>
+      <input type="file" id="meh-load-file" accept=".json,application/json" hidden>
+      <div class="pop popline" id="meh-auto-pop" tabindex="0" style="margin-top:8px"><span class="chip" id="meh-auto-chip">&hellip;</span><span>Auto design</span><span class="popbody" id="meh-auto-note"></span></div>
+      <div id="meh-auto-hint"><span class="tip" tabindex="0" data-tip="Manual shows every setting">i</span></div>
+    </div>
+    <section class="grp g-chk" id="meh-checks"><h2 data-key="Checks"><span class="dot"></span>Checks<span class="g-chk-n" title="Red: problems · yellow: worth a look · green: fine"></span></h2><div class="g-fixdone" hidden></div><div class="g-notes"></div></section>
+    <section class="grp">
+      <h2><span class="dot"></span>Presets<div class="seg modeswitch" data-k="mode" title="AUTO: pick a preset and 2 WAY / 3 WAY and the app places every driver, port and chamber for the flattest response that passes all the rule checks. MANUAL: every control is shown and editable."><button data-v="auto">Auto</button><button data-v="manual">Manual</button></div></h2>
+      <div class="field pop popwide"><select id="meh-preset"></select><span class="popbody" id="meh-preset-note"></span></div>
+      <div class="field">
+        <div class="field-row"><label>Layout <span class="tip" tabindex="0" data-tip="Moves drivers and ports to suit">i</span></label></div>
+        <div class="seg" data-k="ways"><button data-v="2">2 WAY</button><button data-v="3">3 WAY</button></div>
+      </div>
+    </section>
+    <section class="grp" id="meh-sec-horn">
+      <h2><span class="dot"></span>Horn <span class="tip" tabindex="0" data-tip="A multiple-entry (Unity / Synergy) horn: a compression driver at the apex of a conical horn, with lower-frequency cones feeding in through holes in the walls close enough to the apex that everything sums as one point source.">i</span><span class="pop" tabindex="0"><span class="chip" id="meh-horn-chip"></span><span class="popbody" id="meh-horn-note"></span></span></h2>
+      <div class="field">
+        <div class="field-row"><label>Horizontal coverage</label><span class="readout mono" data-out="hAngle">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="hAngle" min="20" max="140" step="1"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Vertical coverage</label><span class="readout mono" data-out="vAngle">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="vAngle" min="15" max="140" step="1"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Horn length <span class="hint">mm, throat &rarr; mouth</span> <span class="tip" tabindex="0" data-tip="On-axis length of the conical horn. Mouth size (and so pattern-control frequency) grows with it: f = 25,300 &divide; (angle&deg; &times; mouth m), the Keele / Danley constant.">i</span></label><span class="readout mono" data-out="length">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="length" min="100" max="1500" step="5"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Second flare <span class="hint">mm, 0 = off</span> <span class="tip" tabindex="0" data-tip="Opens the last part of the horn wider, which keeps the beam from narrowing just above pattern control and makes the mouth bigger in the same depth. This is how much of the horn length it takes: at most 60%. The holes stay before it.">i</span></label><span class="readout mono" data-out="flare2">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="flare2" min="0" max="600" step="1"></div>
+      </div>
+      <div class="field" data-two>
+        <div class="field-row"><label>Second flare, across</label><span class="readout mono" data-out="hAngle2">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="hAngle2" min="20" max="170" step="1"></div>
+      </div>
+      <div class="field" data-two>
+        <div class="field-row"><label>Second flare, up and down</label><span class="readout mono" data-out="vAngle2">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="vAngle2" min="15" max="170" step="1"></div>
+      </div>
+      <div class="field"><div class="field-row"><label>Material thickness <span class="hint">mm</span> <span class="tip" tabindex="0" data-tip="Stock thickness for the horn walls and for the enclosure box round it. Locked, the enclosure follows the horn; unlock to set them separately.">i</span></label></div>
+        <div class="thkrow"><label class="sm">Horn</label><input type="number" data-k="wallT" step="1"><button class="lockbtn" id="meh-enc-lock" title="Link / unlink the enclosure thickness to the horn">&#128274;</button><label class="sm">Enclosure</label><input type="number" data-k="encT" step="1"></div></div>
+      <div class="field">
+        <div class="field-row"><label>Compression driver <span class="tip" tabindex="0" data-tip="Illustrative typical values -- edit to your driver's datasheet.">i</span></label></div>
+        <select data-lib="cd"></select>
+      </div>
+      <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Exit &Oslash; mm <span class="tip" tabindex="0" data-tip="Throat diameter; the horn starts from a square of this size.">i</span></label></div><input type="number" data-k="cdExit" step="0.1"></div><div class="field"><div class="field-row"><label class="sm">Internal path mm <span class="tip" tabindex="0" data-tip="Diaphragm to exit, through the phase plug. Measure it or take it from the datasheet -- it counts toward the quarter-wave limit (a BMS 4550 is about 65 mm per the diyAudio thread).">i</span></label></div><input type="number" data-k="cdPath" step="1"></div><div class="field"><div class="field-row"><label class="sm">Min crossover Hz <span class="tip" tabindex="0" data-tip="Lowest crossover the CD's maker recommends.">i</span></label></div><input type="number" data-k="cdMinXo" step="10"></div><div class="field"><div class="field-row"><label class="sm">Resonance Hz</label></div><input type="number" data-k="cdFs" step="10"></div><div class="field"><div class="field-row"><label class="sm">Upper limit Hz</label></div><input type="number" data-k="cdTop" step="100"></div><div class="field"><div class="field-row"><label class="sm">Body &Oslash; mm</label></div><input type="number" data-k="cdBody" step="1"></div></div>
+      <label class="checkline"><input type="checkbox" data-k="coax"> Coaxial driver <span class="tip" tabindex="0" data-tip="Two diaphragms behind one exit: a large one for the upper mids and a small one for the treble. The values above are then the large one; these are the small one.">i</span></label>
+      <div data-cx>
+        <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Crossover Hz</label></div><input type="number" data-k="cxXo" step="100"></div><div class="field"><div class="field-row"><label class="sm">Internal path mm <span class="tip" tabindex="0" data-tip="Small diaphragm to exit. The difference to the large one is the delay it needs.">i</span></label></div><input type="number" data-k="cxPath" step="1"></div><div class="field"><div class="field-row"><label class="sm">Resonance Hz</label></div><input type="number" data-k="cxFs" step="50"></div><div class="field"><div class="field-row"><label class="sm">Upper limit Hz</label></div><input type="number" data-k="cxTop" step="100"></div></div>
+        <div class="field"><div class="field-row"><label>Slope between the two</label></div><div class="seg" data-k="cxType"><button data-v="LR2">LR2</button><button data-v="LR4">LR4</button><button data-v="LR6">LR6</button><button data-v="BW3">BW3</button></div></div>
+        <label class="checkline"><input type="checkbox" data-k="cxAlign"> Line the two up with a delay</label>
+      </div>
+      <div class="field"><div class="field-row"><label>Printed throat adapter <span class="hint">mm long, 0 = none</span> <span class="tip" tabindex="0" data-tip="Goes from the round exit of the driver to the rectangle of the horn, so the boards start further out. At least 20 mm, and it always ends before the first holes.">i</span></label></div><input type="number" data-k="thr" step="5"></div>
+      <div data-thr>
+        <div class="field"><div class="field-row"><label>Driver set back <span class="hint">mm behind the horn</span> <span class="tip" tabindex="0" data-tip="Moves the compression driver back from the start of the horn, on a longer adapter, to make room for the woofers. The longer way round is counted in every curve and in the reflection null.">i</span></label></div><input type="number" data-k="cdSet" step="1"></div>
+        <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Wall mm</label></div><input type="number" data-k="thrWall" step="0.5"></div><div class="field"><div class="field-row"><label class="sm">Bolt holes</label></div><input type="number" data-k="thrN" step="1"></div><div class="field"><div class="field-row"><label class="sm">Bolt circle &Oslash; mm</label></div><input type="number" data-k="thrBcd" step="0.5"></div><div class="field"><div class="field-row"><label class="sm">Hole &Oslash; mm</label></div><input type="number" data-k="thrHd" step="0.1"></div></div>
+        <div class="field"><button class="btn" id="meh-btn-thr" style="width:100%">Save adapter for printing (STL)</button></div>
+      </div>
+    </section>
+    <section class="grp" id="meh-sec-mid">
+      <h2><span class="dot"></span>Mids <span class="tip" tabindex="0" data-tip="Only used in 3-way. Mids enter closest to the throat -- they cover the highest cone band so their quarter-wave limit is the tightest.">i</span><span class="pop" tabindex="0"><span class="chip" id="meh-mid-chip"></span><span class="popbody" id="meh-mid-note"></span></span></h2>
+      <div class="field">
+        <div class="field-row"><label>Library <span class="tip" tabindex="0" data-tip="Illustrative typical values for the driver class -- not a specific product. Pick one, then edit the fields to match your datasheet.">i</span></label></div>
+        <select data-lib="mid"></select>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Number of drivers</label></div>
+        <div class="seg" data-k="midCount"><button data-v="2">2</button><button data-v="4">4</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Mounted on <span class="tip" tabindex="0" data-tip="Which horn walls carry the entry holes -- one driver per wall, so side walls or top + bottom = 2 drivers, all four = 4. Walls that flare with the wider coverage angle are wider at a given distance, so holes and frames fit more easily there.">i</span></label></div>
+        <div class="seg" data-k="midWalls"><button data-v="sides">Side walls</button><button data-v="tb">Top + bottom</button><button data-v="all">All four</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Driver / port position <span class="hint">mm from throat</span> <span class="tip" tabindex="0" data-tip="Slides the drivers and their entry ports along the walls. Measured on the horn axis from the compression-driver exit. The dot (and the front ring of each driver in the 3D view) goes green at the optimum, then yellow and red as the summed response gets worse or a rule check fails.">i</span></label><span class="readout mono" data-out="midZ">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="midZ" min="0" max="600" step="1"></div>
+        <div class="optline"><span class="optdot" id="meh-mid-optdot"></span><span id="meh-mid-opttext">&mdash;</span><button class="btn" data-snap="mid">Snap to optimum</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Port layout <span class="tip" tabindex="0" data-tip="Cluster: ports in a compact grid round the entry point (never overlapping). Row: a line of ports running toward the mouth, useful when the wall is too narrow near the throat.">i</span></label></div>
+        <div class="seg" data-k="midLayout"><button data-v="ring">Cluster</button><button data-v="row">Row along wall</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Port alignment <span class="tip" tabindex="0" data-tip="Centred: ports grouped on the wall's centreline. In corners: ports split into two columns, each pushed out until its outer edge sits 1 mm inside the horn's inside corner line. A trapezoid port's outer leg then runs exactly parallel to the corner.">i</span></label></div>
+        <div class="seg" data-k="midAlign"><button data-v="centre">Centred</button><button data-v="corners">In corners</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Port shape <span class="tip" tabindex="0" data-tip="Trapezoid: a tangential isosceles trapezoid -- its legs flare at the same rate as the wall edges, so the port follows the horn's own expansion (and hugs the corner exactly when aligned in corners). Round: plain drilled holes. Slot: rounded-rectangle slots running along the wall -- narrow across, so they fit close to the throat and can sit beside a driver (Danley's SH designs use slots to the side of the woofers). Tapered: frustum bored wide at the driver side, narrow at the horn face (Danley patent US8284976B2) -- less port mass for the same hole in the horn, and builders report lower distortion.">i</span></label></div>
+        <div class="seg" data-k="midPortShape"><button data-v="round">Round</button><button data-v="slot">Slot</button><button data-v="taper">Tapered</button><button data-v="trap">Trapezoid</button></div>
+      </div>
+      <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Length &divide; width (slot / trap.)</label></div><input type="number" data-k="midSlotAspect" step="0.1"></div><div class="field"><div class="field-row"><label class="sm">Taper (big &divide; small end)</label></div><input type="number" data-k="midTaper" step="0.05"></div><div class="field"><div class="field-row"><label class="sm">Driver offset mm <span class="tip" tabindex="0" data-tip="Slides the driver along the wall away from its ports, toward the mouth, while the ports (and so the acoustic entry point) stay put. Clears the compression driver and neighbouring drivers without moving the entry. Keep the ports under the cone -- the note warns when they aren't.">i</span></label></div><input type="number" data-k="midOff" step="1"></div></div>
+      <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Ports / driver <span class="tip" tabindex="0" data-tip="Number of holes per driver through the horn wall.">i</span></label></div><input type="number" data-k="midPorts" step="1"></div><div class="field"><div class="field-row"><label class="sm">Port &Oslash; / slot width mm</label></div><input type="number" data-k="midPortDia" step="0.5"></div><div class="field"><div class="field-row"><label class="sm">Port length mm <span class="tip" tabindex="0" data-tip="Usually the wall thickness at the hole. Danley's patent shortens ports (counterbore/taper) so fewer, smaller holes do the same job.">i</span></label></div><input type="number" data-k="midPortLen" step="0.5"></div><div class="field"><div class="field-row"><label class="sm">Front chamber cc <span class="tip" tabindex="0" data-tip="Air trapped between cone and wall: cone cavity plus gasket gap. Smaller raises the port/chamber resonance -- fill the cavity with a foam or wood plug to shrink it.">i</span></label></div><input type="number" data-k="midVfc" step="1"></div><div class="field"><div class="field-row"><label class="sm">Rear box L <span class="tip" tabindex="0" data-tip="Sealed (or vented) volume behind each driver.">i</span></label></div><input type="number" data-k="midVb" step="0.1"></div><div class="field"><div class="field-row"><label class="sm">Vent tune Hz <span class="tip" tabindex="0" data-tip="Only used when the rear box is vented.">i</span></label></div><input type="number" data-k="midFb" step="1"></div></div>
+      <div class="field">
+        <div class="field-row"><label>Rear box</label></div>
+        <div class="seg" data-k="midRear"><button data-v="sealed">Sealed</button><button data-v="vented">Vented</button></div>
+      </div>
+      <div data-midrp>
+        <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Rear ports / driver</label></div><input type="number" data-k="midRpN" step="1"></div><div class="field"><div class="field-row"><label class="sm">Width inside mm</label></div><input type="number" data-k="midRpW" step="1"></div><div class="field"><div class="field-row"><label class="sm">Height inside mm</label></div><input type="number" data-k="midRpH" step="1"></div><div class="field"><div class="field-row"><label class="sm">Width outside mm <span class="tip" tabindex="0" data-tip="For a port that widens or narrows along its length. 0 = the same as inside.">i</span></label></div><input type="number" data-k="midRpW2" step="1"></div><div class="field"><div class="field-row"><label class="sm">Height outside mm</label></div><input type="number" data-k="midRpH2" step="1"></div></div>
+      </div>
+      <div class="grid3"><div class="field"><div class="field-row"><label class="sm">S<sub>d</sub> cm&sup2;</label></div><input type="number" data-k="midSd" step="1"></div><div class="field"><div class="field-row"><label class="sm">F<sub>s</sub> Hz</label></div><input type="number" data-k="midFs" step="1"></div><div class="field"><div class="field-row"><label class="sm">Q<sub>ts</sub></label></div><input type="number" data-k="midQts" step="0.01"></div><div class="field"><div class="field-row"><label class="sm">V<sub>as</sub> L</label></div><input type="number" data-k="midVas" step="0.1"></div><div class="field"><div class="field-row"><label class="sm">Frame &Oslash; mm</label></div><input type="number" data-k="midFrame" step="1"></div><div class="field"><div class="field-row"><label class="sm">Depth mm <span class="tip" tabindex="0" data-tip="Overall mounting depth; about 60% of it is taken as the cone's acoustic-centre offset behind the wall.">i</span></label></div><input type="number" data-k="midDepth" step="1"></div></div>
+      <div class="field" style="margin-top:9px"><button class="btn" data-tune="mid" style="width:100%">Tune ports: chamber 2&times; band top, &le;5:1 compression</button></div>
+    </section>
+    <section class="grp" id="meh-sec-woof">
+      <h2><span class="dot"></span>Woofers <span class="tip" tabindex="0" data-tip="In 2-way these are the only cones, crossed straight to the CD.">i</span><span class="pop" tabindex="0"><span class="chip" id="meh-woof-chip"></span><span class="popbody" id="meh-woof-note"></span></span></h2>
+      <div class="field">
+        <div class="field-row"><label>Library <span class="tip" tabindex="0" data-tip="Illustrative typical values for the driver class -- not a specific product. Pick one, then edit the fields to match your datasheet.">i</span></label></div>
+        <select data-lib="woof"></select>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Number of drivers</label></div>
+        <div class="seg" data-k="woofCount"><button data-v="2">2</button><button data-v="4">4</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Mounted on <span class="tip" tabindex="0" data-tip="Which horn walls carry the entry holes -- one driver per wall, so side walls or top + bottom = 2 drivers, all four = 4. Walls that flare with the wider coverage angle are wider at a given distance, so holes and frames fit more easily there.">i</span></label></div>
+        <div class="seg" data-k="woofWalls"><button data-v="sides">Side walls</button><button data-v="tb">Top + bottom</button><button data-v="all">All four</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Driver / port position <span class="hint">mm from throat</span> <span class="tip" tabindex="0" data-tip="Slides the drivers and their entry ports along the walls. Measured on the horn axis from the compression-driver exit. The dot (and the front ring of each driver in the 3D view) goes green at the optimum, then yellow and red as the summed response gets worse or a rule check fails.">i</span></label><span class="readout mono" data-out="woofZ">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="woofZ" min="0" max="600" step="1"></div>
+        <div class="optline"><span class="optdot" id="meh-woof-optdot"></span><span id="meh-woof-opttext">&mdash;</span><button class="btn" data-snap="woof">Snap to optimum</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Port layout <span class="tip" tabindex="0" data-tip="Cluster: ports in a compact grid round the entry point (never overlapping). Row: a line of ports running toward the mouth, useful when the wall is too narrow near the throat.">i</span></label></div>
+        <div class="seg" data-k="woofLayout"><button data-v="ring">Cluster</button><button data-v="row">Row along wall</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Port alignment <span class="tip" tabindex="0" data-tip="Centred: ports grouped on the wall's centreline. In corners: ports split into two columns, each pushed out until its outer edge sits 1 mm inside the horn's inside corner line. A trapezoid port's outer leg then runs exactly parallel to the corner.">i</span></label></div>
+        <div class="seg" data-k="woofAlign"><button data-v="centre">Centred</button><button data-v="corners">In corners</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Port shape <span class="tip" tabindex="0" data-tip="Trapezoid: a tangential isosceles trapezoid -- its legs flare at the same rate as the wall edges, so the port follows the horn's own expansion (and hugs the corner exactly when aligned in corners). Round: plain drilled holes. Slot: rounded-rectangle slots running along the wall -- narrow across, so they fit close to the throat and can sit beside a driver (Danley's SH designs use slots to the side of the woofers). Tapered: frustum bored wide at the driver side, narrow at the horn face (Danley patent US8284976B2) -- less port mass for the same hole in the horn, and builders report lower distortion.">i</span></label></div>
+        <div class="seg" data-k="woofPortShape"><button data-v="round">Round</button><button data-v="slot">Slot</button><button data-v="taper">Tapered</button><button data-v="trap">Trapezoid</button></div>
+      </div>
+      <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Length &divide; width (slot / trap.)</label></div><input type="number" data-k="woofSlotAspect" step="0.1"></div><div class="field"><div class="field-row"><label class="sm">Taper (big &divide; small end)</label></div><input type="number" data-k="woofTaper" step="0.05"></div><div class="field"><div class="field-row"><label class="sm">Driver offset mm <span class="tip" tabindex="0" data-tip="Slides the driver along the wall away from its ports, toward the mouth, while the ports (and so the acoustic entry point) stay put. Clears the compression driver and neighbouring drivers without moving the entry. Keep the ports under the cone -- the note warns when they aren't.">i</span></label></div><input type="number" data-k="woofOff" step="1"></div></div>
+      <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Ports / driver <span class="tip" tabindex="0" data-tip="Number of holes per driver through the horn wall.">i</span></label></div><input type="number" data-k="woofPorts" step="1"></div><div class="field"><div class="field-row"><label class="sm">Port &Oslash; / slot width mm</label></div><input type="number" data-k="woofPortDia" step="0.5"></div><div class="field"><div class="field-row"><label class="sm">Port length mm <span class="tip" tabindex="0" data-tip="Usually the wall thickness at the hole. Danley's patent shortens ports (counterbore/taper) so fewer, smaller holes do the same job.">i</span></label></div><input type="number" data-k="woofPortLen" step="0.5"></div><div class="field"><div class="field-row"><label class="sm">Front chamber cc <span class="tip" tabindex="0" data-tip="Air trapped between cone and wall: cone cavity plus gasket gap. Smaller raises the port/chamber resonance -- fill the cavity with a foam or wood plug to shrink it.">i</span></label></div><input type="number" data-k="woofVfc" step="1"></div><div class="field"><div class="field-row"><label class="sm">Rear box L <span class="tip" tabindex="0" data-tip="Sealed (or vented) volume behind each driver.">i</span></label></div><input type="number" data-k="woofVb" step="0.1"></div><div class="field"><div class="field-row"><label class="sm">Vent tune Hz <span class="tip" tabindex="0" data-tip="Only used when the rear box is vented.">i</span></label></div><input type="number" data-k="woofFb" step="1"></div></div>
+      <div class="field">
+        <div class="field-row"><label>Rear box</label></div>
+        <div class="seg" data-k="woofRear"><button data-v="sealed">Sealed</button><button data-v="vented">Vented</button></div>
+      </div>
+      <div data-woofrp>
+        <div class="grid3"><div class="field"><div class="field-row"><label class="sm">Rear ports / driver</label></div><input type="number" data-k="woofRpN" step="1"></div><div class="field"><div class="field-row"><label class="sm">Width inside mm</label></div><input type="number" data-k="woofRpW" step="1"></div><div class="field"><div class="field-row"><label class="sm">Height inside mm</label></div><input type="number" data-k="woofRpH" step="1"></div><div class="field"><div class="field-row"><label class="sm">Width outside mm <span class="tip" tabindex="0" data-tip="For a port that widens or narrows along its length. 0 = the same as inside.">i</span></label></div><input type="number" data-k="woofRpW2" step="1"></div><div class="field"><div class="field-row"><label class="sm">Height outside mm</label></div><input type="number" data-k="woofRpH2" step="1"></div></div>
+      </div>
+      <div class="grid3"><div class="field"><div class="field-row"><label class="sm">S<sub>d</sub> cm&sup2;</label></div><input type="number" data-k="woofSd" step="1"></div><div class="field"><div class="field-row"><label class="sm">F<sub>s</sub> Hz</label></div><input type="number" data-k="woofFs" step="1"></div><div class="field"><div class="field-row"><label class="sm">Q<sub>ts</sub></label></div><input type="number" data-k="woofQts" step="0.01"></div><div class="field"><div class="field-row"><label class="sm">V<sub>as</sub> L</label></div><input type="number" data-k="woofVas" step="0.1"></div><div class="field"><div class="field-row"><label class="sm">Frame &Oslash; mm</label></div><input type="number" data-k="woofFrame" step="1"></div><div class="field"><div class="field-row"><label class="sm">Depth mm <span class="tip" tabindex="0" data-tip="Overall mounting depth; about 60% of it is taken as the cone's acoustic-centre offset behind the wall.">i</span></label></div><input type="number" data-k="woofDepth" step="1"></div></div>
+      <div class="field" style="margin-top:9px"><button class="btn" data-tune="woof" style="width:100%">Tune ports: chamber 2&times; band top, &le;5:1 compression</button></div>
+    </section>
+    <section class="grp" id="meh-sec-dsp">
+      <h2><span class="dot"></span>Crossover &amp; DSP<span class="pop" tabindex="0"><span class="chip" id="meh-dsp-chip"></span><span class="popbody" id="meh-dsp-note"></span></span></h2>
+      <div class="field">
+        <div class="field-row"><label>HF high-pass <span class="hint">Hz</span></label><span class="readout mono" data-out="hfHp">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="hfHp" min="300" max="5000" step="10"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>HF slope</label></div>
+        <div class="seg" data-k="hfHpType"><button data-v="LR6">LR6</button><button data-v="LR4">LR4</button><button data-v="BW3">BW3</button><button data-v="BW2">BW2</button><button data-v="LR2">LR2</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Low-pass below HF <span class="hint">Hz</span> <span class="tip" tabindex="0" data-tip="Low-pass on the band just below the CD (mids in 3-way, woofers in 2-way). It can differ from the HF high-pass, as in SynTripP (800 Hz / 950 Hz).">i</span></label><span class="readout mono" data-out="loLp">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="loLp" min="200" max="5000" step="10"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Low-pass slope</label></div>
+        <div class="seg" data-k="loLpType"><button data-v="LR6">LR6</button><button data-v="LR4">LR4</button><button data-v="BW3">BW3</button><button data-v="BW2">BW2</button><button data-v="LR2">LR2</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Woofer &harr; mid crossover <span class="hint">Hz</span></label><span class="readout mono" data-out="wmXo">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="wmXo" min="40" max="1200" step="5"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Woofer/mid slope</label></div>
+        <div class="seg" data-k="wmType"><button data-v="LR6">LR6</button><button data-v="LR4">LR4</button><button data-v="BW3">BW3</button><button data-v="BW2">BW2</button><button data-v="LR2">LR2</button></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Delay &amp; polarity <span class="tip" tabindex="0" data-tip="Auto searches &plusmn;2 ms per band for the flattest, most time-coherent sum across the crossover window, preferring small delays and the polarity the filter type expects. DSP delay aligns arrival time but cannot move a reflection null.">i</span></label></div>
+        <div class="seg" data-k="align"><button data-v="auto">Auto-align</button><button data-v="manual">Manual</button></div>
+      </div>
+      <div class="grid3"><div class="field"><div class="field-row"><label class="sm">HF delay ms</label></div><input type="number" data-k="dlyHf" step="0.01"></div><div class="field"><div class="field-row"><label class="sm">Mid delay ms</label></div><input type="number" data-k="dlyMid" step="0.01"></div><div class="field"><div class="field-row"><label class="sm">Woofer delay ms</label></div><input type="number" data-k="dlyWoof" step="0.01"></div></div>
+      <div class="grid3" style="margin-top:4px"><label class="checkline"><input type="checkbox" data-pol="polHf"> Invert HF</label><label class="checkline"><input type="checkbox" data-pol="polMid"> Invert mid</label><label class="checkline"><input type="checkbox" data-pol="polWoof"> Invert woof</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-k="autoPol"> Let auto-align try inverted polarity</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-k="massEq"> DSP EQ flattens horn mass roll-off</label> <span class="tip" tabindex="0" data-tip="Horn-loaded cones fall 6 dB/oct above about f = 2&times;Fs&divide;Qts (an approximation that assumes the horn load matches the driver's own damping). Ticked, the graph assumes you EQ that back flat; unticked, it shows the raw roll-off.">i</span></div>
+      <div class="field">
+        <div class="field-row"><label>Chamber damping <span class="tip" tabindex="0" data-tip="Foam or felt in the front chambers. Lowers the Q of each entry's port/chamber resonance, which both smooths that band's low-pass and shallows the notch it cuts into the bands passing by.">i</span></label></div>
+        <div class="seg" data-k="damping"><button data-v="none">None</button><button data-v="light">Light</button><button data-v="heavy">Heavy</button></div>
+      </div>
+    </section>
+    <section class="grp" id="meh-sec-cutlist">
+      <h2><span class="dot"></span>Cut list</h2>
+      <div class="cutwrap"><table class="cutlist" id="meh-cutlist-table"><thead>
+        <tr><th>Part</th><th>Qty</th><th>Throat / W</th><th>Mouth / W</th><th>Length</th><th>Thk</th></tr>
+      </thead><tbody></tbody></table></div>
+      <div class="note" id="meh-cut-note" style="margin-top:10px"></div>
+      <div class="btnrow"><button class="btn" id="meh-btn-copy">Copy</button><button class="btn primary" id="meh-btn-csv">CSV</button><button class="btn primary" id="meh-btn-dxf" title="Flat panel outlines with every port hole, 1:1 in mm, for CAD / CNC">DXF</button><button class="btn" data-ovl="cutlist" title="Open the cut list in a larger window">Expand</button><button class="btn" data-ovl="nest" title="Lay the panels out on sheets; weight, cost and printable build sheets">Sheets</button></div>
+    </section>
+    <section class="grp">
+      <h2><span class="dot"></span>Display</h2>
+      <div class="field"><label class="checkline"><input type="checkbox" id="meh-sect"> Section view <span class="tip" tabindex="0" data-tip="Cuts the horn down the middle">i</span></label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-app="grid"> Show floor grid</label></div>
+      <div class="field">
+        <div class="field-row"><label>Grid transparency</label><span class="readout mono" data-appout="gridOpacity">0.50</span></div>
+        <div class="slidewrap"><input type="range" data-app="gridOpacity" min="0.05" max="1" step="0.01" value="0.5"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Horn panel transparency</label><span class="readout mono" data-out="panelOpacity">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="panelOpacity" min="0.05" max="1" step="0.01"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Enclosure transparency</label><span class="readout mono" data-out="encOpacity">&mdash;</span></div>
+        <div class="slidewrap"><input type="range" data-k="encOpacity" min="0.02" max="1" step="0.01"></div>
+      </div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-k="showBox"> Show outer enclosure</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-k="showDrivers"> Show drivers</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-k="showBands"> Show individual bands on graph</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-k="showRaw"> Show sum with no DSP delay</label></div>
+      <div class="field"><label class="checkline"><input type="checkbox" data-k="showBeam"> Show coverage (H / V beamwidth)</label> <span class="tip" tabindex="0" data-tip="Dashed, read on the right in degrees">i</span></div>
+      <div class="field"><button class="btn mathsbtn" id="meh-btn-maths" style="width:100%">MEH maths</button></div>
+      <div class="field"><button class="btn mathsbtn" id="meh-btn-guide" style="width:100%">MEH guide</button></div>
+      <div class="field"><button class="btn mathsbtn" data-ovl="hornresp" style="width:100%" title="Values to type into Hornresp for the compression-driver horn">Hornresp Outputs</button></div>
+      <div class="field"><button class="btn" data-ovl="polar" style="width:100%" title="Off-axis level against frequency as a colour map">Polar map</button></div>
+    </section>
+  </div>
+
+  <div id="meh-main" class="mainpane">
+    <div id="meh-hud">
+      <div class="stat acc mid" id="meh-s-accbox"><div class="k">Accuracy</div><div class="v mono" id="meh-s-acc">&mdash;<span class="u">%</span></div></div>
+      <div class="stat"><div class="k">Coverage</div><div class="v mono" id="meh-s-cov">&mdash;</div></div>
+      <div class="stat"><div class="k">Mouth (W&times;H)</div><div class="v mono" id="meh-s-mouth">&mdash;</div></div>
+      <div class="stat"><div class="k">Pattern control H / V</div><div class="v mono" id="meh-s-pc">&mdash;</div></div>
+      <div class="stat"><div class="k">Crossover ripple</div><div class="v mono" id="meh-s-rip">&mdash;</div></div>
+    </div>
+    <div id="meh-viewport"></div>
+    <div id="meh-busy" hidden>Optimising driver and port positions&hellip;</div>
+    <div id="meh-viewctl">
+      <button class="iconbtn" id="meh-btn-section" hidden title="Cut the model down its centre line to see inside the horn">&#9681;&nbsp; Section view</button>
+      <button class="iconbtn" data-view="front">Front</button>
+      <button class="iconbtn" data-view="side">Side</button>
+      <button class="iconbtn" data-view="top">Top</button>
+      <button class="iconbtn" id="meh-btn-reset" title="Reset view" aria-label="Reset view">&#8635;</button>
+    </div>
+    <div id="meh-mathdrawer">
+      <div class="dh"><h3>Multi-entry horn maths</h3><button id="meh-mathdrawer-close" title="Close" aria-label="Close">&times;</button></div>
+      <div class="db" id="meh-mathdrawer-body"></div>
+    </div>
+    <div id="meh-guide">
+      <div class="dh"><h3>MEH guide</h3><button id="meh-guide-close" title="Close" aria-label="Close">&times;</button></div>
+      <div class="db guide">
+        <div class="mth"><h4>Ways</h4><p>A multi-entry horn has a whole number of ways: there is no 2.5 or 3.5-way (those add a bass-only woofer, which has no place on a horn). This tab models a 2-way (compression driver and cones) and a 3-way (compression driver, mids and woofers); 1, 4 and 5-way are listed but not modelled yet.</p></div>
+        <div class="mth"><h4>1. What a multi-entry horn is</h4>
+          <p>A multi-entry horn (Danley's Synergy / Unity horn) is one conical horn with a compression driver (CD) at its apex. Lower-frequency cones feed into the same horn through small holes (entries) in its walls, close to the apex. Each band enters close enough to the apex that, over its own frequency range, all the sources sum as <b>one point source</b>. The result is one coverage pattern across the whole range, all bands arriving together, and a single acoustic centre instead of separate drivers spaced across a baffle.</p>
+          <p>Everything in this tab works to keep that "single source" illusion intact: <b>entry distances</b>, <b>entry port/chamber tuning</b> and <b>DSP alignment</b>.</p></div>
+        <div class="mth"><h4>2. Coverage, mouth and pattern control</h4>
+          <p>The coverage angles set the wall angles, and the horn length then sets the mouth size. The horn holds its pattern down to about <span class="num">f = 25,300 &divide; (angle&deg; &times; mouth in metres)</span> (Keele; Danley's patent uses the same constant). Below that, the pattern widens and on-axis level drops. The graph includes that drop.</p>
+          <ul><li><b>Lower pattern control:</b> make the horn longer, which makes the mouth bigger.</li><li>Narrow angles need a bigger mouth to control the same frequency. Vertical is usually the narrow axis, so it controls higher.</li><li><b>Where to look:</b> the HUD "Pattern control H / V" readout and the Horn note. Tick <i>Show coverage</i> in Display to draw the H and V beamwidth against frequency on the graph.</li></ul></div>
+        <div class="mth"><h4>3. The quarter-wave rule and reflection nulls</h4>
+          <p>Sound leaving an entry also travels back up the horn, reflects off the CD diaphragm and returns. When that round trip is half a wavelength, the echo cancels the direct sound. That is a <b>reflection null</b> at <span class="num">f = c &divide; (4 &times; path)</span>, where path = CD internal path + the entry's distance from the throat.</p>
+          <ul><li>Keep each band's low-pass well under its null. The note shows a green tick at 1.2&times; or more.</li><li><b>Raising a null:</b> move the entry toward the throat, pick a CD with a shorter internal path, or lower that band's crossover.</li><li>DSP delay <b>cannot</b> move a null. It only aligns timing.</li><li><b>Where to look:</b> the red dashed markers on the graph.</li></ul></div>
+        <div class="mth"><h4>4. The area rule (Danley patent)</h4>
+          <p>At an entry, the horn's cross-section must be no bigger than a circle whose circumference is one wavelength at that band's top frequency: A &le; &lambda;&sup2; &divide; 4&pi;. It is the same idea as the quarter-wave rule, seen as area: the entry has to sit where the horn is still "small" compared with the wavelength.</p></div>
+        <div class="mth"><h4>5. Entry ports and front chambers</h4>
+          <p>Each cone fires into a small trapped volume (front chamber) that vents into the horn through the ports. That pairing is a resonator:</p>
+          <ul><li><b>For the cone's own band</b> it is a 2nd-order acoustic low-pass at f<sub>h</sub>. That is fine if f<sub>h</sub> is above the band's top frequency. Below it, it eats into the band.</li><li><b>For every band passing it</b> (for example HF travelling past the mid entries) it is a side-branch that cuts a notch near f<sub>h</sub>. Put the notch well above the crossover, where the CD is strong. Keep the total port area no bigger than the horn cross-section there, and damp it.</li><li><b>Good practice:</b> f<sub>h</sub> at 1.5&ndash;2.5&times; the band top. Keep the front chamber as small as you can: fill the cone cavity with a plug, use a thin gasket. Keep ports short: counterbore or taper them, as the patent recommends. Use a few small holes rather than one big one.</li><li><b>Tools:</b> <i>Tune ports</i> sets the port diameter for f<sub>h</sub> = 2&times; band top. <i>Chamber damping</i> models foam or felt in the chamber.</li></ul></div>
+        <div class="mth"><h4>5b. Port shapes, offsets and clearances</h4>
+          <ul><li><b>Slots</b> are narrow across the wall, so they fit near the throat where the walls are small. Danley's SH designs use rounded slots beside the woofers, with only the woofer's edge over the tap.</li><li><b>Tapered (frustum) ports</b> are bored wide at the driver and narrow at the horn face (Danley patent). Less port mass for the same hole in the horn, and builders report lower distortion from longer, flared taps.</li><li><b>Tangential trapezoid ports</b> have legs that flare at the same rate as the wall edges, so the port follows the horn's own expansion. <b>In corners</b> pushes the ports out to the horn's inside corners; a trapezoid's outer leg then runs exactly along the corner line.</li><li><b>Driver offset</b> slides the driver along the wall away from its ports, which stay put. That clears the compression driver and the neighbouring drivers without moving the acoustic entry. Keep the ports under the cone.</li><li><b>Compression ratio</b> (cone area &divide; port area): about 4:1 in Danley's SH-50. At 10:1 builders report audible strain. Auto keeps it at 5:1 or less.</li><li><b>Clearances:</b> every driver is checked against the compression driver body, its mounting plate and every other driver. A clash turns that band red.</li></ul></div>
+        <div class="mth"><h4>6. Choosing and placing drivers</h4>
+          <ul><li><b>Driver data:</b> open <i>Library</i> (under the app name, or in the app menu) to pick, import or add real drivers, then <i>Use</i> puts one in as the compression driver, mids or woofers.</li><li><b>Checks</b> (last in the pane) gathers every ✓ / ! / ✗ line from the Horn, Mids, Woofers and Alignment notes, with fixes: raise the HF high-pass to the compression driver's minimum, snap a band to its optimum, auto-align the delays, or let Auto place everything.</li><li><b>Mids:</b> small cones. The cone diameter should stay under about half a wavelength at the band top, or output from different parts of the cone cancels across the ports.</li><li><b>Horn-loaded cones</b> roll off above 2&times;F<sub>s</sub>&divide;Q<sub>ts</sub> (Keele). The note warns you, and "DSP EQ" assumes you correct it.</li><li><b>Walls:</b> the walls that flare with the wider angle are wider near the throat, so holes and frames fit there first. "Row along wall" helps on narrow walls.</li><li>If the frame is wider than the wall, you need a mounting block or chamber plate. The note gives the overhang.</li><li><b>Woofers</b> (3-way) go further out. Keep them within &lambda;/4 of the mid entries at the woofer/mid crossover (spacing check).</li></ul></div>
+        <div class="mth"><h4>7. Crossover, delay and polarity</h4>
+          <ul><li>The HF high-pass must be at or above the CD maker's minimum.</li><li>The low-pass below the HF band can differ from the HF high-pass (asymmetric crossovers, as in SynTripP: 800 / 950 Hz).</li><li><b>Auto-align</b> searches &plusmn;2 ms per band for the flattest sum. It prefers small delays and the polarity the filter type expects. LR2 sums flat inverted; BW2 sums inverted with a +3 dB bump at the crossover; LR4 and BW3 sum in phase.</li><li>Check <b>Crossover ripple</b>. Under 3 dB peak-to-peak is good. Tick "Show sum with no DSP delay" to see what the alignment is buying you.</li></ul></div>
+        <div class="mth"><h4>8. A design workflow</h4>
+          <p><b>Auto / Manual:</b> in Auto, pick a preset and 2-way / 3-way and the app places every driver, port and chamber for you. In Manual every control is shown; slide each <i>Driver / port position</i> and watch its dot (and the drivers' front rings in 3D) go green at the optimum, yellow and red away from it. <i>Snap to optimum</i> jumps straight there.</p>
+          <ol><li>Pick coverage and horn length for the pattern control you need.</li><li>Pick a CD. Note its minimum crossover and its internal path length.</li><li>Set the crossovers. Choose 2-way or 3-way.</li><li>Place the mids (or 2-way cones) as close to the throat as the port fit allows, until the null check turns green.</li><li>Press <i>Tune ports</i>, shrink the front chamber, add damping, and watch the ripple.</li><li>Place the woofers (3-way) and check the spacing and null ticks.</li><li>Auto-align, then aim for ripple under 3 dB.</li><li>Open the <i>Cut list</i> section for the wall trapezoids, bevels and hole positions.</li><li>Build it, <b>measure it</b>, and set the final delays and EQ from real measurements.</li></ol></div>
+        <div class="mth"><h4>8b. Saving, undo and CAD export</h4>
+          <ul><li><b>Undo / Redo</b> (buttons at the top of the left pane, or Ctrl+Z / Ctrl+Y): every settled change is one step, up to 100 back.</li><li>Your current design is kept in this browser, so reopening the app comes back to it. <b>Save</b> downloads it as a .json file; <b>Load</b> reads one back in (only known settings are accepted).</li><li><b>Section view</b> (top right of the 3D view) cuts the model down its centre line so you can see the throat, the ports and the front chambers from inside.</li><li><b>Cut list &rarr; DXF</b> (Cut list section in the left pane; <i>Expand</i> opens it in a large live window): every panel's flat outline at 1:1 in mm, with each port hole where it's cut on the inner face, a tapered port's big end on its own layer, and a cross + circle marking each driver's centre and frame. Layers: OUTLINE, PORTS, PORTS_OUTER, DRIVER, TEXT. Ready to open in Fusion 360 or your CAM package.</li></ul></div>
+        <div class="mth"><h4>8c. Second flare, coaxial driver, rear ports and throat adapter (v0.482)</h4>
+          <ul><li><b>Second flare</b> (Horn) opens the last part of the horn wider. The horn length stays the whole length, so the mouth gets bigger in the same depth. All holes stay before the break. Checks says when a driver runs into the wider boards. Its four boards are in the cut list, the DXF and the sheets. The horn boards are then mitred, so no edge needs more tilt than a saw has, and the wide boards end flush with the sides of the box. Checks says so if an edge is still steeper than 45&deg;. In 2D edit you can pull its angle and where it starts. Its effect on the beam needs a 2D or 3D solve.</li>
+          <li><b>Coaxial driver</b> (Horn, under the compression driver) is for a driver with two diaphragms behind one exit. Type the large one in the normal fields and the small one below. Checks gives the delay between them.</li>
+          <li><b>Rear ports</b> appear when a rear box is <b>Vented</b>. Give their number and opening, inside and outside, and the app works out the length and lists the boards. You choose where they go: they are not drawn.</li>
+          <li><b>Printed throat adapter</b> goes from the round exit to the rectangle of the horn, with the driver's bolt holes in its flange. The boards then start where it ends, and the mounting plate is no longer needed. <b>Driver set back</b> moves the driver further behind the horn on a longer adapter, for woofers that would hit it. Save it as an STL.</li></ul></div>
+        <div class="mth"><h4>9. Limits of this model</h4>
+          <p>A lumped, illustrative model: conical-horn plane-wave impedance, ideal filters, a fixed 0.75 reflection at the CD, and no enclosure diffraction, driver inductance or measured driver data. The Library holds typical values for each driver class, not datasheets. Use it to compare design choices and catch rule violations, then verify with measurements.</p></div>
+      </div>
+    </div>
+    <div id="meh-freqpanel">
+      <div class="fp-head">
+        <span class="fp-title">Approx. on-axis summed response</span>
+        <span class="fp-legend">
+          <span><i style="background:var(--accent)"></i>sum</span>
+          <span><i style="background:var(--copper)"></i>HF</span>
+          <span><i style="background:var(--mid-c)"></i>mids</span>
+          <span><i style="background:var(--good)"></i>woofers</span>
+          <span><i style="background:var(--danger)"></i>reflection nulls</span>
+        </span>
+      </div>
+      <svg id="meh-freq-svg" viewBox="0 0 640 150" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+
+</div>
+<div id="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="ovl-title">
+  <div class="ovl-back"></div>
+  <div class="ovl-win">
+    <div class="ovl-head"><h3 id="ovl-title"></h3><div id="ovl-tools"></div><button id="ovl-close" title="Close (Esc)" aria-label="Close">&times;</button></div>
+    <div class="ovl-body" id="ovl-body"></div>
+    <div class="gv-bar" id="gv-bar" aria-live="polite"></div>
+  </div>
+</div>
+</div>
+
+<script id="lsd-core">

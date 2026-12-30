@@ -1,0 +1,116 @@
+
+#tab-xo .g-schem.xb-ro .xb-tools, #tab-xo .g-schem.xb-ro .xb-snaps{display:none !important;} #tab-xo .g-schem.xb-ro .xb-art{pointer-events:none;}
+#tab-xo .g-schem.xb-on{display:block;padding:0;overflow:hidden;top:var(--xbtop,80px);}
+.xb{position:relative;width:100%;height:100%;min-height:200px;}
+.xb svg.xb-svg{position:absolute;left:0;top:36px;width:calc(100% - 84px);height:calc(100% - 66px);max-width:none;max-height:none;touch-action:none;cursor:default;}
+.xb-top,.xb-snaps{position:absolute;left:8px;right:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center;white-space:nowrap;}
+.xb-top{top:2px;} .xb-top > :first-child{margin-left:auto;} .xb-top > :last-child{margin-right:auto;} .xb-snaps{bottom:2px;}
+.xb-top .btn,.xb-snaps .btn{flex:none;font-size:11px;padding:4px 9px;}
+.xb-snaps .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);}
+.xb-snaps span{font-size:11px;color:var(--text-dim);} .xb-snaps > :first-child{margin-left:auto;} .xb-snaps > :last-child{margin-right:auto;}
+.xb-tools{position:absolute;right:8px;top:40px;bottom:34px;display:flex;flex-direction:column;gap:7px;overflow-y:auto;scrollbar-width:none;}
+.xb-grp{display:grid;grid-template-columns:repeat(2,34px);gap:4px;flex:none;}
+.xb-tools .xb-t{width:100%;height:30px;display:grid;place-items:center;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);cursor:pointer;font:600 12px "IBM Plex Mono",monospace;padding:0;}
+.xb-tools .xb-t[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+.xb-tools svg{width:18px;height:18px;max-width:none;max-height:none;fill:none;stroke:currentColor;stroke-width:1.6;}
+.xb-hint{margin-right:6px;}
+.xb-card{position:absolute;z-index:3;left:50%;bottom:34px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);border-radius:9px;padding:7px 8px;display:flex;gap:5px;align-items:center;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap;}
+.xb-card input{width:64px;} .xb-card select{font-size:11px;max-width:130px;} .xb-card small{color:var(--text-dim);} .xb-card{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 16px);} .xb-card .btn{font-size:11px;padding:3px 7px;}
+.xb-svg .w{stroke:var(--text-dim);stroke-width:1.6;fill:none;} .xb-svg .pt{stroke:var(--accent);stroke-width:1.8;fill:none;} .xb-svg .pt.r{stroke:var(--copper);}
+.xb-svg .sel .pt,.xb-svg .sel.pt{stroke:#ffd166;stroke-width:2.6;} .xb-svg .dot{fill:var(--text-dim);}
+.xb-svg text{fill:var(--text);font:600 10px "IBM Plex Mono",monospace;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;}
+.xb-svg text.val{fill:var(--text-dim);font-weight:400;} .xb-svg text.hd{font-size:12px;} .xb-svg text.bad{fill:#e0776c;}
+.xb-svg .plus{stroke:#e0776c;} .xb-svg .minus{stroke:#9aa3ad;} .xb-svg text.plus{fill:#e0776c;stroke:var(--bg);} .xb-svg text.minus{fill:#9aa3ad;stroke:var(--bg);}
+.xb-svg .drv{stroke:var(--text);stroke-width:1.6;fill:var(--panel);} .xb-svg .sel .drv{stroke:#ffd166;}
+.xb-svg .rub{stroke:#ffd166;stroke-dasharray:5 4;fill:none;stroke-width:1.5;} .xb-svg .snap{stroke:#ffd166;fill:none;stroke-width:1.5;}
+@media (max-width:900px){ #tab-xo .g-schem.xb-on{top:var(--xbtop,10px);} .xb-tools .xb-t{width:28px;height:25px;} .xb-grp{grid-template-columns:repeat(2,28px)!important;} }
+
+.sidepane .xo-con .xo-plist{border-top:1px solid var(--border);padding-top:8px;}
+.sidepane .xo-con .xo-plist > .field{margin-bottom:8px;}
+.sidepane .xo-con .xo-sub{margin-top:-4px;} .sidepane .xo-con .xo-sub label{color:var(--text-dim);} .sidepane .xo-con .xo-buy{color:var(--text-dim);font-size:12px;text-align:right;}
+.xb-grp h6{grid-column:1/-1;margin:0;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:center;color:var(--text-dim);}
+.xb-svg .xb-gd{fill:var(--text-dim);opacity:.45;} .xb-svg .xb-grid{pointer-events:none;}
+/* curve buttons: compact in the small panel and the full screen window */
+.gv-rail{gap:3px!important;width:84px!important;} .gv-rail button{padding:3px 7px!important;font-size:11px!important;}
+@media (max-width:700px){ .gv-rail{width:auto!important;} }
+.gv-cmp{font-size:11px;line-height:1.35;color:var(--text-dim);margin:2px 0 4px;}
+.gv-cmp b{color:var(--text);font-weight:600;}
+.gv-cmp-r{margin:1px 0;}
+.stat{min-width:min-content!important;} .stat .k,.stat .v{white-space:nowrap;}
+.xb-circ{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--panel-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none;}
+.xb-circ[hidden]{display:none;} .xb-circ svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.xb-circ:hover{border-color:var(--accent);} .xb-circ:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.p2d-solo .fp-legend{visibility:hidden;}
+/* v0.413: compact curve buttons on a computer (phones keep the taller buttons), trust label, register, smoothing, auto-optimise */
+@media (min-width:701px){
+  html body #ovl-body .gv-rail.gv-rail{width:max-content!important;gap:1px!important;padding:2px!important;}
+  html body #ovl-body .gv-rail button{flex:none!important;width:auto!important;min-height:0!important;max-height:none!important;height:16px!important;padding:0 4px!important;font-size:10px!important;line-height:14px!important;border-radius:4px!important;white-space:nowrap!important;}
+}
+.gv-trust{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 9px;border-radius:999px;border:1px solid #e8a23a;background:transparent;color:#e8a23a;font:600 11px/1.4 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;vertical-align:middle;}
+.gv-trust.none{border-color:var(--border);color:var(--text-dim);}
+.gv-trust:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#gv-reg{position:fixed;z-index:10050;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;box-shadow:0 8px 28px #0008;max-height:70vh;overflow:auto;}
+#gv-reg[hidden]{display:none;}
+#gv-reg b{display:block;margin-top:8px;font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;}
+#gv-reg .gr-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;}
+#gv-reg .gr-x{border:0;background:none;color:var(--text-dim);font-size:15px;cursor:pointer;padding:4px 6px;}
+#gv-reg .bad{color:#e0605a;} #gv-reg .dim{color:var(--text-dim);}
+@media (max-width:700px){ #gv-reg{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;border-radius:14px 14px 0 0;padding:14px 16px 20px;font-size:13px;max-height:60vh;} }
+.gv-sm{margin-top:auto;display:flex;flex-direction:column;gap:1px;font-size:10px;font-weight:600;color:var(--text-dim);}
+.gv-sm select{font:600 10px/14px inherit;font-family:inherit;height:18px;padding:0 2px;border:1px solid var(--border);border-radius:4px;background:var(--panel-2);color:var(--text);max-width:100%;}
+@media (max-width:700px){ .gv-sm{margin-top:0;flex-direction:row;align-items:center;gap:6px;font-size:11.5px;} .gv-sm select{height:30px;font-size:12px;padding:0 6px;} }
+/* short or narrow screens: every tool stays in view; the group names give way first */
+@media (max-width:900px), (max-height:800px){ .xb-grp h6{display:none;} .xb-tools{gap:6px!important;bottom:26px!important;top:38px!important;} .xb-grp{grid-template-columns:repeat(2,28px)!important;gap:3px;} .xb-tools .xb-t{width:28px!important;height:24px!important;} }
+/* v0.411: every board button lives in the tools on the right */
+.xb svg.xb-svg{top:4px!important;height:calc(100% - 34px)!important;width:calc(100% - var(--xbtw,84px))!important;}
+.xb-tools{top:4px!important;bottom:26px!important;}
+.xb-tools.wide{display:grid;grid-template-columns:repeat(2,auto);align-content:start;column-gap:10px;}
+.xb-tools .xb-a{font:600 10px/1 inherit;font-family:inherit;}
+.xb-tools .xb-a:disabled{opacity:.4;cursor:default;}
+.xb-tools .xb-a[data-xa="reset"]{grid-column:1/-1;}
+/* the graph's hide arrow stays at the right end when the graph is folded too */
+body.fp-min .fp-head .fp-toggle{margin-left:auto!important;}
+body.fp-min .fp-head{width:100%;}
+/* phones: one narrow strip of pairs, the groups still in order */
+.xb-tools.flat{display:grid;grid-template-columns:repeat(2,26px);align-content:start;gap:3px;}
+.xb-tools.flat .xb-grp{display:contents;}
+.xb-tools.flat h6{display:none;}
+.xb-tools.flat .xb-t{width:26px;height:26px;min-width:0;min-height:0;padding:0;}
+.xb-tools.flat .xb-a[data-xa="reset"]{grid-column:auto;font-size:8.5px;}
+.xb-tools.flat.three{grid-template-columns:repeat(3,24px);gap:2px;}
+.xb-tools.flat.three .xb-t{width:24px;height:24px;}
+/* v0.450 the part editor opens on the part: it takes the place of the value it changes */
+.xb .xb-card{left:0;top:0;bottom:auto;transform:none;display:grid;grid-template-columns:auto;gap:6px;justify-items:start;width:max-content;max-width:236px;padding:7px 8px;border-radius:10px;white-space:nowrap;}
+.xb-card .xb-l{display:flex;align-items:center;gap:6px;width:100%;}
+.xb-card .xb-l b{font:600 12px "IBM Plex Mono",monospace;min-width:20px;}
+.xb-card .xb-l input[data-xv]{width:74px;font-size:14px;font-weight:600;padding:5px 7px;border-color:#ffd166;}
+.xb-card .xb-l input[data-xcr]{width:58px;}
+.xb-card .xb-l select{flex:1;min-width:0;max-width:120px;}
+.xb-card .xb-l small{white-space:normal;line-height:1.25;}
+.xb-card .xb-l .btn{flex:none;padding:4px 9px;}
+.xb-card .xb-l .xb-circ{width:24px;height:24px;}
+.xb-card .xb-l .xb-circ[data-xu]{margin-left:auto;}
+.xb-card.dr{max-width:280px;} .xb-card.dr .xb-l{gap:5px;} .xb-card.dr .btn{flex:1 1 auto;text-align:center;} .xb-card .btn.on{border-color:var(--accent);color:var(--accent);} .xb-card .btn.off{opacity:.45;} .xb-card.dr .xb-l input{width:62px;} .xb-card.dr .xb-l select{flex:0 1 auto;} .xb-why{white-space:normal;color:var(--copper);font-size:11px;max-width:262px;} .xb-why[hidden]{display:none!important;} .xb-card.dr small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;}
+.xb-svg g[data-pi], .xb-svg .xb-drv, .xb-svg .xb-dn{cursor:pointer;} .xb-svg .xb-dn:hover text{fill:var(--accent);} .xb-svg .xb-drv:hover .drv{stroke:var(--accent);} .xb-svg g[data-pi]:hover text{fill:var(--accent);}
+.xb-svg .offp .gone{opacity:.38;} .xb-svg .offp .pt{stroke:var(--text-dim);} .xb-svg .offp text{fill:var(--text-dim);} .xb-svg .gap{stroke:var(--bg);stroke-width:5;} .xb-svg .offp.sel .byp{stroke:#ffd166;} .xo-off{opacity:.55;} .xb-card.of .xb-l .btn{flex:1;}
+.xb-svg g.ed text.val, .xb-svg g.ed.ver text{visibility:hidden;}
+@media (pointer:coarse){.xb-card .xb-l input,.xb-card .xb-l select{font-size:16px!important;}.xb-card .xb-l .btn{padding:7px 10px;}}
+/* v0.450 one tool bar for every drawing board: it sits on any of the four edges, in one line where that fits */
+.tbar{position:absolute!important;z-index:2;display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:var(--tg,8px)!important;overflow:visible!important;padding:0!important;box-sizing:border-box;pointer-events:none;max-height:none!important;}
+.tbar.h{flex-direction:row;} .tbar.v{flex-direction:column;} .tbar.v.two{justify-content:flex-start;}
+.tbar .tb-g{pointer-events:auto;display:grid!important;gap:0!important;padding:0!important;border:0!important;background:none!important;grid-template-columns:none!important;grid-auto-columns:auto;justify-items:stretch;} .tbar.h .tb-g{grid-auto-flow:column;} .tbar.v .tb-g{grid-auto-flow:row;}
+.tbar h6{display:none!important;margin:0;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:center;color:var(--text-dim);white-space:nowrap;width:0;min-width:100%;}
+.tbar.heads h6{display:block!important;padding-bottom:2px;} .tbar.h h6{grid-row:1;grid-column:1/-1;}
+.tbar .tb-b{width:var(--tw,34px)!important;height:var(--th,30px)!important;min-height:0!important;border-radius:0!important;margin:0!important;position:relative;font-size:11px;padding:0!important;display:grid!important;place-items:center;}
+.tbar.h .tb-b{grid-row:2;margin-left:-1px!important;} .tbar.v .tb-b{margin-top:-1px!important;}
+.tbar.h h6 + .tb-b{border-radius:8px 0 0 8px!important;margin-left:0!important;} .tbar.h .tb-b:last-child{border-radius:0 8px 8px 0!important;}
+.tbar.v h6 + .tb-b{border-radius:8px 8px 0 0!important;margin-top:0!important;} .tbar.v .tb-b:last-child{border-radius:0 0 8px 8px!important;}
+.tbar .tb-x{font-size:10px!important;} .tbar.h .tb-x{width:calc(var(--tw,34px)*1.35)!important;} .tbar.v .tb-x{width:var(--tw,34px)!important;}
+.tbar .tb-b:hover,.tbar .tb-b[aria-pressed="true"]{z-index:1;border-color:var(--accent);}
+.tbar i{flex-basis:100%;width:0;height:0;} .tbar:not(.two) i{display:none;}
+.tbar .tb-grip{pointer-events:auto;border:0;background:none;color:var(--text-dim);cursor:grab;touch-action:none;display:grid;place-items:center;border-radius:6px;padding:0;} .tbar.h .tb-grip{width:16px;height:30px;align-self:flex-end;} .tbar.v .tb-grip{width:34px;height:14px;} .tbar.v .tb-grip svg{transform:rotate(90deg);}
+.tbar .tb-grip:hover{color:var(--accent);} .tbar .tb-grip svg{width:12px!important;height:16px!important;fill:currentColor!important;stroke:none!important;}
+.tb-drop{position:absolute;z-index:9;background:var(--accent);opacity:.35;border-radius:8px;pointer-events:none;transition:all .12s;}
+.tbar.drag{opacity:.55;}
+@media (pointer:coarse){.tbar.h .tb-grip{width:24px;} .tbar.v .tb-grip{height:22px;}}
+.xb svg.xb-svg{top:var(--xt,4px)!important;left:var(--xl,0px)!important;width:calc(100% - var(--xl,0px) - var(--xr,0px))!important;height:calc(100% - var(--xt,4px) - var(--xb,26px))!important;}

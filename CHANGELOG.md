@@ -2,6 +2,133 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.536 — 2026-12-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: ports have their own rows in the Type menu, under the drivers and in the same style: add a port, copy it, remove it, change its type and position, and open it for every setting. They are the same ports as in the Enclosure menu. The rows are hidden when the speaker has no port.
+- Speaker type is now the first row of the Type menu, with Build from under it.
+- The Enclosure menu has a new standard order: driver positions, driver chambers and bracing come before the port and the lining. An order you have set yourself stays.
+- When the graph is minimised at the right, the Graphs button is the label of the bar and its text runs down it.
+- Cut list: the panels of a rounded box have their true lengths, and the front board of a box with a full-width slot port is listed at its finished height, above the slot. The 3D model and the sheets show the same boards.
+- The graph on the right no longer collapses to a thin strip that cannot be dragged. It happened when the graph was minimised in another window or on another device; minimising now belongs to the window it was done in.
+- 2D edit has room to draw in a small window: the panel steps aside, and its button opens it again.
+- Room: the Size row follows the length and the width.
+- Drop-down lists inside open menu rows show one arrow, not two.
+
+## v0.535 — 2026-12-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The Type menu is one row for each choice: Build from, Speaker type, Bands, Shape and Speaker location, then the drivers. A row with one choice drops down where it is; a + opens a row with more settings.
+- Sealed box and Ported box are two speaker types, and the switch between them is gone. Speaker type is in charge on Free shape too: a Free shape says which type it is, and types that can only be built from sheets are faded there.
+- Speaker location was Where it stands. In room is the starting place of every design, saved ones too: speakers out from the walls, in an equal-sided triangle with the listener. New: Outdoors, open ground with no walls, ceiling or room gain. A speaker moved by hand in the Room step makes it Custom.
+- Enclosure is about the box and how it works; Material, Printing and Cut-outs sit below it under Making it. One box or a box for each woofer is under Driver chambers.
+- New shapes. Sheets: Tapered tower, Cut corners, Stepped front and Hexagon, with boards, cut list, DXF and the solves. Free shape: Hourglass. Sphere, Egg, Teardrop and Capsule now carry every driver on the front, and get bigger for it; one that is too small says so and offers a size that works. A curved Free shape saved with two or more drivers opens with all of them.
+- The order you give the menus is one order for every speaker type, and it stays when the app opens again.
+- One Graphs button holds the graphs on every screen. Settings, Graph, Expanded graph buttons brings the row back, not on a phone. On a PC one View button holds the views.
+- Room: the speakers and the seat stay inside the room, and the sliders stop at its walls.
+- See print splits is in Settings, 3D print, and starts off. The height of a single driver on a flat Free shape is under Driver positions.
+
+## v0.534 — 2026-12-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta, on a phone: one Graph button opens a tick list of the graphs, the middle of the bar is the drag handle, and one View button holds the views. Held sideways, the graph is always beside the model.
+- Home, first in the views: the speaker from the front right, without perspective. It replaces Reset view.
+- 3D edit and 2D edit are always written out. Undo and Redo are smaller.
+- The readouts on the model are much smaller. Tap one for the rest.
+- When the box volume is far off for the woofer, a readout shows the best volume. Tap it to set the box.
+- After Optimise, Reset shape puts proportions you changed by hand back.
+- The crossover now counts the woofer at its true 2.83 V level, 1 dB louder than before, the same as Compare and the sealed box.
+- Designs with automatic fitting on are fitted again once as they open, so tweeter cuts can drop by up to 1.5 dB. With it off, a saved design keeps its own cuts and parts.
+
+## v0.533 — 2026-12-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: every closed section shows how it is set. Sliders fit on one line. Explanations are a few words, behind the i.
+- The LSD menu holds New, Save, Load and Library. In the Library, share a system with a code and open one with a double tap.
+- A tool strip stands beside the model, with Undo and Redo on top and the six views above the model.
+- 3D edit: press a driver or port and only its arrows show. Ports move on every wall. Parts on one wall no longer overlap, and a red X shows what is in the way.
+- The model shows width, height and depth. Press a part for its own sizes, or turn on Show all sizes.
+- Level replaces Sens: how loud the finished speaker plays at 2.83 V and 1 m, with box, baffle and crossover counted. Tap it for the figure at 1 W.
+- Settings, Colours: nine colours, with a set for dark and one for light. Settings, Data bubbles: choose what shows on the model and the graph.
+- Graphs: the response graph scrolls with the others. Settings, Graph can keep it at the top. On a phone, the curve buttons are lower, no graph is squashed, and the full screen graph fills the screen.
+- Panel flex: the tone, the scale and the level stand in a small bubble on the model.
+- Touch: tap a readout to see what it is, or hold a button to see its name.
+
+## v0.532 — 2026-12-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta: the settings slide out of the main menu. Menu, panel, model and graph stand next to each other, and the model makes room. Press the lit step to close its panel.
+- The graph starts on the right, except on a phone held upright. If you had put it at the bottom, it stays there. A new button on the bar of the graph moves it.
+- Settings, Graph: Keep graph on the right. On, the graph never moves by itself. Off, it goes below while a panel is open if the model has too little room. The old Swap Graph / Settings switch is gone.
+- The graph has one slim bar: grid, place, expand and fold. The curve buttons are in rows above the plot, and the key lies inside it at the lower right.
+- Graphs are drawn at their real size, so the axis numbers are larger, and numbers and names no longer run into each other.
+- Phones: upright, the panel comes up from the menu and the curve buttons take two rows. On its side, the graph stands beside the model.
+
+## v0.531 — 2026-12-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The main menu is slimmer and stands on the left on every screen except a phone held upright, where it stays along the bottom.
+- Solve and Optimise are at the right of the top bar, on the same line as the name, with the kind of box written beside it. Only an upright phone or a very narrow window has a second line.
+- New button for the light or dark theme at the far right of the top bar. The Library button is now a book.
+- Room uses the Solve button in the top bar too, with 1D and 3D, a percentage, Cancel and the reason if it fails. The Bass solver setting in the Room menu is gone.
+- Easier to read in both themes: stronger dim text, outlines and graph lines, and no outline around the sections of the menu.
+- The word on the button is Solve, no longer in capitals.
+- Fixed: with the Off-axis graph open, a solve in 3D and then a tap on Crossover could leave the front solve at Front… for good.
+- Cancel and Esc now always free the screen, also when a solve has stalled. A front solve that breaks says why.
+
+## v0.530 — 2026-12-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. When a graph you open needs 2D or 3D, the Solve button says so, such as Solve 3D. One press goes to that mode and solves. Opening a graph never changes the mode.
+- The whole app is in one mode: the box, the Crossover and the graphs always show the same 1D, 2D or 3D, and you can set it on the Crossover too.
+- Solve only works out what is missing or has changed. Pressed on the Crossover it solves the box and then the front, and you stay on the Crossover.
+- Solved results are kept when you go to 1D or to the other solver and back, and after an Undo.
+- After a change, the solved curves and maps that depend on it stay, faded and marked Out of date. Settings that only change what is shown, such as the kind of graph, no longer throw a solve away.
+- Fixed: a solved sealed, ported or open baffle design still counted as solved after a change to the size, number or place of the tweeter that changed the box.
+- Fixed on phones: after a pull on a box size arrow or a driver in 3D edit, the model stayed grabbed and the next swipe changed the design. A pull now also follows the finger all the way.
+- Fixed on small phones held sideways: curve keys hidden beside the 2D edit board.
+
+## v0.529 — 2026-12-30
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Turning and zooming the 3D view is smoother, most of all on phones and with the sizes shown. Long sums that start by themselves wait until you stop.
+- New in Settings, General: 3D graphics, with Low, Medium, High and Auto. Auto is sharp at rest and a little softer while you turn, and goes lower on a slow device. It changes the picture only, never the results.
+- Pulling a handle redraws the model faster, most of all with a horn or waveguide.
+- A size label over the model no longer stops your finger when you turn it, unless you can type in it.
+- Fixed: on a low or small box the terminal cup could hang over the edge of the back panel.
+- Fixed: a lining thicker than the box is deep gave a cut list row with a negative size.
+- Fixed: Cancel while Optimise was solving kept the new sizes and said Optimised. The design now goes back to what it was.
+- Fixed: on a phone on its side, the buttons of the graph did not answer while 2D edit was open.
+
+## v0.528 — 2026-12-29
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. The app opens faster and always in 1D. The loading screen stays until the menus answer, so the first press on Type works at once.
+- Going between steps is faster: a step where nothing has changed is not worked out again. Optimise is faster too, with the same results.
+- While a solve or an Optimise you started runs, the page is covered, with a circle that shows how far it is, and Cancel. Where the share done is not known the circle just turns.
+- 2D edit no longer hides the graph, on a phone as well, so you see the curves change while you pull. On a phone on its side they sit next to each other. The Full size button is gone: fold the graph away for more room.
+- 2D edit moves things by 1 mm.
+- Fixed: the 3D view was not framed again when a box grew a lot while its port did not fit yet.
+
+## v0.527 — 2026-12-26
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. Fixed: when the app opened on the Crossover, its curve was drawn without the box until something was changed. It was off by several dB in the bass, and more on a transmission line. The parts and the saved design were right. The box is now in it from the start.
+- Fixed: an open baffle with automatic fitting off said its crossover was not solved after a restart.
+- Fixed: with no driver picked, a restart put a woofer into a folded horn, a tapped horn or a bandpass box, and its size changed.
+- Fixed: the 3D view of a bandpass box stayed grey after a box that could not be built was put right.
+- 3D edit: the readouts keep off the arrows more strictly. Small text repairs on narrow phones.
+
 ## v0.526 — 2026-12-26
 
 Requested by Dean Hawes · built by Claude (Anthropic)

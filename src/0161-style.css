@@ -1,0 +1,4 @@
+
+body.run-top .sidepane .optbox > .optbtn, body.run-top .sidepane .optbox #p2d-box > .p2d-bar{display:none!important;}
+body.run-top .sidepane .optbox{padding-top:0;padding-bottom:6px;border-top:0;box-shadow:none;}
+body.run-top .sidepane .optbox #p2d-box{margin-bottom:0!important;}

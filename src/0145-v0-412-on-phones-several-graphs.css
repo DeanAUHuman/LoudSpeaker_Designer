@@ -1,0 +1,19 @@
+
+.gv-full{display:flex;gap:10px;height:100%;min-height:340px;}
+.gv-rail{display:flex;flex-direction:column;gap:5px;flex:none;width:96px;}
+.gv-rail button{font:600 11.5px/1.2 inherit;font-family:inherit;text-align:left;color:var(--text-dim);background:transparent;border:1px solid var(--border);border-radius:7px;padding:8px 7px;cursor:pointer;white-space:nowrap;}
+.gv-rail button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.gv-stack{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto;}
+.gv-block{flex:1 0 auto;display:flex;flex-direction:column;gap:5px;min-height:300px;}
+.gv-stack.multi .gv-block{min-height:250px;}
+.gv-stack.multi .gv-svg{touch-action:pan-y;min-height:170px;}
+.gv-block h4{margin:0;font-size:12.5px;color:var(--text);} .gv-block h4 em{font-style:normal;font-weight:400;color:var(--copper);}
+.gv-block .gv-svg{flex:1 1 0;height:0;min-height:200px;}
+.gv-stack .gv-hint{font-size:12px;flex:none;}
+@media (max-width:700px){ .gv-full{flex-direction:column;} .gv-rail{flex-direction:row;flex-wrap:wrap;width:auto;} }
+/* v0.412: on phones several graphs scroll with the window itself (one scroller, not a box inside a box); the curve buttons stay at the top */
+@media (max-width:700px){
+  .gv-full.multi{height:auto;min-height:0;}
+  .gv-full.multi .gv-stack{flex:none;overflow:visible;}
+  .gv-full.multi .gv-rail{position:sticky;top:-16px;z-index:3;background:var(--panel);padding:16px 0 6px;margin:-16px 0 -6px;}
+}

@@ -1,0 +1,13 @@
+
+/* v0.523 midrange and tweeter on top of a folded horn, a tapped horn or a bandpass box: each in its own small box, or with a horn or waveguide of its own, as on the other types */
+(() => {
+  const M = lsdMouth, live = id => id === FLOW.spk && flowHasXo();
+  FLOW_LOW.forEach(id => { const g = GT[id], dr = g.draw, cu = g.cut, st = g.stats, no = g.notes;
+    g.draw = function (G, d, s) { dr.call(this, G, d, s); try { if (d && d.ok && live(id)) M.headsDraw(G, id, d); } catch (e) { lsdLog('boxes on top', e, true); } };
+    g.cut = function (d, s) { const r = cu.call(this, d, s); return d && d.ok && live(id) ? r.concat(M.headRows(id)) : r; };
+    g.stats = function (d, s) { const r = st.call(this, d, s); if (!live(id) || !d.G) return r; const h = M.heads(), top = h.reduce((a, q) => Math.max(a, q.y0 + q.H), 0); if (!top) return r; return r.map(q => /^External/.test(q[0]) ? [q[0], `${gFix(Math.max(d.G.W || d.box.W, ...h.map(x => x.W)), 0)}×${gFix(Math.max(d.G.D, ...h.map(x => x.D0)), 0)}×${gFix(d.G.H + top, 0)}`, 'mm, with the boxes on top'] : q); };
+    g.notes = function (d, s) { const n = no.call(this, d, s); if (!live(id) || !d.B) return n; const x = GT.xo.s, w = x.ways, k = w === 4 ? 'f3' : w === 3 ? 'f2' : 'f1', f = +x[k], fu = Math.min(d.B.fu, id === 'bp' ? 1e9 : d.B.fp * 2.1 || 1e9); if (fu > 0 && f > fu * 1.15) { const to = Math.round(fu / 5) * 5; n.push(['warn', `The first crossover is at ${gFix(f, 0)} Hz, but this ${id === 'bp' ? 'box' : 'horn'} only plays up to about ${gFix(fu, 0)} Hz. The driver above it must reach down that far.`, [`Set it to ${to} Hz`, () => { lsdStep('low:f'); GT.xo.s[k] = to; GT.xo.s.fitSig = ''; gChanged(GT.xo); }, { nav: true }]]); } return n.filter(q => !/as a subwoofer below|Put a low-pass filter near/.test(q[1])); };
+  });
+  const G = `<h4>Midrange and tweeter on top (v0.523)</h4><p>Choose <b>2-way</b> to <b>4-way</b> under Bands. The bass stays in this box, and each other driver stands on top in a small closed box of its own, just large enough for it, with a horn or waveguide in front if you add one under <b>Front</b>. They are in the crossover, the model, the cut list and the sheets. A closed-back tweeter gets no air space: its box only holds it.</p>`;
+  FLOW_LOW.forEach(id => docWrap(id, () => `<div class="mth"><h4>In the crossover (v0.523)</h4><div class="formula">T(f) = P(f)/(jωρ/2π · U<sub>cone</sub>)</div><p>P is what the ${id === 'bp' ? 'ports send' : 'mouth sends'} out, in level and phase, and U<sub>cone</sub> the volume velocity of the cone. The crossover works with that sound and with the impedance of the cone in this box. No baffle step is counted for the bass, because the box stands on the floor.</p></div>`, G));
+})();

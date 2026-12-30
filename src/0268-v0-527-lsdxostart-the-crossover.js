@@ -1,0 +1,5 @@
+
+/* v0.527 lsdXoStart: the Crossover the app opens on is worked out again once the box is loaded, and again if the box's load still changes in the first seconds. It only draws; nothing is fitted or saved here */
+document.head.insertAdjacentHTML('beforeend', '<style>.g-fp .fp-head .fp-legend{padding-right:4px;}@media(max-width:345px){.sidepane section.grp > h2 > .h2-sum, .sidepane section.grp > h2 > .h2-drv{padding:0 3px!important;}}</style>');
+(() => { const S = window.lsdXoStart = { n: 0, look: () => { const X = typeof GT !== 'undefined' && GT.xo; if (!X || !X.d || window.appTab !== 'xo' || !window.lsdSys) return false; const g = lsdSys.sig(X.s); if (g === S.sig) return false; S.sig = g; S.n++; gRefresh(X); return true; } }; let t0 = 0;
+  const h = setInterval(() => { if (!window.lsdBooted) return; t0 = t0 || Date.now(); if (Date.now() - t0 > 15000 || window.appTab !== 'xo') { clearInterval(h); return; } if (typeof tRunning !== 'undefined' && tRunning) return; try { S.look(); } catch (e) { lsdLog('crossover at the start', e); } }, 400); })();

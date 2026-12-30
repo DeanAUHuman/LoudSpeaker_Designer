@@ -1,0 +1,11 @@
+
+.dsp-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:0 0 10px;} .dsp-top label,.dsp-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--text-dim);min-width:0;} .dsp-top .checkline{flex-direction:row;align-items:center;}
+.dsp-top select,.dsp-top input[type=number],.dsp-card select,.dsp-card input[type=number]{min-height:32px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:3px 6px;font:inherit;font-size:13px;max-width:100%;}
+.dsp-top input[type=number]{width:84px;} .dsp-top select{max-width:min(100%,300px);}
+.dsp-card .dsp-row{display:grid;grid-template-columns:minmax(84px,1.2fr) repeat(3,minmax(0,1fr)) 28px;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--border);font-size:12.5px;} .dsp-card .dsp-row input,.dsp-card .dsp-row select{width:100%;min-width:0;} .dsp-card .dsp-row>b{font-weight:600;} .dsp-card .dsp-row .btn{padding:0;width:28px;min-height:28px;}
+.dsp-card .dsp-hd{font-size:11px;color:var(--text-dim);border-top:0;} .dsp-num{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 8px;} .dsp-num input{width:82px;} .dsp-card h4 i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle;} .dsp-card h4 span{font-weight:400;font-size:12px;color:var(--text-dim);}
+.dsp-g{width:100%;height:auto;display:block;} .dsp-key{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--text-dim);margin:2px 0 0;} .dsp-key i{display:inline-block;width:12px;height:3px;margin:0 5px 3px 0;}
+.dsp-save .lf-row{flex-wrap:wrap;margin:8px 0;} .dsp-bad{color:var(--danger);font-size:13px;margin:6px 0;} .dsp-steps{margin:6px 0 0;padding-left:20px;font-size:13px;} .dsp-steps li{margin:4px 0;}
+.dsp-flow{width:100%;max-width:760px;height:auto;}
+.dsp-card input[type=number]{appearance:textfield;-moz-appearance:textfield;} .dsp-card input[type=number]::-webkit-inner-spin-button,.dsp-card input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0;}
+@media (max-width:520px){ .dsp-card .dsp-row{grid-template-columns:minmax(76px,1.1fr) repeat(3,minmax(0,1fr)) 28px;gap:4px;} .dsp-card .dsp-row input,.dsp-card .dsp-row select{padding:3px 4px;} }

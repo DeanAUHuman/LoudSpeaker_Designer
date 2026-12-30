@@ -1,0 +1,9 @@
+
+.p2d-bar{display:flex;align-items:center;gap:6px;border-radius:999px;padding:3px 8px 3px 3px;background:#6b7280;min-height:38px;box-sizing:border-box;}
+.p2d-bar .p2d-seg{flex:none;border:0;border-radius:999px;background:var(--panel);}
+.p2d-bar .p2d-seg button{flex:none;width:28px;padding:8px 0;font-size:11px;}
+.p2d-bar #p2d-go{flex:1;min-width:0;background:transparent!important;border:0!important;color:#fff!important;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:6px 0;white-space:nowrap;box-shadow:none;}
+.p2d-bar label.p2d-autol{flex:none;margin:0;gap:4px;color:#fff;font-size:9px;font-weight:700;letter-spacing:.04em;}
+.p2d-bar label.p2d-autol input{box-shadow:0 0 0 1px rgba(255,255,255,.75);}
+.sidepane .optbox .optbtn, body.ws-desk .sidepane .optbox .optbtn, body.ws[data-ws-step="checks"] .sidepane > .optbox .optbtn{text-transform:uppercase!important;letter-spacing:.05em;font-weight:700;}
+.sidepane section.grp.collapsed > :is(.xo-con,.fr-con,.bx-con), .sidepane section.grp > :is(.xo-con,.fr-con,.bx-con){display:flex!important;}

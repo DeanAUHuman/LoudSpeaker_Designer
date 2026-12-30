@@ -1,0 +1,1 @@
+body.ws-mob :is(#freqpanel,#meh-freqpanel,.g-fp) > svg text{transform-box:fill-box;transform-origin:50% 50%;transform:scaleX(var(--unsq,1));}body.ws-mob :is(#freqpanel,#meh-freqpanel) > svg{overflow:visible;box-sizing:border-box;padding:0 6px;}

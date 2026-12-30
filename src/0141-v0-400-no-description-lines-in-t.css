@@ -1,0 +1,18 @@
+
+/* v0.400 no description lines in the menus */
+.sidepane .flow-say{font-size:0!important;margin:0!important;padding:0!important;min-height:0;}
+.sidepane .flow-say .tip{font-size:10px;}
+.sidepane .flow-say:not(:has(.tip)){display:none!important;}
+.sidepane .stuffing-note, .sidepane .lock-note, .sidepane #lock-note:not(:has(.btn)), .sidepane #meh-preset-note, .sidepane #meh-cut-note, .sidepane .p2d-note, .sidepane #p2d-note, .sidepane #p2d-box ~ .ls-src{display:none!important;}
+/* one-line graph header */
+.g-fp .fp-head, #freqpanel .fp-head, #meh-freqpanel .fp-head{flex-wrap:nowrap!important;align-items:center;gap:8px;min-width:0;white-space:nowrap;}
+.fp-head .fp-title[data-s], .fp-head .fp-legend > span[data-s]{font-size:0!important;flex:none;white-space:nowrap;}
+.fp-head .fp-title[data-s]::after{content:attr(data-s);font-size:11.5px;}
+.fp-head .fp-legend > span[data-s]::after{content:attr(data-s);font-size:10px;}
+.g-fp .fp-head{justify-content:flex-start;}
+.fp-head .gv-open{order:99;flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;margin:0!important;font-size:0!important;cursor:pointer;}
+.fp-head .gv-open::after{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4L20 20M20 4L4 20M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4L20 20M20 4L4 20M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14'/%3E%3C/svg%3E") center/contain no-repeat;}
+.p2d-area > .ls-src:first-child:not(:last-child){display:none!important;}
+.p2d-area > .ls-src:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;line-height:1.3;}
+/* narrower curve buttons that all fit */
+.p2d-own .fp-legend{visibility:hidden;}   /* v0.448 the solved plot has its own key */

@@ -1,0 +1,29 @@
+
+/* v0.420: readouts that would cover the graph step aside; the graph handle spans the width; a compact full screen graph window with a one-line value bar */
+.stat.hud-ovl, #hs-cell.hud-ovl{display:none !important;}
+.gv-bar{display:none;flex:none;flex-wrap:nowrap;align-items:center;gap:12px;min-height:30px;padding:0 14px env(safe-area-inset-bottom,0);overflow:hidden;white-space:nowrap;border-top:1px solid var(--border);background:var(--panel-2,var(--panel));font-size:11.5px;min-width:0;}
+.ovl-win:has(#ovl-body .gv-full) > .gv-bar{display:flex;}
+.gv-bar > *{flex:none;} .gv-bar .gb-s{display:inline-flex;align-items:center;gap:5px;} .gv-bar i{width:8px;height:8px;border-radius:2px;display:inline-block;}
+.gv-bar .gb-hint{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--text-faint);}
+.gv-bar .gb-t{color:var(--copper,var(--accent));font-weight:600;} .gv-bar .gb-more{color:var(--text-dim);}
+.gv-read{display:none !important;}
+@media (max-width:700px){
+  .ovl-win:has(#ovl-body .gv-full) .ovl-head{padding:5px 40px 4px 10px;gap:4px 6px;}
+  .ovl-win:has(#ovl-body .gv-full) .ovl-head h3{font-size:13px;line-height:1.25;flex:1 1 100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ovl-win:has(#ovl-body .gv-full) #ovl-tools{flex:1 1 100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none;}
+  .ovl-win:has(#ovl-body .gv-full) #ovl-tools::-webkit-scrollbar, .gv-rail::-webkit-scrollbar, .gv-legend::-webkit-scrollbar{display:none;}
+  .ovl-win:has(#ovl-body .gv-full) #ovl-tools .btn{padding:3px 9px;font-size:10.5px;line-height:1.3;white-space:nowrap;}
+  .ovl-win:has(#ovl-body .gv-full) #ovl-close{top:2px;right:6px;font-size:20px;}
+  .ovl-body:has(.gv-full){padding:6px 8px 4px;}
+  .gv-full{gap:5px;}
+  .gv-rail{flex-wrap:nowrap !important;overflow-x:auto;gap:4px;scrollbar-width:none;flex:none;align-items:center;}
+  .gv-rail button{padding:4px 8px;font-size:10.5px;white-space:nowrap;flex:none;}
+  .gv-rail .gv-sm{flex:none;margin-left:4px;gap:4px;font-size:10.5px;} .gv-rail .gv-sm select{height:24px;font-size:11px;padding:0 4px;}
+  .gv-block{min-height:0;gap:3px;} .gv-block h4{font-size:11.5px;margin:0;}
+  .gv-stack:not(.multi) .gv-block h4{font-size:0;line-height:0;}
+  .gv-block h4 .gv-trust{font-size:10.5px;line-height:1.3;padding:2px 8px;} .gv-block h4 em{font-size:10.5px;}
+  .gv-legend{gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} .gv-chip{font-size:10px;padding:2px 7px;flex:none;white-space:nowrap;}
+  .gv-stack .gv-hint{display:none;}
+  .gv-full.multi .gv-rail{top:-6px;padding:6px 0 4px;margin:-6px 0 -4px;}
+  .gv-bar{padding-left:10px;padding-right:10px;gap:10px;font-size:11px;}
+}

@@ -1,0 +1,33 @@
+
+/* v0.488 where a full update is slow on this device, holding a slider moves only the 3D model; the figures and graph (dimmed meanwhile) follow when you let go */
+(function () {
+  const cost = {}, SLOW = 150; let slide = null, idle = 0, busy = false;
+  const testing = () => !window.lsdSlide.inTest && typeof tRunning !== 'undefined' && tRunning;
+  const dim = (id, on) => { const p = document.getElementById('tab-' + id); if (p) p.classList.toggle('lsd-wait', on || !!(window.lsdBg && lsdBg.stale.has(id))); };
+  const light = id => { dim(id, true); try { if (id !== 'tl') gSync(GT[id]); lsdBg.model(id); } catch (e) { lsdLog('slider', e); } };
+  const g0 = gRefresh;
+  gRefresh = function (t) { if (t && slide === t.id && !busy && !testing()) return light(t.id); const a = performance.now(), r = g0.apply(this, arguments); if (t && t.d && window.appTab === t.id) cost[t.id] = performance.now() - a; return r; };
+  const f0 = window.refresh;
+  window.refresh = function () { if (slide === 'tl' && !busy && !testing()) return light('tl'); const a = performance.now(), r = f0.apply(this, arguments); if (window.appTab === 'tl') cost.tl = performance.now() - a; return r; };
+  const finish = () => { clearTimeout(idle); const id = slide; if (!id) return; slide = null; busy = true;
+    try { dim(id, false); if (id === 'tl') refresh(); else gRefresh(GT[id]); } catch (e) { lsdLog('slider', e); } finally { busy = false; } };
+  const idOf = el => { if (!el || el.type !== 'range' || el.dataset.app) return null; const p = el.closest('.tabpane'), id = p && p.id.slice(4); if (id === 'tl') return id; const t = id && GT[id]; return t && t.scene && !t.schematic && el.dataset.g ? id : null; };
+  document.addEventListener('input', e => { const id = idOf(e.target); if (!id || testing() || !(cost[id] > SLOW)) return; slide = id; clearTimeout(idle); idle = setTimeout(finish, 1500); }, true);
+  ['change', 'pointerup', 'pointercancel', 'touchend'].forEach(n => document.addEventListener(n, () => { if (slide) setTimeout(finish, 0); }, true));
+  window.lsdSlide = { cost, finish, idOf, inTest: false, on: () => slide };
+})();
+// v0.507 what the maths and guides say about the woofer's own room, its depth, its coil and a drawn box
+['sealed','ported'].forEach(id=> docWrap(id, ()=> `<h4>The woofer's own room and depth (v0.507)</h4><div class="g-formula">V<sub>box</sub> = V<sub>air</sub> + V<sub>woofer</sub> + V<sub>braces</sub>${id==='ported' ? ' + V<sub>port</sub>' : ''}
+V<sub>woofer</sub> = N &times; (cone + magnet &minus; the air in the cut-out)
+least inside depth = woofer depth behind the front + 15 mm</div><p>Both use the woofer's depth from the Library. Without a depth nothing is added, and a woofer that may touch the back is an estimate. The magnet's width is estimated when the datasheet gives none.</p>`, `<div class="g-tip"><h4>The woofer inside the box (v0.507)</h4><p>The volume you set is the air. When the woofer's depth is known, the box grows by the room the woofer takes up and is never shallower than the woofer. If it still can't fit, a red note says it hits the back.</p><p>A box you saved before v0.507 keeps its size. When making room would change it, a note gives both sizes: <b>Make room for the woofer</b> takes the new one and changes the cut list, <b>Keep this size</b> leaves the box alone and stops asking. A driver you pick from now on makes room by itself.</p><p>A box reshaped in <b>2D edit</b> is solved as you drew it: 2D uses its volume and outside size, 3D and Wall vibration its real panels. When a drawing can't be used, the result says it solved the straight box.</p></div>`));
+// v0.513
+['sealed', 'ported', 'ob', 'th', 'fh', 'bp', 'print'].forEach(id=> docWrap(id, id==='print' ? null : ()=> `<h4>An estimated cut-out (v0.513)</h4><div class="g-formula">cut-out = 0.85 &times; frame, but at least 1.04 &times; cone, and never more than 0.95 &times; frame</div><p>Used only when no size is known, and marked ESTIMATE. On 119 woofers with a published size it was 3.8 mm off on average; a single driver can be further off.</p>`,
+  `<h4>Opening a design you saved (v0.513)</h4><p>Its outside size and every board stay as you saved them. If sizes found for your driver since then would move a board, a note gives the old and the new size: <b>Use the driver's sizes</b> takes the new one, <b>Keep this size</b> stops asking. A hole that is still an estimate says ESTIMATE. Type the one in the datasheet before you cut.</p>`));
+docWrap('xo', null, `<div class="g-tip"><h4>The woofer's coil inductance, Le (v0.509)</h4><p>Le comes from the woofer in your box, whatever the speaker type. The crossover keeps the value of one driver and counts the wiring once: double for two in series, half for two in parallel, a quarter for four in parallel, and the same as one for four in series-parallel. A transmission line with two or more drivers counts the same way (v0.510). A design saved before v0.507 keeps the value it had. When that differs from the driver, or no Le is known for it, a note says so and lets you choose.</p></div>`);
+docWrap('sealed', null, `<h4>Sliders (v0.488)</h4><p>If a full update is slow on your device, only the model moves while you hold a slider. The figures and graph dim, then update when you let go.</p>`);
+docWrap('ported', null, `<h4>Sliders (v0.488)</h4><p>If a full update is slow on your device, only the model moves while you hold a slider. The figures and graph dim, then update when you let go. The crossover is refitted then.</p>`);
+docWrap('print', null, `<h4>Sliders (v0.488)</h4><p>If a full update is slow on your device, only the model moves while you hold a slider. The figures and graph dim, then update when you let go.</p>`);
+tAdd('Function', 'v488.slide', 'On a slow device a slider moves the model while held, and the figures follow when it is let go', () => { const bad = [], keep = window.appTab, all = tKeepAll(), was = lsdSlide.cost.sealed; try { setAppTab('sealed'); const t = GT.sealed, el = t.pane.querySelector('input[type=range][data-g="Vb"]') || t.pane.querySelector('input[type=range][data-g]');
+    lsdSlide.inTest = true; lsdSlide.cost.sealed = 999; const notes = t.noteList, v = +el.value; el.value = v + (+el.step || 1); el.dispatchEvent(new Event('input', { bubbles: true }));
+    if (lsdSlide.on() !== 'sealed') bad.push('the hold was not seen'); if (t.noteList !== notes) bad.push('the figures were worked out while held'); lsdSlide.finish(); if (lsdSlide.on() || t.noteList === notes) bad.push('the figures did not follow'); }
+  catch (e) { bad.push(e.message); } finally { lsdSlide.finish(); lsdSlide.inTest = false; lsdSlide.cost.sealed = was; all(); setAppTab(keep); } return res(!bad.length, bad.join('; ') || 'moved, then followed'); });

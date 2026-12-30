@@ -1,0 +1,17 @@
+name: build check
+# The app is edited as parts in src/ and released as one index.html.
+# This fails if the committed index.html is not exactly what src/ builds,
+# a part is missing or unlisted, or src/INDEX.md is out of date.
+# It only reads the repo; the Pages deploy (pages.yml) is unchanged.
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    name: index.html matches src/ parts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python3 scripts/check_build.py src index.html --index-tool scripts/index.py

@@ -1,0 +1,1 @@
+if(window.lsdSplash) lsdSplash.at(60, 82, 7);

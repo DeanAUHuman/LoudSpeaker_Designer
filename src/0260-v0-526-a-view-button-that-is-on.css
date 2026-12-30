@@ -1,0 +1,17 @@
+
+/* v0.526 a view button that is on is filled, whichever it is; off is plain */
+.g-viewctl .iconbtn.on, #viewctl .iconbtn.on, #meh-viewctl .iconbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+/* v0.526 the graph buttons: as wide as their longest name (--rw, measured by lsdRail), never a sideways bar. They scroll up and down when the graph is low */
+.ls-em{position:fixed;left:0;top:-99px;visibility:hidden;font:12px/1 "IBM Plex Sans",system-ui,sans-serif;pointer-events:none;}
+/* v0.526 the line of a graph that waits for a solve: its words take two or three lines before they are shortened */
+html body .og-miss > span{white-space:normal;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;min-width:0;font-size:12px;}
+html body .og-miss{height:auto;min-height:36px;flex-wrap:wrap;gap:3px 8px;}
+html body .og-miss > span{flex:1 1 7em;}
+/* v0.526 a heading's summary: --hf is set by lsdRail.heads */
+html body .sidepane section.grp > h2 .h2-sum, html body .sidepane section.grp > h2 .h2-drv{font-size:calc(12px*var(--hf,1));}
+html body .sidepane section.grp > h2{font-size:calc(14px*var(--ht,1));}
+/* v0.526 the words in a switch row keep their room at large text sizes */
+html body .sidepane .field-row > .seg{min-width:min-content;}
+html body .sidepane .field-row > .seg button{min-width:min-content;}
+/* the note under a graph takes a second line before it is shortened */
+html body .p2d-area > .ls-src:last-child{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;}

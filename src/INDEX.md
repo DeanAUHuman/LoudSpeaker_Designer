@@ -1,0 +1,302 @@
+# Part index (made by index.py from the parts themselves; build.py ignores this file)
+
+App version in the parts: 0.536. 296 parts, 5,485,625 bytes. Full name list: names.tsv (grep it, or run index.py src/ --find NAME).
+
+Each line: part, KB, names it defines. JS names first (Module.x = returned by that module), then CSS #ids / sections, HTML #ids. "+N" = more in names.tsv.
+
+- 0001-markup.html 0K
+- 0002-style.css 5K: #main
+- 0003-markup.html 0K
+- 0004-styles.01.css 46K: /* Enclosure dimension lock buttons + the maths side-panel */, /* v3 app tabs (TL / MEH) */, /* cut list in the left pane */, /* overlay window opened from the header menu */, /* responsive: phones / tablets */ +35
+- 0005-styles.02-workspace.css 57K: /* v3.75 the window's × stays on the title line, far right */, /* v3.75 Box: Sealed | Ported under the Speaker type */, /* the cards inside an open section */, /* one column for every control */, /* switches: the name on the left, the switch on the right */ +28
+- 0006-markup.html 0K: #lsd-splash, #spl-pond, #spl-bar, #spl-ver
+- 0007-v0-437-the-startup-ripple-a-mesh.js 6K: lsdPond
+- 0008-markup.html 72K: #app, #side-toggle, #hm-btn, #hm-badge, #hm-menu +187
+- 0009-lsd-core.01.js 48K: LSDCore
+- 0010-lsd-core.02-wave.js 43K: WAVE, WAVE.solve, WAVE.mouth, WAVE.J1, WAVE.ga, WAVE.MAX
+- 0011-markup.html 0K: #lsd-front
+- 0012-lsd-front.js 53K: lsdFrontG, lsdMouth, lsdFrontG.forNote, lsdFrontG.rings, lsdFrontG.cut, lsdFrontG.fullDepth, lsdFrontG.cleach, lsdFrontG.geo, lsdFrontG.set, lsdFrontG.suggest +6
+- 0013-markup.html 0K
+- 0014-markup.html 0K
+- 0015-markup.html 0K
+- 0016-app.01.js 72K: window.LSD_LOG, window.lsdLog, lsdFixed, lsdTurn, lsdLS, APP_VERSION, APP_KEY, LSD_KEYS, lsdIsFirst, LSD_FIRST +75
+- 0017-app.02-share-a-design-as-a-code.js 55K: shareDesign, b64u, unb64u, shareEncode, shareDecode, shareApply, OVL.share, polarLevel, POLAR_RAMP, polarColor +39
+- 0018-app.03-ui-wiring.js 62K: $, bindSlider, segGroup, dimLocks, LOCK_NOTE_DEFAULT, lockCount, setDimInputsEnabled, updateDimFields, updateFoldsControl, updateWidthClampNote +43
+- 0019-app.04-approximate-frequency-re.js 47K: driverMagnitude, stuffingEffects, lineResonanceBoost, computeResponseCurve, FQ_W, FQ_DBMIN, fqX, fqY, renderFreqChart, renderMathsPanel +44
+- 0020-app.05-multi-entry-horn-unity-s.js 53K: MEH_C, MEH_K, mehAir, MEH_REFL, MEH_DAMP_Q, MEH_CD_LIB, MEH_CONE_LIB, mehVfcEstimate, MEH_BASE, MEH_PRESETS +61
+- 0021-app.06-auto-design.js 47K: mehRipple, mehScore, mehBandTop, mehConflict, MEH_TIERS, mehHardwareAt, mehHardwareTier, mehZRange, mehSearchZ, mehAutoDesign +46
+- 0022-app.07-cut-list.js 43K: mehFrame2, mehMitred, mehCutRows, mehCutNotes, mehRenderCut, mehSection, mehApplySection, mehDxf, mehCutText, mehMaths +49
+- 0023-app.08-changelog.js 98K: CHANGELOG
+- 0024-app.09.js 87K
+- 0025-app.10-tests.js 55K, 36 tests: OVL.changelog, OVL.license, ROADMAP, uiScale, uiScaleApply, RM_KEY, RM, RM_BUILT_IN, rmBuiltIn, rmSave +23
+- 0026-app.11-tests.js 68K, 65 tests: LIB_PEERLESS, MEAS_TEST_FRD
+- 0027-app.12-tests.js 54K, 46 tests: tFix
+- 0028-app.13-tests.js 35K, 15 tests: flowTestKeep, flowTitles
+- 0029-app.14-tests.js 91K, 47 tests: tKeepAll
+- 0030-app.15-tests.js 52K, 32 tests
+- 0031-app.16-tests.js 52K, 25 tests: xoSvgCheck
+- 0032-app.17-tests.js 36K, 29 tests: STYLE_CAPS_OK, styleViews, T_KEY, tLast, tHistory, tRunning, lsdDesignKeep
+- 0033-app.18-tests.js 66K, 39 tests: tWholeKeep
+- 0034-app.19-tests.js 45K, 40 tests: tXs, tMehSol, tMehKeep
+- 0035-app.20-tests.js 44K, 39 tests: tAmpKeep, tMeasRec, tMeasKeep
+- 0036-app.21-tests.js 47K, 36 tests: tRoomKeep, tRoomSolve, tWallS, tBallKeep, tBallMap, tFrontFake, tImpKeep, tImpRec
+- 0037-app.22-tests.js 46K, 32 tests: tDsp
+- 0038-app.23-what-the-checkers-found.js 3K, 3 tests
+- 0039-app.24-tests.js 87K, 30 tests: FH_TWIN
+- 0040-app.25-tests.js 47K: runTests, tBadge, tFlagClear, tFlag, tClaudeText, testWatchTimer, testWatchKick, OVL.test, alertLess, LIB_KEY +14
+- 0041-app.26-apply-a-driver-to-the-cu.js 50K, 4 tests: libUseTL, libUseMEH, libHtmlText, libFetchDirect, libFetchUrl, libFetchBrowser, libFetchErr, libImportRows, libCommitImport, libPlot +18
+- 0042-app.27-the-six-faults-of-the-v0.js 1K, 1 tests: A6_DRV
+- 0043-app.28-tests.js 87K, 49 tests
+- 0044-app.29-tests.js 87K, 46 tests: tStand, tBox, tBp
+- 0045-app.30-tlow.js 5K, 4 tests: tLow, tObh
+- 0046-app.31-tests.js 87K, 63 tests
+- 0046a-v0-528-checks.js 9K, 7 tests
+- 0047-app.32-tests.js 57K, 11 tests: libWoofy, GC, GT, gLog, gDb, gFix, cPoly, hp2, ptsOf, gF3 +56
+- 0048-app.33-shared.js 79K: drvMulti, wireFix, wireK, drvN, BAND_MAX, bandClamp, bandN, bandWire, bandName, xoCopies +97
+- 0048a-v535-shapes.js 16K: SHP_NEW, SHP_NM, shpNew, shpK, SHP_OFF, shpFaces, shpFaceNote, shpVol, shpSolid, shpAf +19
+- 0049-app.34-a-flat-panel-with-real-h.js 45K: gHoled, mntHoles3D, gTweeter, gPortTube, gMntParts, obGuess, obMissing, mntObLayout, dxfHoles, mFix +49
+- 0050-app.35-beside-each-chosen-drive.js 46K: DRX_PROBES, drvKeys, TL_DRV_KEYS, drvXSlot, t_hasDrv, drvXName, drvXState, drvRemoveWay, drvXSync, drvRemove +63
+- 0051-app.36-edit-on-the-3d-view.js 54K: edit3dSet, BOX_SNAP, boxEditable, hdlSpec, obWingAt, hdlLight, hdlArrow, hdlDraw, boxHandleHit, BOX_GAIN +78
+- 0052-app.37-horn-waveguide.js 76K: PWG_DEF, PWG_KEYS, PWG_FIELDS, DRV_OWN, drvStandIn, drvKeep, hornDrv, hornUse, hornSeatOf, hornTol +54
+- 0053-app.38-ported.js 78K: lsdPortPipe, lsdPipeGain, GT.ported, boxLean, boxTiltInfo, boxTiltNotes, boxTiltMaths, gLean, flowBoxKind, cMulX +38
+- 0054-app.39-the-drivers-above-the-wo.js 59K: DRV_ROLES, drvOrderGet, drvSeq, drvDown, drvUp, hnOn, mntUpDrv, mntSp, mntUpDrvs, drvOrderMerge +70
+- 0055-app.40-when-a-3-or-4.js 46K: DRV_MATCH, drvSens8, drvMatchPick, drvAutoMatch, TL_FILL_K, tlFillProfile, tlSf, tlChainGrad, drvSanity, drvEBP +21
+- 0056-app.41-electrostatic.js 63K: filmNear, filmBackZ, filmLevel, filmMid, panelDe, filmCurves, filmRange, GT.esl, GT.planar, XO_N +73
+- 0057-app.42-the-acoustic-targets-as.js 44K: xoLowT, xoTargetH, xoBsOf, xoTarget, xoBand, xoMiss, xoLevel, xoIdeal, xoPolar, xoSumW +55
+- 0058-app.43-bandpass-box.js 64K: BP_ORD, bpPort, bpGeo, bpDesign, bpAir, bpRun, bpBand, bpFit, bpShape, bpAirSpeed +32
+- 0059-app.44-xoinfopaint.js 50K: xoInfoPaint, GT.xo, RA_BANDS, RA_MAT, RA_PANEL_T, raOpts, raRT, raRatio, raReflect, raBonello +20
+- 0060-app.45.js 46K: GT.room, gRoomShape, gRoom
+- 0061-app.46-shared-3d-builders.js 72K: gMat, gEdges, gPanelBox, gDriver, drvFront, gBox, planarBox, gPanel, lsdTicks, gChart +61
+- 0062-app.47-d-print.js 62K: PI_, PRT_SHAPES, PRT_FAM, PRT_PLATES, PRT_PLATE_OLD, prtPlateMigrate, prtFam, prtNeedsDrv, prtCutD, prtPlate +28
+- 0062a-v535-free-shapes.js 11K: HOUR_K, secWaist, SEC_SY, secPts, secArea, secRound, secCav, secNar, secEdges, prtMany +12
+- 0063-app.48-acoustics-for-the-chosen.js 60K: prtBore, prtAcoustics, prtCache, prtKey, prtBuild, prtGeo, PRT_NAME, GT.print
+- 0064-app.49-build-the-tab-panes.js 48K: G_KEY, roomIn, gTake, hpf30Clean, APP.panelOp, gRen, gEnsureRen, gClampNote, lsdSpinBtns, lsdSpin +58
+- 0065-app.50-the-panel.js 47K: uiTabOf, UI_DOTMAP, uiNotes, uiDots, UI_HL_KEYS, UI_HL_SEC, uiHlClear, uiHl, uiHlFor, uiNumOf +48
+- 0066-app.51-multi-entry-horn-checks.js 54K: MEHCHK, mehChecks, mehChecksPaint, gChecks, gFixVal, gFixText, tabBadges, gOpenChecks, lvX, lvMap +25
+- 0067-app.52-tests.js 53K, 9 tests: DOC_FACE368, TL_GUIDE, OVL.gguide, OVL.gcut, GV, GV_NAMES, gvFreq, fqAxes, fqHover, gvParse +17
+- 0068-app.53-flow.js 44K: FLOW, FLOW_LOW, flowIsLow, flowPutWays, FLOW_SPK, FLOW_XO, FLOW_TYPES, FLOW_OFF, FLOW_NAMES, FLOW_WAYS +49
+- 0069-app.54-phones-and-tablets.js 63K: hudGap, hudFit, hudFitAll, EYE_MAP, EYE_NAME, eyeKeys, eyeOn, eyeTip, eyeSync, eyeSet +64
+- 0070-app.55-build-the-menu-pieces-on.js 44K: ROOM_SUBS, flowRoomNest, flowInit, boxSizeName, GSET, MV, WS_STEPS, WS_ICON, WS, wsOn +29
+- 0071-markup.html 0K
+- 0072-script.js 0K
+- 0073-markup.html 0K: #p2d-core
+- 0074-p2d-core.js 31K: tl2dGrid, tl2dSolve, tl2dPost, tl2dDriver, tl3dSolve, tlSolveMulti, tlBem, tlFar, tlBoxPanels, tlSheet +1
+- 0075-markup.html 0K: #wb-core
+- 0076-wb-core.01.js 90K: wlHermite, wlAxis, WL_FACES, wlBuild, wlOrder, wlModes, wlTri, wpBuild, panelJob, wpSwing +50
+- 0077-wb-core.02-foldports.js 21K: foldPorts, foldZ, lineLdl, lineBack, lineJob, foldJob, xjB, xjZ, axJob, xjIn +6
+- 0078-markup.html 0K
+- 0079-v0-425-the-graphics-card-webgpu.js 28K
+- 0080-markup.html 0K
+- 0081-v0-437-the-shape-solvers-horns-a.js 52K
+- 0082-markup.html 0K
+- 0083-v0-394-beta-2d-3d-field-solvers.js 89K, 6 tests
+- 0084-markup.html 0K
+- 0085-v0-437-the-field-solvers-that-we.js 4K
+- 0086-markup.html 0K
+- 0087-v0-438-the-shape-solvers-in-the.js 7K
+- 0088-markup.html 0K
+- 0089-v0-439-the-tapped-horn-in-2d-and.js 9K
+- 0090-markup.html 0K
+- 0091-v0-440-the-multi-entry-horn-in-2.js 17K
+- 0092-markup.html 0K
+- 0093-v0-441-film-panels-the-closed-ba.js 9K
+- 0094-markup.html 0K
+- 0095-v0-442-v0-443-straight-boxes-in.js 23K
+- 0096-markup.html 0K
+- 0097-v0-444-the-transmission-line-in.js 10K
+- 0098-markup.html 0K
+- 0099-v0-447-the-printed-flared-port-i.js 11K
+- 0100-markup.html 0K
+- 0101-v0-449-the-off-axis-report-the-c.js 11K
+- 0102-markup.html 0K
+- 0103-v0-463-the-folded-horn-in-2d-and.js 14K
+- 0104-markup.html 0K
+- 0105-v0-437-lsdsys-the-one-place-wher.js 20K
+- 0106-markup.html 0K
+- 0107-v0-450-lsddock-where-a-drawing-b.js 5K
+- 0107a-v0-528-lsdboard-the-graph-stays.js 3K
+- 0108-markup.html 0K
+- 0109-app.01.js 0K
+- 0110-app.02.js 96K
+- 0111-app.03-tests.js 62K
+- 0112-markup.html 0K
+- 0113-style.css 1K
+- 0114-markup.html 0K
+- 0115-v0-473-2d-edit-for-the-types-who.js 36K, 3 tests: lsdH2, lsdH2.IDS, lsdH2.E, lsdH2.open, lsdH2.set, lsdH2.act, lsdH2.read, lsdH2.model
+- 0116-markup.html 0K
+- 0117-how.js 2K
+- 0118-markup.html 0K
+- 0119-add.js 1K
+- 0120-markup.html 0K
+- 0121-script.js 1K
+- 0122-markup.html 0K
+- 0123-script.js 0K
+- 0124-markup.html 0K
+- 0125-v0-476-the-air-that-has-to-move.js 3K
+- 0126-markup.html 0K
+- 0127-v0-485-slow-sums-off-the-main-th.js 8K, 1 tests
+- 0128-markup.html 0K
+- 0129-script.js 0K
+- 0130-markup.html 0K
+- 0131-style.css 3K
+- 0132-markup.html 0K
+- 0133-v0-516-the-front-line-on-every-d.js 13K: window.lsdFrontUI
+- 0134-markup.html 0K
+- 0135-v0-516-guide-and-maths-of-the-fr.js 5K
+- 0136-markup.html 0K
+- 0137-v0-397-the-connector-row-on-ever.js 12K
+- 0138-markup.html 0K
+- 0139-style.css 1K
+- 0140-markup.html 0K
+- 0141-v0-400-no-description-lines-in-t.css 2K: /* v0.400 no description lines in the menus */, /* one-line graph header */, /* narrower curve buttons that all fit */, #freqpanel, #meh-freqpanel
+- 0142-markup.html 0K
+- 0143-v0-400-short-names-on-the-graph.js 2K
+- 0144-markup.html 0K
+- 0145-v0-412-on-phones-several-graphs.css 1K
+- 0146-markup.html 0K
+- 0147-v0-401-the-full-screen-graph-win.js 23K
+- 0148-markup.html 0K
+- 0149-style.css 1K: #grid-pop
+- 0150-markup.html 0K
+- 0151-v0-402-graph-divisions-and-the-f.js 8K
+- 0152-markup.html 0K
+- 0153-style.css 1K
+- 0154-markup.html 0K
+- 0155-v0-403-a-second-click-on-the-cur.js 7K
+- 0156-markup.html 0K
+- 0157-style.css 0K: /* v0.532 where the graph is: 0159 (lsdSwap) and 0268a */
+- 0158-markup.html 0K
+- 0159-v0-404-swap-the-graph-and-the-se.js 9K
+- 0160-markup.html 0K
+- 0161-style.css 0K
+- 0162-markup.html 0K
+- 0163-v0-406-solve-and-optimise-live-i.js 10K
+- 0163a-v0-528-lsdcover-grey-while-it-works.js 6K: window.lsdCover
+- 0164-markup.html 0K
+- 0165-v0-478-what-optimise-did-and-wha.js 6K
+- 0166-markup.html 0K
+- 0167-v0-413-graph-register-and-trust.js 24K
+- 0168-markup.html 0K
+- 0169-v0-414-measurement-import-and-ov.js 25K
+- 0170-markup.html 0K
+- 0171-v0-406-the-model-is-centred-and.js 5K
+- 0172-markup.html 0K
+- 0173-style.css 0K: #meh-freqpanel
+- 0174-markup.html 0K
+- 0175-style.css 0K
+- 0176-markup.html 0K
+- 0177-v0-407-with-the-graph-swapped-to.js 0K
+- 0178-markup.html 0K
+- 0179-style.css 0K
+- 0180-markup.html 0K
+- 0181-keep.js 0K, 1 tests
+- 0182-markup.html 0K
+- 0183-curve-buttons-compact-in-the.css 13K: /* v0.411: every board button lives in the tools on the right */, /* phones: one narrow strip of pairs, the groups still in order */, #tab-xo, #gv-reg
+- 0184-markup.html 0K
+- 0185-v0-409-the-crossover-drawing-boa.js 75K
+- 0186-markup.html 0K
+- 0187-v0-411-the-lists-step-holds-the.js 8K
+- 0188-markup.html 0K
+- 0189-v0-420-readouts-that-would-cover.css 2K: #hs-cell
+- 0190-markup.html 0K
+- 0191-v0-420.js 11K
+- 0192-markup.html 0K
+- 0193-style.css 1K
+- 0194-markup.html 0K
+- 0195-app.01.js 59K: window.lsdCpu, window.lsdRoom, window.lsdWalls, window.lsdOpt2
+- 0196-app.02.js 51K: window.lsdSubs, window.lsdVary
+- 0197-app.03-maths-and-guide-for-both.js 44K: window.lsdMeasure
+- 0198-markup.html 0K
+- 0199-wall-vibration-for-every-speaker.js 26K: window.lsdShake
+- 0200-markup.html 0K
+- 0201-v0-453-known-answers-for-the-roo.js 2K
+- 0202-markup.html 0K
+- 0203-v0-454-known-answers-for-the-cab.js 1K
+- 0204-markup.html 0K
+- 0205-v0-456-polar-views-maps-to-the-f.js 41K
+- 0206-markup.html 0K
+- 0207-v0-456-off-axis-sweeps-measureme.js 17K
+- 0208-markup.html 0K
+- 0209-v0-456-the-crossover-fit-hears-t.js 6K: window.lsdOffFit
+- 0210-markup.html 0K
+- 0211-v0-462-lsdguide-measure-step-by.js 9K: window.lsdGuide
+- 0212-markup.html 0K
+- 0213-v0-461-lsdimp-impedance-with-the.js 30K: window.lsdImp
+- 0214-markup.html 0K
+- 0215-build-pack-and-design-comparison.js 35K
+- 0216-markup.html 0K
+- 0217-style.css 2K
+- 0218-markup.html 0K
+- 0219-app.01.js 82K: LSDCore.dsp, LSDCore.dsp.out, window.lsdDsp
+- 0220-app.02.js 5K
+- 0221-markup.html 0K
+- 0222-v0-467-compare-with-rew-the-app.js 17K: window.lsdRew
+- 0223-markup.html 0K
+- 0224-v0-487-a-screen-you-have-already.js 4K, 2 tests
+- 0224a-v0-529-lsdgfx-how-sharp-the-3d.js 3K: window.lsdGfx
+- 0224b-v0-529-checks.js 13K, 9 tests
+- 0224c-v0-530-checks.js 18K, 9 tests: tIn530, t530
+- 0224d-v0-531-checks.js 19K, 9 tests: t531rgb, t531both
+- 0225-markup.html 0K
+- 0226-v0-488-where-a-full-update-is-sl.js 6K, 1 tests
+- 0227-markup.html 0K
+- 0228-menus-25-dec-2026-dean-measure-o.js 29K: window.lsdFlex
+- 0229-markup.html 0K
+- 0230-style.css 1K
+- 0231-markup.html 0K
+- 0232-v0-520-lsdmove-the-arrows-that-m.js 22K: window.lsdMove
+- 0233-markup.html 0K
+- 0234-v0-520-the-readouts-beside-the-m.css 1K: #hs-cell
+- 0235-markup.html 0K
+- 0236-v0-520-the-readouts-keep-off-the.js 9K: window.lsdHud
+- 0237-markup.html 0K
+- 0238-script.js 1K
+- 0239-markup.html 0K
+- 0240-undo-to-library-a-second-row-whe.css 7K: /* the top bar */, /* outlines: on the i, the search box and the buttons only */, #run-bar, #viewctl, #meh-viewctl
+- 0241-markup.html 0K
+- 0242-v0-520-lsdrunfit-solve-and-optim.js 6K: window.lsdHead, window.lsdRunFit
+- 0243-markup.html 0K
+- 0244-v0-521-the-boxes-of-a-speaker-on.js 16K: window.lsdBoxes
+- 0245-markup.html 0K
+- 0246-v0-521-the-boxes-in-the-rest-of.js 11K
+- 0247-markup.html 0K
+- 0248-style.css 1K
+- 0249-markup.html 0K
+- 0250-v0-521-the-menus-of-the-boxes-th.js 11K
+- 0251-markup.html 0K
+- 0252-v0-521-guide-and-maths-of-the-bo.js 1K
+- 0253-markup.html 0K
+- 0254-v0-523-midrange-and-tweeter-on-t.js 2K
+- 0255-markup.html 0K
+- 0256-v0-524-a-horn-or-waveguide-in-fr.js 3K
+- 0257-markup.html 0K
+- 0258-v0-525-the-words-about-the-front.js 1K
+- 0259-markup.html 0K
+- 0260-v0-526-a-view-button-that-is-on.css 1K: /* v0.526 a heading's summary: --hf is set by lsdRail.heads */, #viewctl, #meh-viewctl
+- 0261-markup.html 0K
+- 0262-v0-526-lsdrail-the-column-of-gra.js 5K: window.lsdRail
+- 0263-markup.html 0K
+- 0264-v0-526-lsdcuts-looks-at-the-scre.js 4K: window.lsdCuts
+- 0265-markup.html 0K
+- 0266-v0-526-what-the-bandpass-sum-was.js 0K
+- 0267-markup.html 0K
+- 0268-v0-527-lsdxostart-the-crossover.js 1K
+- 0268a-v0-532-panels-and-graph.js 10K
+- 0268b-v0-532-checks.js 13K
+- 0268c-v533a-sections.js 22K: window.lsdTips, window.lsdRows
+- 0268d-v533a-head.js 6K: window.lsdShare
+- 0268c-v533b-strip.js 24K: window.lsdStrip
+- 0268d-v533b-room.js 15K: window.lsdApart
+- 0268e-v533a-settings.js 28K: window.lsdLevel, window.lsdBub, window.lsdCol
+- 0268e-v533a-graph.js 8K: window.lsdFlexAt, window.lsdPin
+- 0268f-v533a-checks.js 19K, 7 tests
+- 0268g-v534-phone.js 16K: window.lsdLens, window.lsdPhone, window.lsdBoxFit
+- 0268h-v534-checks.js 11K
+- 0268j-v535-shapes.js 12K
+- 0268e-v533b-checks.js 13K
+- 0268i-v535-menus.js 18K: st, window.lsdPick, window.lsdMenu
+- 0268m-v536-ports.js 10K: window.lsdPorts
+- 0268n-v536-checks.js 11K
+- 0268k-v535-checks.js 17K
+- 0268l-duet-checks.js 19K, 19 tests
+- 0269-markup.html 0K
