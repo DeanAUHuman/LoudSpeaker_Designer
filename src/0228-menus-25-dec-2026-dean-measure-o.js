@@ -63,7 +63,7 @@
   tAdd('Structure', 'menus.names', 'Menus: Drivers and Systems are two buttons with icons, Library says Library, one Assistants item, Measure is under Crossover with its three tools, and Build pack and the measuring items have left the LSD menu', () => { const bad = [], h = $('hm-menu'), L = k => h.querySelector(`[data-ovl="${k}"]`);
     if(!/^\s*Library\s*$/.test(L('library').textContent)) bad.push('Library text'); if(!L('ai') || !/Assistants/.test(L('ai').textContent)) bad.push('no Assistants'); ['settings', 'sweep', 'imp', 'meas', 'pack'].forEach(k => { if(L(k)) bad.push(k + ' still in the LSD menu'); });
     const R = [...wsRail().querySelectorAll('.ws-ri')], i = R.findIndex(x => x.id === 'ws-meas-btn'); if(i < 1 || R[i - 1].dataset.ws !== 'xo') bad.push('Measure is not under Crossover'); if(['sweep', 'imp', 'meas'].some(k => !m.querySelector(`[data-ovl="${k}"]`))) bad.push('a tool is missing');
-    const d = document.createElement('div'); d.innerHTML = libSwitch(); if(d.querySelectorAll('[data-libsw] svg').length !== 2) bad.push('no icons on Drivers / Systems');
+    const d = document.createElement('div'); d.innerHTML = libSwitch(); const sw = [...d.querySelectorAll('[data-libsw]')]; if(!['drivers', 'systems'].every(k => sw.some(b => b.dataset.libsw === k)) || sw.some(b => !b.querySelector('svg'))) bad.push('no icons on Drivers / Systems');   // Duet o1: every Library item has its icon
     return res(!bad.length, bad.join('; ') || 'as asked', '#hm-menu'); });
   tAdd('Function', 'menus.path', 'Air path: the switch beside Balloon and the one in Settings hide and show the line together, on the line, the tapped horn and the folded horn only', () => { const keep = window.appTab, back = flowTestKeep(), was = APP.showPath, was2 = state.showFlowPath, bad = [];
     try{ ['th', 'fh', 'tl'].forEach(id => { flowType(id); setAppTab(id); const tab = $('tab-' + id), x = (id === 'tl' ? $('viewctl') : tab.querySelector('.g-viewctl')).querySelector('.g-pathbtn'), c = id === 'tl' ? $('chk-flowpath') : flowPane(id).querySelector('[data-pathsw]'); if(!x || !c){ bad.push(id + ': no switch'); return; }
@@ -130,7 +130,7 @@ window.lsdFlex = (() => {
     // up is up, so a board's heights match the drawing of it
     if (Math.abs(u.y) > Math.abs(v.y)) { const t = u; u = v; v = t; } if (v.y < -1e-6 || Math.abs(v.y) <= 1e-6 && v.z > 0) v.negate(); u = v.clone().cross(n).normalize();
     const lu = lim(u), lv = lim(v), ln = lim(n);
-    return { n, u, v, lu, lv, ln, face, W: lu[1] - lu[0], H: lv[1] - lv[0], T: ln[1] - ln[0] };
+    return { n, u, v, lu, lv, ln, face, tris, W: lu[1] - lu[0], H: lv[1] - lv[0], T: ln[1] - ln[0] };
   }
   function match(F, list) {
     let best = null; list.forEach((q, i) => { const W = q.P.W * 1000, H = q.P.H * 1000, t = q.P.t * 1000; if (F.T > t + 1.5) return;
@@ -140,7 +140,7 @@ window.lsdFlex = (() => {
   const inFace = (F, x, y) => F.face.some(t => { const q = t.p.map(p => [p.dot(F.u) - x, p.dot(F.v) - y]), s = q.map((a, i) => { const b = q[(i + 1) % 3]; return a[0] * b[1] - a[1] * b[0]; }); return s.every(v => v >= -1e-6) || s.every(v => v <= 1e-6); });
   function paintBoards(g, A, R, f) {
     const G = new THREE.Group(); G.name = 'flexmap'; const done = [], found = new Set();
-    panels(g).forEach(F => { const m = match(F, A.list); if (!m) return;
+    panels(g).forEach(F => { const m = (window.lsdJoints ? lsdJoints.match : match)(F, A.list); if (!m) return;   // Duet list l: a top and a bottom held differently are two boards
       const mid = F.u.clone().multiplyScalar((F.lu[0] + F.lu[1]) / 2).addScaledVector(F.v, (F.lv[0] + F.lv[1]) / 2);
       if (done.some(d => d.i === m.i && d.mid.distanceTo(mid) < 3 && Math.abs(d.n.dot(F.n)) > 0.999 && Math.abs(d.at - (F.ln[0] + F.ln[1]) / 2) < A.list[m.i].P.t * 1000)) return;
       done.push({ i: m.i, mid, n: F.n, at: (F.ln[0] + F.ln[1]) / 2 }); found.add(m.i);
@@ -176,8 +176,8 @@ window.lsdFlex = (() => {
   const bars = [], boxes = [];
   const key = () => `<span class="fx-key"><i></i></span>`;
   function line(S) {
-    if (S.whole) { const r = S.whole.r, s = lsdWalls.score(r), now = lsdWalls.pick || s.f, q = lsdWalls.near(r, now), rel = v => v < 0 ? `${Math.abs(v).toFixed(0)} dB below` : `${v.toFixed(0)} dB above`;
-      return `${rel(Math.abs(Math.log2(now / s.f)) > 0.05 ? q.all : s.peak)} the woofer`; }
+    if (S.whole) { const r = S.whole.r, s = lsdWalls.score(r), now = lsdWalls.pick || s.f, q = lsdWalls.at(r, now), rel = v => v < 0 ? `${Math.abs(v).toFixed(0)} dB below` : `${v.toFixed(0)} dB above`;
+      return `${rel(q.all)} the woofer`; }
     const miss = stats ? stats.of - stats.found : 0;
     return miss ? `${miss} of ${stats.of} boards not shown` : '';
   }
@@ -193,6 +193,7 @@ window.lsdFlex = (() => {
     let h;
     if (need(S)) h = `<div class="fx-row"><span>${lsdWalls.busy || lsdShake.busy ? 'Solving the panels…' : 'The panels have not been solved for this design.'}</span>${lsdWalls.busy || lsdShake.busy ? '' : '<button type="button" class="btn" data-fx="go">Solve</button>'}</div>`;
     else { const whole = !!S.whole, T = whole ? lsdWalls.tones(S.whole.r) : boardTones(S.boards, S.R), now = whole ? (lsdWalls.pick || lsdWalls.score(S.whole.r).f) : bpick, top = whole ? lsdWalls.score(S.whole.r).f : 0, list = whole && !T.some(f => Math.abs(f - top) < 0.6) ? T.concat(top).sort((a, b) => a - b) : T;
+      if (window.lsdFlexSlide) { card.hidden = false; lsdFlexSlide.show(card, { whole, tones: list, now, top, lo: LO, line: line(S) }); if (!window.lsdTurnDrag) lsdFlexAt(); return; }   // v0.537 (Duet, list m) the slider down the left of the model
       h = `<div class="fx-row"><select data-fx="tone" aria-label="Ringing tone">${list.map(f => `<option value="${f}"${Math.abs(f - now) < 0.6 ? ' selected' : ''}>${Math.round(f)} Hz${whole && Math.abs(f - top) < 0.6 && innerWidth > 700 ? ' (loudest)' : ''}</option>`).join('')}</select><span class="fx-scale">${key()}<span class="fx-marks">${whole ? `<b>${LO} dB</b><b>${LO / 2}</b><b>0 dB</b>` : '<b>still</b><b></b><b>moves most</b>'}</span></span></div><div class="fx-line">${line(S)}</div>`; }
     card.hidden = false; if (card._h !== h) { card._h = h; card.innerHTML = h; }
     const fp = main.querySelector('#freqpanel, #meh-freqpanel, .g-fp'), mr = main.getBoundingClientRect(), seen = fp && fp.offsetParent && !(window.lsdSwap && lsdSwap.get()), r = seen ? fp.getBoundingClientRect() : null;
@@ -231,5 +232,5 @@ window.lsdFlex = (() => {
       flowType('print'); setAppTab('print'); if (!$('tab-print').querySelector('.g-flexbtn').disabled || !flowPane('print').querySelector('[data-flexsw]').disabled || !card.hidden) bad.push('printed shell: the switch is not off'); }
     catch (e) { bad.push(e.message); } finally { APP.showFlex = was; appApply(); testing = false; all(); back(); setAppTab(keep); redraw(); }
     return res(!bad.length, bad.join('; ') || det); });
-  return { set, solve, paint, sync, redraw, level, tone, state: state_, setTone, get stats() { return stats; }, set testing(v) { testing = v; } };
+  return { set, solve, paint, sync, redraw, level, tone, state: state_, setTone, panels, match, inFace, grp, get stats() { return stats; }, set testing(v) { testing = v; } };   // panels, match, inFace, grp: Duet list l step 1 (joint lines)
 })();

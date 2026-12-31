@@ -66,7 +66,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '0.536';
+const APP_VERSION = '0.537';
 const APP_KEY = 'lsd-app';
 // v0.472 is this the very first start? Then the app opens on its own example. After that it opens where you left off
 var LSD_KEYS = ['lsd-spk', 'lsd-ways', 'lsd-tl', 'lsd-meh-design-v1'].concat(['sealed','ported','ob','th','fh','bp','print','esl','planar','xo','room'].map(k=> 'lsd-gt-' + k));
@@ -310,7 +310,7 @@ function nestShape(row, tab, d, s){ const nm = row.name, b = d.box, set = (P, w,
   if((tab==='sealed' || tab==='ported') && b){ const t = +s.t || 18;
     if(/^Brace, shelf/.test(nm) && b.br && b.br.n){ const B = b.br, S = braceShapes(B).S; if(!S) return; set(S.getPoints(1).map(p=> [p.x + B.wi/2, p.y + B.di/2]), B.wi, B.di); row.win = B.winS ? [pthRound(B.winS[0] + B.wi/2, B.winS[1] + B.di/2, B.winS[2] + B.wi/2, B.winS[3] + B.di/2, B.rc)] : []; return; }
     if(/^Brace, /.test(nm) && b.br && b.br.n){ const B = b.br, A = /side to side/.test(nm), S = braceShapes(B)[A ? 'A' : 'B']; if(!S) return; const hw = (A ? B.wi : B.di)/2; set(S.getPoints(1).map(p=> [p.x + hw, p.y]), 2*hw, B.hi); row.win = (A ? B.winA : B.winB).map(w=> pthRound(w[0] + hw, w[1], w[2] + hw, w[3], B.rc)); return; }
-    if(!b.shape || b.shape==='rect') return; if(b.shape==='taper') return shpNest(nm, b, t, set, norm); const pr = boxProfile(b), Q = polyOffset(pr.pts, t);
+    if(!b.shape || b.shape==='rect' || ownBox(b)) return; if(b.shape==='taper') return shpNest(nm, b, t, set, norm); const pr = boxProfile(b), Q = polyOffset(pr.pts, t);
     if(pr.axis==='x' && /Side panel|^(Left|Right) side$/.test(nm)) set(...norm(Q.map(q=> [nm==='Right side' ? -q[0] : q[0], q[1]])));
     else if(pr.axis==='y' && /Top \/ bottom/.test(nm)) set(...norm(Q)); else if(pr.axis==='y' && /^Chamber divider/.test(nm)) set(...norm(pr.pts)); }
   else if(tab==='ob' && d.O){ if(/Baffle$/.test(nm) && s.shape && s.shape!=='rect') row.poly = d.O.pts.map(p=> [p[0] + s.W/2, p[1]]);
@@ -323,7 +323,7 @@ function nestRows(){
     if(tab==='tl'){ const d = computeDesign(state); buildCutList(d).concat(lsdMouth.headRows('tl', true).filter(r=> r.thk > 0)).forEach(r=> out.push(Object.assign({ name:r.part, qty:r.qty, w:r.w, h:r.h, thk:+r.thk, note:nestStrip(r.note) }, r.poly ? { poly:r.poly } : {}, r.holes ? { holes:r.holes } : {}))); }
     else if(tab==='meh'){ const geo = [], dM = computeMEH(meh); mehDxf(dM, geo); mehCutRows(dM).forEach((r, i)=>{ if(r.a > 0 && r.l > 0) out.push({ poly:geo[i] && geo[i].poly, win:geo[i] && geo[i].win, holes:geo[i] && geo[i].holes, name:r.part, qty:r.qty, w:Math.max(r.a, r.b||0), h:r.l, thk:+r.t, note:nestStrip(r.note) + (r.b && Math.abs(r.a - r.b) > 1 ? ` Trapezoid: ${Math.round(r.a)} mm at one end, ${Math.round(r.b)} mm at the other.` : '') }); }); }
     else if(GT[tab] && GT[tab].d && GT[tab].cut){ const t = GT[tab], s = t.s;
-      t.cut(t.d, s).forEach(r=>{ if(typeof r.a==='number' && typeof r.b==='number' && typeof r.thk==='number' && r.a > 0 && r.b > 0){ const row = { name:r.part, qty:r.qty, w:r.a, h:r.b, thk:r.thk, note:nestStrip(r.note) }; if(r.holes) row.holes = r.holes; if(r.win) row.win = r.win; nestShape(row, tab, t.d, s); if(r.poly) row.poly = r.poly;
+      t.cut(t.d, s).forEach(r=>{ if(typeof r.a==='number' && typeof r.b==='number' && typeof r.thk==='number' && r.a > 0 && r.b > 0){ const row = { name:r.part, qty:r.qty, w:r.a, h:r.b, thk:r.thk, note:nestStrip(r.note) }; if(r.holes) row.holes = r.holes; if(r.win) row.win = r.win; nestShape(row, tab, t.d, s); if(r.poly) row.poly = r.poly; if(r.own!==undefined){ const L = mntBoxLayout(tab, t.d, s), H = F=> F && L[F] ? mntDxfHoles(L[F], s.clr || 0, r.a) : []; if(r.qty===2 && (L.left.length || L.right.length) && r.own==='left'){ ['left', 'right'].forEach(F=> out.push(Object.assign({}, row, { qty:1, name:F==='left' ? 'Left side' : 'Right side', holes:H(F), poly:F==='left' ? row.poly : row.poly.map(p=> [r.a - p[0], p[1]]).reverse() }))); return; } const h = H(r.own); if(h.length) row.holes = h; out.push(row); return; }
         if(!r.drawn && (tab==='sealed' || tab==='ported') && /front/i.test(r.part) && /baffle/i.test(r.part)){ const L = mntCutLayout(tab, t.d, s), c = s.clr || 0; row.holes = mntDxfHoles(L.front.filter(o=> !o.up), c, r.a);   // v3.54 every cut-out, pocket and screw hole
           if(/front \/ back/i.test(r.part)){ row.qty = 1; row.name = 'Front baffle'; out.push(row); out.push(Object.assign({}, row, { name:'Back panel', holes:mntDxfHoles(L.back, c, r.a), note:row.note })); return; } }
         if(!r.drawn && r.shp==='front2') row.holes = mntDxfHoles(mntBoxLayout(tab, t.d, s).front.filter(o=> o.up), s.clr || 0, r.a);   // v0.535 the upper front of a stepped box

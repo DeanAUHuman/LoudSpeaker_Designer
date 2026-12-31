@@ -89,7 +89,7 @@ window.lsdRows = (() => {
     if (V.length) return V.join(' · '); if (C.length) { const n = C.filter(c => c.checked).length; return n ? n + ' on' : 'Off'; } const r = Math.max(s.querySelectorAll('tbody tr').length, s.querySelectorAll('tr').length - 1); return r ? r + (r === 1 ? ' line' : ' lines') : 'Open'; };
   R.own = { 'Driver chambers': () => { const s = GT[window.appTab] && GT[window.appTab].s; return s && (+s.chM > 0 || +s.chU > 0) ? 'Set' : 'Auto'; },
     'Wall vibration': s => /\bdB\b/.test(s.textContent) && s.querySelector('canvas') ? 'Solved' : 'Not solved', Display: s => { const c = [...s.querySelectorAll('input[type=checkbox]')].filter(x => !x.closest('[hidden]')); return c.filter(x => x.checked).length + ' of ' + c.length + ' on'; },
-    Amp: s => { const n = GT[FLOW.spk] && +GT[FLOW.spk].s.Pin, v = [...s.querySelectorAll('select')].map(x => x.selectedOptions[0] ? q(x.selectedOptions[0].textContent) : '').find(x => /mm|AWG/.test(x)); return [n > 0 && n + ' W', v].filter(Boolean).join(' · '); }, Graph: () => lsdSwap.get() ? 'On the right' : 'Below', 'Build pack': s => { const x = s.querySelector('select'); return x && x.value === '2' ? 'A pair' : 'One'; },
+    Amp: () => window.lsdAmp && lsdAmp.hi ? Math.round(lsdAmp.W()) + ' W' : 'Small signal', Graph: () => lsdSwap.get() ? 'On the right' : 'Below', 'Build pack': s => { const x = s.querySelector('select'); return x && x.value === '2' ? 'A pair' : 'One'; },
     'Solver status': () => { const b = [...document.querySelectorAll('header button')].find(x => /^[123]D$/.test(q(x.textContent)) && (x.getAttribute('aria-pressed') === 'true' || x.classList.contains('on') || x.classList.contains('active'))); return b ? q(b.textContent) : 'Solvers'; } };
   R.paint = sp => { if (!sp) return; sp.querySelectorAll('.field').forEach(R.field);
     sp.querySelectorAll('section.grp').forEach(s => { const h = s.querySelector(':scope > h2'); if (!h || s.classList.contains('flow-add')) return; const title = s.classList.contains('flow-link') ? s.dataset.title : flowTitle(s); let e = h.querySelector(':scope > .h2-sum, :scope > .h2-drv, :scope > .flow-tag, :scope > #tl-drvname');
@@ -98,6 +98,9 @@ window.lsdRows = (() => {
       else if (e && e.classList.contains('h2-sum')) { const v = R.short(title, e.textContent); if (v !== e.textContent) e.textContent = v; }
       const own = h.querySelector(':scope > .tip:not([data-gath])'), g = h.querySelector(':scope > .tip[data-gath]'); if (own) { if (g) g.remove(); return; } const L = lsdTips.list(s); if (!L.length) { if (g) g.remove(); return; }
       const t = g || document.createElement('span'); if (!g) { t.className = 'tip'; t.tabIndex = 0; t.dataset.gath = '1'; t.textContent = 'i'; h.appendChild(t); } const w = L[0].filter(Boolean).join(': '); if (t.dataset.tip !== w) t.dataset.tip = w; }); };
+  // v0.537 a heading follows its own controls at once
+  let soon = 0; R.soon = () => { clearTimeout(soon); soon = setTimeout(() => { try { R.paint(flowPane(window.appTab)); } catch (e) {} }, 0); };
+  ['click', 'change'].forEach(n => document.addEventListener(n, e => { if (e.target.closest && e.target.closest('section.grp, .xb-card')) R.soon(); }, true));
   const ft = window.flowTags; window.flowTags = function () { const r = ft.apply(this, arguments); try { R.paint(flowPane(window.appTab)); } catch (e) { lsdLog('section rows', e); } return r; };
   return R;
 })();

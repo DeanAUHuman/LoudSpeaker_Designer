@@ -25,6 +25,7 @@ window.lsdShake = (() => {
       const brace = ch && ch.brace2; if (brace && !P.wins && id !== 'ob') { const k = H >= W ? 'holdY' : 'holdX', L = Math.max(W, H); P[k] = Array.from({ length: brace }, (_, i) => L * (i + 1) / (brace + 1)); }
       const key = JSON.stringify(P); let at = seen.get(key); if (at === undefined) { at = list.length; seen.set(key, at); list.push({ P, kind, name: r.name.replace(/<[^>]+>/g, '').replace(/^[\d, ]+·\s*/, ''), qty: 0, poly: !!r.poly }); } else if (!list[at].name.includes(r.name.replace(/^[\d, ]+·\s*/, ''))) list[at].name += ' and ' + r.name.replace(/^[\d, ]+·\s*/, '').toLowerCase(); list[at].qty += +r.qty || 1; });
     if (!list.length) return { err: 'This design has no flat boards to solve.' };
+    if (window.lsdJoints) lsdJoints.add(id, list, edges);   // Duet list l step 1: hold each board where the model's other boards meet it
     const J = { kind: 'panels', fmax: FMAX, boards: list.map(q => q.P) };
     return { id, J, list, sheet, eta: lsdWalls.MAT[sheet] || lsdWalls.MAT.mdf, key: id + JSON.stringify(J) };
   };

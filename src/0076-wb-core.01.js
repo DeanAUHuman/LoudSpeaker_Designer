@@ -48,7 +48,7 @@ function wlTri(a, b) { const n = a.length, d = a.slice(), e = b.slice(0, n - 1).
 function wpBuild(P) {
   const wins = P.wins || [], at = (k, lo) => [].concat(...wins.map(w => [w[k], w[k] + w[lo]]));
   const axis = (L, fixed) => { const s = [0].concat([...new Set(fixed.filter(v => v > 0.004 && v < L - 0.004).map(v => +v.toFixed(5)))].sort((a, b) => a - b), [L]), o = [0]; for (let i = 1; i < s.length; i++) { const n = Math.max(s.length === 2 ? 6 : 1, Math.ceil((s[i] - s[i - 1]) / P.h - 1e-9)); for (let k = 1; k <= n; k++) o.push(s[i - 1] + (s[i] - s[i - 1]) * k / n); } return o; };
-  const X = axis(P.W, at('x', 'w').concat(P.holdX || [])), Y = axis(P.H, at('y', 'h').concat(P.holdY || [])), nu = X.length, nv = Y.length;
+  const LN = P.lines || [], X = axis(P.W, at('x', 'w').concat(P.holdX || [], ...LN.map(L => [L.a[0], L.b[0]]))), Y = axis(P.H, at('y', 'h').concat(P.holdY || [], ...LN.map(L => [L.a[1], L.b[1]]))), nu = X.length, nv = Y.length;
   const inWin = (x, y) => wins.some(w => x > w.x && x < w.x + w.w && y > w.y && y < w.y + w.h);
   const used = new Uint8Array(nu * nv), live = [];
   for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu - 1; i++) if (!inWin((X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2)) { live.push([i, j]); used[i + nu * j] = used[i + 1 + nu * j] = used[i + nu * (j + 1)] = used[i + 1 + nu * (j + 1)] = 1; }
@@ -57,6 +57,13 @@ function wpBuild(P) {
   const hold = (i, j, along, how) => { const q = 4 * (i + nu * j); if (how !== 'held' && how !== 'clamped') return; fix[q] = 1; fix[q + (along === 'y' ? 2 : 1)] = 1; if (how === 'clamped') { fix[q + (along === 'y' ? 1 : 2)] = 1; fix[q + 3] = 1; } };
   for (let j = 0; j < nv; j++) { hold(0, j, 'y', E.l); hold(nu - 1, j, 'y', E.r); (P.holdX || []).forEach(v => X.forEach((x, i) => { if (Math.abs(x - v) < 1e-4) hold(i, j, 'y', 'held'); })); }
   for (let i = 0; i < nu; i++) { hold(i, 0, 'x', E.b); hold(i, nv - 1, 'x', E.t); (P.holdY || []).forEach(v => Y.forEach((y, j) => { if (Math.abs(y - v) < 1e-4) hold(i, j, 'x', 'held'); })); }
+  // Duet list l step 1: lines where another board is glued on, part lines and sloped ones too: { a:[x, y], b:[x, y], how:'held' | 'clamped' }.
+  // A straight line holds the grid line through it. A sloped one is held where it really runs, by very stiff springs along it (added below, after the board itself).
+  const near = (Z, v) => { let k = 0; Z.forEach((z, i) => { if (Math.abs(z - v) < Math.abs(Z[k] - v)) k = i; }); return k; };
+  LN.forEach(L => { const [x0, y0] = L.a, [x1, y1] = L.b, how = L.how === 'clamped' ? 'clamped' : 'held', dx = x1 - x0, dy = y1 - y0, inX = x => x >= Math.min(x0, x1) - 1e-4 && x <= Math.max(x0, x1) + 1e-4, inY = y => y >= Math.min(y0, y1) - 1e-4 && y <= Math.max(y0, y1) + 1e-4;
+    if (Math.abs(dx) < 1e-4) { const i = near(X, x0); Y.forEach((y, j) => { if (inY(y)) hold(i, j, 'y', how); }); }
+    else if (Math.abs(dy) < 1e-4) { const j = near(Y, y0); X.forEach((x, i) => { if (inX(x)) hold(i, j, 'x', how); }); }
+  });
   const dof = new Int32Array(nu * nv * 4).fill(-1); let n = 0;
   for (let k = 0; k < nu * nv; k++) if (used[k]) for (let c = 0; c < 4; c++) if (!fix[4 * k + c]) dof[4 * k + c] = n++;
   const rows = Array.from({ length: n }, () => new Map()), mass = Array.from({ length: n }, () => new Map()), add = (T, a, b, v) => { if (a >= b) T[a].set(b, (T[a].get(b) || 0) + v); };
@@ -67,6 +74,13 @@ function wpBuild(P) {
     for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const c = nd[(a >> 1) + 2 * (b >> 1)]; id.push(dof[4 * (c[0] + nu * c[1]) + (a & 1) + 2 * (b & 1)]); }
     cells.push({ d, id, lo: id.map((g, k) => Hx.L[k & 3] * Hy.L[k >> 2]), a: (X[i + 1] - X[i]) * (Y[j + 1] - Y[j]) });
     for (let p = 0; p < 16; p++) if (id[p] >= 0) for (let q = 0; q < 16; q++) if (id[q] >= 0) { const a = p & 3, b = p >> 2, c = q & 3, e = q >> 2; add(rows, id[p], id[q], D * (Hx.A2[a][c] * Hy.A0[b][e] + Hx.A0[a][c] * Hy.A2[b][e] + P.nu * (Hx.B[a][c] * Hy.B[e][b] + Hx.B[c][a] * Hy.B[b][e]) + 2 * (1 - P.nu) * Hx.A1[a][c] * Hy.A1[b][e])); add(mass, id[p], id[q], m * Hx.A0[a][c] * Hy.A0[b][e]); } }
+  // Duet list l step 1: a sloped line, held by springs at points along it, far stiffer than the board between grid lines (movement, and turning across it when clamped)
+  { const hm = Math.min(...X.slice(1).map((x, i) => x - X[i]), ...Y.slice(1).map((y, j) => y - Y[j])), kw = 1e4 * D0 / hm ** 3, kr = 1e4 * D0 / hm, cell = new Map(); live.forEach(([i, j], k) => cell.set(i + nu * j, k));
+    const her1 = (s, h) => [[1 - 3 * s * s + 2 * s ** 3, h * (s - 2 * s * s + s ** 3), 3 * s * s - 2 * s ** 3, h * (s ** 3 - s * s)], [(6 * s * s - 6 * s) / h, 1 - 4 * s + 3 * s * s, (6 * s - 6 * s * s) / h, 3 * s * s - 2 * s]], spot = (Z, v) => { let k = 0; while (k < Z.length - 2 && Z[k + 1] <= v) k++; return k; };
+    LN.forEach(L => { const [x0, y0] = L.a, [x1, y1] = L.b, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy); if (Math.abs(dx) < 1e-4 || Math.abs(dy) < 1e-4 || len < 1e-3) return; const nx = -dy / len, ny = dx / len, N = Math.ceil(len / hm * 3), ds = len / N;
+      for (let k = 0; k <= N; k++) { const x = x0 + dx * k / N, y = y0 + dy * k / N, i = spot(X, x), j = spot(Y, y), c = cells[cell.get(i + nu * j)]; if (!c) continue; const w = (k === 0 || k === N ? 0.5 : 1) * ds, hx = X[i + 1] - X[i], hy = Y[j + 1] - Y[j], [Nx, Dx] = her1((x - X[i]) / hx, hx), [Ny, Dy] = her1((y - Y[j]) / hy, hy);
+        const g = [], gn = []; for (let p = 0; p < 16; p++) { const a = p & 3, b = p >> 2; g.push(Nx[a] * Ny[b]); gn.push(nx * Dx[a] * Ny[b] + ny * Nx[a] * Dy[b]); }
+        for (let p = 0; p < 16; p++) if (c.id[p] >= 0) for (let q = 0; q < 16; q++) if (c.id[q] >= 0) add(rows, c.id[p], c.id[q], w * (kw * g[p] * g[q] + (L.how === 'clamped' ? kr * gn[p] * gn[q] : 0))); } }); }
   // a stiff strip along an edge (a wing folded back): a beam bending with that edge
   Object.keys(P.beams || {}).forEach(side => { const b = P.beams[side], alongY = side === 'l' || side === 'r', C = alongY ? Y : X; for (let k = 0; k < C.length - 1; k++) { const H = her(C[k + 1] - C[k]), id = []; for (let a = 0; a < 4; a++) { const c = k + (a >> 1), node = alongY ? (side === 'l' ? 0 : nu - 1) + nu * c : c + nu * (side === 'b' ? 0 : nv - 1); id.push(used[node] ? dof[4 * node + (a & 1) * (alongY ? 2 : 1)] : -1); } for (let a = 0; a < 4; a++) if (id[a] >= 0) for (let c = 0; c < 4; c++) if (id[c] >= 0) { add(rows, id[a], id[c], b.EI * H.A2[a][c]); add(mass, id[a], id[c], b.m * H.A0[a][c]); } } });
   return { n, rows, mass, X, Y, dof, cells };
@@ -90,7 +104,12 @@ function wallJob(J, prog) { const discs = (J.discs || []).map(o => Object.assign
   // the air inside: every standing wave of the box up to twice the top frequency, the even squeeze first
   const air = []; const lim = 2 * top; for (let i = 0; i <= 2 * J.W * lim / c; i++) for (let j = 0; j <= 2 * J.H * lim / c; j++) for (let k = 0; k <= 2 * J.D * lim / c; k++) { const w = Math.PI * c * Math.hypot(i / J.W, j / J.H, k / J.D); if (w > 2 * Math.PI * lim) continue; const g = p => Math.cos(i * Math.PI * p.x / J.W) * Math.cos(j * Math.PI * p.y / J.H) * Math.cos(k * Math.PI * p.z / J.D), e = (i ? 2 : 1) * (j ? 2 : 1) * (k ? 2 : 1), s = J.src.reduce((t, o) => t + g({ x: o.x, y: o.y, z: J.D }), 0) / J.src.length; air.push({ w, s, e, m: M.map((_, m) => cells.reduce((t, o) => t + o.m[m] * g(o.p), 0)) }); }
   const kick = M.map((_, m) => cells.reduce((t, o) => t + (o.d && o.d.kick !== false ? o.m[m] / o.d.area : 0), 0) / Math.max(1, discs.filter(o => o.kick !== false).length)), dirs = []; for (let i = 0; i < 26; i++) { const y = 1 - 2 * (i + 0.5) / 26, r = Math.sqrt(1 - y * y), a = i * 2.399963; dirs.push([r * Math.cos(a), y, r * Math.sin(a)]); }
-  const out = J.fs.map(f => { const w = 2 * Math.PI * f, k = w / c, n = M.length, Ar = new Float64Array(n * (n + 1)), Ai = new Float64Array(n * (n + 1)), nc = n + 1;
+  // v0.537 (Duet, list m) the solve at one frequency is wlForced, kept with the result so Panel flex can solve any frequency later
+  const Y = { J: { eta: J.eta, Mms: J.Mms, S: J.S, Qair: J.Qair, air: J.air, V: J.V, W: J.W, H: J.H, D: J.D, c }, M: M.map(m => ({ f: m.f })), kick, air, cells, dirs }, out = J.fs.map(f => wlForced(Y, f));
+  const shape = B.faces.map(name => { const f = B.F[name]; return { name, nu: f.nu, nv: f.nv, U: f.U, V: f.V, w: M.map(m => { const o = new Float32Array(f.nu * f.nv); for (let i = 0; i < o.length; i++) { const g = f.dof[4 * i]; o[i] = g < 0 ? 0 : m.x[g]; } return o; }) }; });
+  return { n: B.n, modes: M.map((m, i) => ({ f: m.f, e: B.faces.map((_, q) => cells.reduce((t, o) => t + (o.q === q ? o.m[i] ** 2 / o.a : 0), 0)) })), rows: out, shape, vol: M.map((_, i) => cells.reduce((t, o) => t + o.m[i], 0)), press: air[0] ? air[0].m : [], sys: wlKeep(Y) }; }
+/* v0.537 (Duet, list m) one frequency of the whole box, walls and air together: the same sums wallJob always did, from its modes */
+function wlForced(Y, f) { const J = Y.J, M = Y.M, kick = Y.kick, air = Y.air, cells = Y.cells, dirs = Y.dirs, c = J.c; const w = 2 * Math.PI * f, k = w / c, n = M.length, Ar = new Float64Array(n * (n + 1)), Ai = new Float64Array(n * (n + 1)), nc = n + 1;
     // walls and air together: the air pushes the walls, and the walls moving squeeze the air
     for (let i = 0; i < n; i++) { const W = (2 * Math.PI * M[i].f) ** 2; Ar[i * nc + i] = W - w * w; Ai[i * nc + i] = J.eta * W; Ar[i * nc + n] = -J.Mms / J.S * kick[i]; }
     air.forEach(a => { const x = a.w * a.w - w * w, y = a.w ? w * a.w / J.Qair : 0, q = x * x + y * y, g = J.air * c * c / J.V * a.e, gr = g * x / q, gi = -g * y / q; for (let i = 0; i < n; i++) { const ci = a.m[i]; if (Math.abs(ci) < 1e-12) continue; const r = i * nc; for (let l = 0; l < n; l++) { const v = w * w * ci * a.m[l]; Ar[r + l] -= v * gr; Ai[r + l] -= v * gi; } Ar[r + n] -= ci * a.s * gr; Ai[r + n] -= ci * a.s * gi; } });
@@ -98,9 +117,9 @@ function wallJob(J, prog) { const discs = (J.discs || []).map(o => Object.assign
     const A = Array(n); for (let i = n - 1; i >= 0; i--) { let r = Ar[i * nc + n], m = Ai[i * nc + n]; for (let l = i + 1; l < n; l++) { const xr = Ar[i * nc + l], xi = Ai[i * nc + l]; r -= xr * A[l][0] - xi * A[l][1]; m -= xr * A[l][1] + xi * A[l][0]; } const pr = Ar[i * nc + i], pi = Ai[i * nc + i], pq = pr * pr + pi * pi; A[i] = [(r * pr + m * pi) / pq, (m * pr - r * pi) / pq]; }
     // movement to sound: every piece of wall a small source, averaged over all directions, against the woofer's own (one source of 1 m³/s²)
     const S = cells.map(o => { let a = 0, b = 0; o.m.forEach((v, i) => { a += v * A[i][0]; b += v * A[i][1]; }); return [-w * w * a, -w * w * b]; }), by = new Float64Array(6); let tot = 0; dirs.forEach(d => { const R = new Float64Array(6), I = new Float64Array(6); cells.forEach((o, i) => { const h = k * (d[0] * (o.p.x - J.W / 2) + d[1] * (o.p.y - J.H / 2) + d[2] * (o.p.z - J.D / 2)), C = Math.cos(h), s = Math.sin(h); R[o.q] += S[i][0] * C - S[i][1] * s; I[o.q] += S[i][0] * s + S[i][1] * C; }); let a = 0, b = 0; for (let q = 0; q < 6; q++) { a += R[q]; b += I[q]; by[q] += R[q] ** 2 + I[q] ** 2; } tot += a * a + b * b; });
-    return { f, all: 10 * Math.log10(Math.max(1e-30, tot / 26)), by: Array.from(by, v => 10 * Math.log10(Math.max(1e-30, v / 26))), A }; });
-  const shape = B.faces.map(name => { const f = B.F[name]; return { name, nu: f.nu, nv: f.nv, U: f.U, V: f.V, w: M.map(m => { const o = new Float32Array(f.nu * f.nv); for (let i = 0; i < o.length; i++) { const g = f.dof[4 * i]; o[i] = g < 0 ? 0 : m.x[g]; } return o; }) }; });
-  return { n: B.n, modes: M.map((m, i) => ({ f: m.f, e: B.faces.map((_, q) => cells.reduce((t, o) => t + (o.q === q ? o.m[i] ** 2 / o.a : 0), 0)) })), rows: out, shape, vol: M.map((_, i) => cells.reduce((t, o) => t + o.m[i], 0)), press: air[0] ? air[0].m : [] }; }
+    return { f, all: 10 * Math.log10(Math.max(1e-30, tot / 26)), by: Array.from(by, v => 10 * Math.log10(Math.max(1e-30, v / 26))), A }; }
+// what wlForced needs, in typed arrays so it travels from the worker and is kept small
+function wlKeep(Y) { return { J: Y.J, M: Y.M, kick: Float64Array.from(Y.kick), dirs: Y.dirs, air: Y.air.map(a => ({ w: a.w, s: a.s, e: a.e, m: Float32Array.from(a.m) })), cells: Y.cells.map(o => ({ q: o.q, p: o.p, m: Float32Array.from(o.m) })) }; }
 
 /* v0.453 room bass in 3D: the wave equation stepped in time on a finite-volume grid that follows the real walls.
    Lengths in m: x across, y from the front wall, z up. Level 1 = the free-field pressure of the same source at 1 m. */

@@ -95,8 +95,8 @@
       if (!d || (id !== 'tl' && id !== 'ob' && !d.box)) return { items, W };   // no drivers yet: an empty board
       if (id === 'ob') { const t = s.t || 25; W = s.W; line('panel', [t / 2, 0], [t / 2, d.H], t); (d.ys || [d.yC]).forEach(y => drv('woofer', 0, y, s.frameD)); return { items, W }; }
       const t = d.t || s.t || 18, D = id === 'tl' ? d.dext : d.box.D, H = id === 'tl' ? d.hext : d.box.H; W = Math.round(id === 'tl' ? d.wext : d.box.W);
-      const a = t / 2; const st = id !== 'tl' && d.box.shape === 'step' && d.box.ys < d.box.h - 1 ? d.box : null; if (st) { const y = t + st.ys + t / 2, x = st.sd + a; line('panel', [a, a], [a, y], t); line('panel', [a, y], [x, y], t); line('panel', [x, y], [x, H - a], t); line('panel', [x, H - a], [D - a, H - a], t); } else { line('panel', [a, a], [a, H - a], t); line('panel', [a, H - a], [D - a, H - a], t); } line('panel', [D - a, H - a], [D - a, a], t); line('panel', [D - a, a], [a, a], t);
-      if (id !== 'tl' && d.box.ch) d.box.ch.forEach(z => { const y = z.lower ? t + z.y1 + t / 2 : t + z.y0 - t / 2; items.push({ type: 'panel', pts: [[t, y], [D - t, y]], t, div: 1 }); });   // v0.435 the dividers between the drivers' chambers
+      const a = t / 2; const G = id !== 'tl' && ownBox(d.box) ? lsdBody.geo(d.box) : null, st = id !== 'tl' && d.box.shape === 'step' && d.box.ys < d.box.h - 1 ? d.box : null; if (st) { const y = t + st.ys + t / 2, x = st.sd + a; line('panel', [a, a], [a, y], t); line('panel', [a, y], [x, y], t); line('panel', [x, y], [x, H - a], t); line('panel', [x, H - a], [D - a, H - a], t); } else if (G && !G.bad) { const Q = lsdShape.offsetPoly(G.out.side, -a).map(p => [D / 2 - p[0], p[1] + t]); Q.forEach((p, i) => line('panel', p, Q[(i + 1) % Q.length], t)); } else { line('panel', [a, a], [a, H - a], t); line('panel', [a, H - a], [D - a, H - a], t); } if (!G || G.bad) { line('panel', [D - a, H - a], [D - a, a], t); line('panel', [D - a, a], [a, a], t); }
+      if (id !== 'tl' && d.box.ch) d.box.ch.forEach(z => { const y = z.lower ? t + z.y1 + t / 2 : t + z.y0 - t / 2; const Z = G && !G.bad ? lsdShape.runsAt([G.inn.side], y - t)[0] : null; items.push({ type: 'panel', pts: Z ? [[D / 2 - Z[1], y], [D / 2 - Z[0], y]] : [[t, y], [D - t, y]], t, div: 1 }); });   // v0.435 the dividers between the drivers' chambers
       if (id === 'tl') { let z = t; const inner = H - 2 * t; (d.laneDepths || []).forEach((l, i) => { z += l; if (i >= d.folds - 1) return; const gap = Math.min(Math.max((l + d.laneDepths[i + 1]) / 2, 30), inner * 0.6), x = z + d.it / 2; line('panel', [x, tlTop(d, i) ? t : t + gap], [x, tlTop(d, i) ? H - t - gap : H - t], d.it); z += d.it; });
         const mh = d.mouth.h, v = state.ventloc, open = (i, p, r, c0, c1) => { const w = items[i]; items.splice(i, 1, Object.assign({}, w, { pts: [w.pts[0], c0] }), Object.assign({}, w, { pts: [c1, w.pts[1]] })); items.push({ type: 'open', pts: [p, r] }); };
         if (v === 'front') open(0, [a, t], [a, t + mh], [a, t], [a, t + mh]); else if (v === 'rear') open(2, [D - a, t + 6], [D - a, t + 6 + mh], [D - a, t + 6 + mh], [D - a, t + 6]); else { const c = d.lastLaneCenterFromFront + t; open(3, [c - mh / 2, a], [c + mh / 2, a], [c + mh / 2, a], [c - mh / 2, a]); }
@@ -185,16 +185,16 @@
   const size = () => { const r = q('.d2-svg').getBoundingClientRect(); return { w: r.width || 600, h: r.height || 400, r }; };
   function fit() {
     const P = E.D.items.flatMap(o => o.type === 'curve' ? poly(o) : o.pts), s = size(), x0 = P.length ? Math.min(...P.map(p => p[0])) : 0, x1 = P.length ? Math.max(...P.map(p => p[0])) : 400, y0 = P.length ? Math.min(...P.map(p => p[1])) : 0, y1 = P.length ? Math.max(...P.map(p => p[1])) : 600;
-    const I = lsdStrip.board(E.el, 8, 60); I.bottom = (q('.d2-bottom').offsetHeight || 70) + 12;   // v0.533 the tools are always down the right
-    const L = Math.max(56, I.left + 44), R = Math.max(24, I.right + 14), T = I.top + 28, B = I.bottom + 12, k = Math.max(0.05, Math.min((s.w - L - R) / Math.max(100, x1 - x0 + 60), (s.h - T - B) / Math.max(100, y1 - y0 + 60)));
+    const I = lsdStrip.board(E.el, E.id === 'sealed' || E.id === 'ported' ? 44 : 8, 60); I.bottom = (q('.d2-bottom').offsetHeight || 70) + 12;   // v0.533 the tools are always down the right
+    const bx = E.id === 'sealed' || E.id === 'ported', L = Math.max(56, I.left + (bx ? 60 : 44)), R = Math.max(24, I.right + (bx ? 34 : 14)), T = I.top + (bx ? 26 : 28), B = I.bottom + (bx ? 26 : 12), k = Math.max(0.05, Math.min((s.w - L - R) / Math.max(100, x1 - x0 + 60), (s.h - T - B) / Math.max(100, y1 - y0 + 60)));
     E.view = { k, x: L + (s.w - L - R) / 2 - k * (x0 + x1) / 2, y: T + (s.h - T - B) / 2 + k * (y0 + y1) / 2 };
   }
 
   const f0 = v => Math.round(v);
-  function dimLine(a, b, off, label, cls) {
-    const A = toScr(a), B = toScr(b), v = sub(B, A), l = len(v); if (l < 12) return ''; const n = [-v[1] / l, v[0] / l], A2 = add(A, mul(n, off)), B2 = add(B, mul(n, off)), m = lerp(A2, B2, 0.5);
+  function dimLine(a, b, off, label, cls, z, zv, ro) {
+    const A = toScr(a), B = toScr(b), v = sub(B, A), l = len(v); if (l < (z === 'D' ? 3 : 12)) return ''; const n = [-v[1] / l, v[0] / l], A2 = add(A, mul(n, off)), B2 = add(B, mul(n, off)), m = lerp(A2, B2, 0.5);
     let ang = Math.atan2(v[1], v[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-    return `<g class="d2-dim ${cls || ''}"><path d="M${A}L${A2}M${B}L${B2}M${A2}L${B2}"/><circle cx="${A2[0]}" cy="${A2[1]}" r="2"/><circle cx="${B2[0]}" cy="${B2[1]}" r="2"/><text x="${m[0]}" y="${m[1]}" transform="rotate(${ang} ${m[0]} ${m[1]})" dy="-4">${label}</text></g>`;
+    return `<g class="d2-dim ${cls || ''}"><path d="M${A}L${A2}M${B}L${B2}M${A2}L${B2}"/><circle cx="${A2[0]}" cy="${A2[1]}" r="2"/><circle cx="${B2[0]}" cy="${B2[1]}" r="2"/><text${lsdSize.at(z, zv, ro)} x="${m[0]}" y="${m[1]}" transform="rotate(${ang} ${m[0]} ${m[1]})" dy="-4">${label}</text></g>`;
   }
   function drawItem(o, i) {
     const k = E.view.k, sel = i === E.sel ? ' sel' : '', P = o.pts.map(toScr);
@@ -205,13 +205,14 @@
     if (o.type === 'damp') { const x = Math.min(P[0][0], P[1][0]), y = Math.min(P[0][1], P[1][1]); return `<rect class="d2-damp${sel}" x="${x}" y="${y}" width="${Math.abs(P[1][0] - P[0][0])}" height="${Math.abs(P[1][1] - P[0][1])}"/>`; }
     if (o.type === 'port' && o.out && !o.sl) return `<g class="d2-port${sel}">${sidePts(o).map(p => { const c = P[0].slice(); c[0] += (p[0] - o.pts[0][0]) * k; return `<circle class="fill" cx="${c[0]}" cy="${c[1]}" r="${o.d * k / 2}"/><circle class="rim" cx="${c[0]}" cy="${c[1]}" r="${o.d * k / 2}"/>`; }).join('')}<path class="axis" d="M${P[0]}L${P[1]}"/></g>`;   // v0.422 seen end on
     if (o.type === 'port') { const v = sub(P[1], P[0]), l = len(v) || 1, n = mul([-v[1] / l, v[0] / l], o.d * k / 2); return `<g class="d2-port${sel}"><path class="fill" d="M${add(P[0], n)}L${add(P[1], n)}L${sub(P[1], n)}L${sub(P[0], n)}Z"/><path d="M${add(P[0], n)}L${add(P[1], n)}M${sub(P[0], n)}L${sub(P[1], n)}"/><path class="axis" d="M${P[0]}L${P[1]}"/></g>`; }
-    if (o.type === 'dim') return dimLine(o.pts[0], o.pts[1], 22, f0(dist(o.pts[0], o.pts[1])), 'user' + sel);
+    if (o.type === 'dim') return dimLine(o.pts[0], o.pts[1], 22, f0(dist(o.pts[0], o.pts[1])), 'user' + sel, sel ? 'user' : '', dist(o.pts[0], o.pts[1]), 1);
     // a driver seen from the side: frame on the panel, cone going in, magnet behind it
     const R = o.size / 2 * k, dep = o.size * (o.type === 'tweeter' ? 0.22 : o.type === 'pr' ? 0.18 : 0.42) * k, path = o.type === 'pr' ? `M0 ${-R}L0 ${R}M0 ${-R * 0.8}L${dep} ${-R * 0.3}L${dep} ${R * 0.3}L0 ${R * 0.8}` : `M0 ${-R}L0 ${R}M0 ${-R * 0.85}L${dep * 0.7} ${-R * 0.3}L${dep * 0.7} ${R * 0.3}L0 ${R * 0.85}M${dep * 0.7} ${-R * 0.42}h${dep * 0.5}v${R * 0.84}h${-dep * 0.5}z`;
     const a = o.ang * Math.PI / 180, out = [Math.cos(a), -Math.sin(a)], at = sub(P[0], mul(out, dep * 1.2 + 8));
     return `<g class="d2-drv ${o.type}${sel}" transform="translate(${P[0]}) rotate(${-o.ang + 180})"><path d="${path}"/></g><text class="d2-name" data-di="${i}" x="${at[0]}" y="${at[1] + 4}" text-anchor="${out[0] > 0.3 ? 'end' : out[0] < -0.3 ? 'start' : 'middle'}"><title>${escH(dName(o.type))}</title>${escH(lsdApart.short(dName(o.type)))}</text>`;
   }
-  function paint() {
+  function paint() { paint0(); if (window.lsdReshape) lsdReshape.paint(); }
+  function paint0() {
     if (!E.on) return; E.dims = APP.showDims !== false; const dbtn = E.el.querySelector('[data-a=dims]'); if (dbtn) dbtn.classList.toggle('on', E.dims);
     const s = size(), k = E.view.k, I = E.D.items;
     let major = 100; while (major * k < 40) major *= 5; const minor = major / 5;
@@ -224,11 +225,11 @@
     // overall outside sizes
     const solid = I.filter(o => o.type === 'panel' || o.type === 'curve');
     const so = I[E.sel], own = so && isPart(so);
-    if (E.dims && solid.length && !own) { const B = solid.flatMap(o => poly(o).flatMap(p => [[p[0] - o.t / 2, p[1]], [p[0] + o.t / 2, p[1]], [p[0], p[1] - o.t / 2], [p[0], p[1] + o.t / 2]])), x0 = Math.min(...B.map(p => p[0])), x1 = Math.max(...B.map(p => p[0])), y0 = Math.min(...B.map(p => p[1])), y1 = Math.max(...B.map(p => p[1]));
-      h += dimLine([x0, y1], [x1, y1], -22, f0(x1 - x0) + ' deep', 'all') + dimLine([x0, y0], [x0, y1], -30, f0(y1 - y0) + ' high', 'all'); }
+    if (E.dims && solid.length && !own) { const B = solid.flatMap(o => poly(o).flatMap(p => [[p[0] - o.t / 2, p[1]], [p[0] + o.t / 2, p[1]], [p[0], p[1] - o.t / 2], [p[0], p[1] + o.t / 2]])), x0 = Math.min(...B.map(p => p[0])), x1 = Math.max(...B.map(p => p[0])), y0 = Math.min(...B.map(p => p[1])), y1 = Math.max(...B.map(p => p[1])), bx = E.id === 'sealed' || E.id === 'ported', as = bx && !E.touched && GT[E.id].d && lsdReshape.now(GT[E.id]), dd = as ? as.D : x1 - x0, ob = E.id === 'ob' ? solid[0].t / 2 : 0, hh = as ? as.H : y1 - y0 - 2 * ob;
+      h += dimLine([x0, y1], [x1, y1], bx ? -46 : -22, f0(dd) + ' deep', 'all', 'D', dd) + dimLine([x0, y0 + ob], [x0, y1 - ob], bx ? -46 : -30, f0(hh) + ' high', 'all', 'H', hh); }
     if (own) h += ownDims(so);
-    else if (so && so.type !== 'dim') { if (LINE.includes(so.type) || so.type === 'port') h += dimLine(so.pts[0], so.pts[1], 18, f0(dist(so.pts[0], so.pts[1])), 'one');
-      if (so.pts.length === 1) h += dimLine([so.pts[0][0], 0], so.pts[0], 40, f0(so.pts[0][1]) + ' up', 'one'); }
+    else if (so && so.type !== 'dim') { if (LINE.includes(so.type) || so.type === 'port') h += dimLine(so.pts[0], so.pts[1], 18, f0(dist(so.pts[0], so.pts[1])), 'one', so.type === 'curve' ? '' : 'len', dist(so.pts[0], so.pts[1]));
+      if (so.pts.length === 1) h += dimLine([so.pts[0][0], 0], so.pts[0], 40, f0(so.pts[0][1]) + ' up', 'one', 'y', so.pts[0][1]); }
     // anchors: solid where parts join
     const ends = I.flatMap((o, i) => (o.type === 'curve' ? o.pts.slice(0, 2) : o.pts).map(p => ({ p, i })));
     ends.forEach(e => { const joined = ends.some(f => f.i !== e.i && same(f.p, e.p)), a = toScr(e.p); h += `<circle class="d2-anc${joined ? ' join' : ''}${e.i === E.sel ? ' sel' : ''}" cx="${a[0]}" cy="${a[1]}" r="${e.i === E.sel ? 6 : 3.5}"/>`; });
@@ -245,7 +246,7 @@
       else if (E.tool !== 'select') h += '';
       if (H.kind) h += `<rect class="d2-snap" x="${m[0] - 7}" y="${m[1] - 7}" width="14" height="14"/><text class="d2-snapname" x="${m[0] - 10}" y="${m[1] + 20}">${H.kind}</text>`; }
     if (window.lsdPolar) { h += lsdPolar.d2(E); lsdPolar.d2bar(E); }
-    q('.d2-svg').innerHTML = h;
+    q('.d2-svg').innerHTML = h; lsdSize.dress(q('.d2-svg'));
     E.el.querySelectorAll('[data-tool]').forEach(b => { const on = b.dataset.tool === E.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     E.el.querySelectorAll('[data-snap]').forEach(b => { const on = !!E.snaps[b.dataset.snap]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     q('[data-a=undo]').disabled = !E.hist.length; q('[data-a=redo]').disabled = !E.fut.length;
@@ -253,18 +254,17 @@
     const v = volume(E.D); statPaint();
     props();
   }
-  function props() {
-    const box = q('.d2-props'), o = E.D.items[E.sel], key = o ? E.sel + o.type + (o.sl ? 's' : '') + (o.out ? 'o' : '') : 'none';
-    const F = []; const fld = (k, l, v, op) => F.push({ k, l, v: Math.round(v * 10) / 10, op });
-    if (o) { if (LINE.includes(o.type) || o.type === 'port') { if (o.type !== 'curve') { fld('len', 'Length', dist(o.pts[0], o.pts[1])); if (!o.out || o.sl) fld('ang', 'Angle °', Math.atan2(o.pts[1][1] - o.pts[0][1], o.pts[1][0] - o.pts[0][0]) * 180 / Math.PI); } }
-      if (o.type === 'panel' || o.type === 'curve') fld('t', 'Thickness', o.t); if (o.type === 'port') { fld('sl', 'Port', o.sl ? 1 : 0, [[0, 'Round'], [1, 'Slot']]); if (o.sl) { fld('d', 'Slot height', o.d); fld('w', 'Slot width (0 = full)', o.w || 0); } else { fld('d', 'Diameter', o.d); fld('n', 'How many', o.n || 1); fld('out', 'Exit', o.out || 0, [[0, 'As drawn'], [-1, 'Left side'], [1, 'Right side']]); } }
-      if (o.size) { fld('size', 'Size', o.size); fld('y', 'Height', o.pts[0][1]); fld('x', 'Depth', o.pts[0][0]); fld('face', 'Faces °', o.ang); } }
-    else { fld('W', 'Box width', E.D.W); fld('nt', 'New panel', E.t); fld('step', 'Grid', E.step); }
-    if (box.dataset.key !== key) { box.dataset.key = key; box.innerHTML = `<b>${o ? NAME[o.type] : 'Drawing'}</b>` + F.map(f => f.op ? `<label>${f.l}<select data-p="${f.k}" aria-label="${f.l}">${f.op.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>` : `<label>${f.l}<input type="number" step="any" data-p="${f.k}" aria-label="${f.l}"></label>`).join(''); }
-    F.forEach(f => { const i = box.querySelector(`[data-p="${f.k}"]`); if (i && document.activeElement !== i) i.value = f.v; });
-  }
+  // v0.537 the bar holds the wall thickness and nothing else (Dean). Every other size is typed on the drawing. Ask him before anything is added here
+  const wallNow = () => { const w = E.D.items.find(o => o.type === 'panel'); return E.touched && w ? w.t : E.id === 'tl' ? +state.extThickness : +GT[E.id].s.t || (w || {}).t || 18; };
+  function props() { const box = q('.d2-props'); if (!box.firstChild) box.innerHTML = '<label>Wall thickness <input type="number" min="3" max="50" step="0.5" data-p="wall"> mm</label>'; const i = box.querySelector('input'); if (document.activeElement !== i) i.value = Math.round(wallNow() * 10) / 10; }
+  // a drawing of your own takes it on its boards, with the outside where it is; a design as it is takes it as its panel thickness
+  function wallSet(v) { if (!(v > 0)) return paint(); v = Math.min(50, Math.max(3, v)); const was = wallNow(); if (Math.abs(v - was) < 0.05) return paint(); const bx = E.id === 'sealed' || E.id === 'ported';
+    if (E.touched || bx && lsdReshape.o && lsdReshape.o.shape === 'drawn') { change(() => { const S = E.D.items.filter(o => o.type === 'panel' && !o.div), all = S.flatMap(o => o.pts); if (!all.length) return; const m = a => [Math.min(...all.map(p => p[a])), Math.max(...all.map(p => p[a]))], X = m(0), Y = m(1), d = (v - was) / 2, mv = (z, r) => Math.abs(z - r[0]) < 0.6 ? z + d : Math.abs(z - r[1]) < 0.6 ? z - d : z; if (E.id !== 'ob') E.D.items.forEach(o => { if (LINE.includes(o.type)) o.pts = o.pts.map(p => [mv(p[0], X), mv(p[1], Y)]); }); E.D.items.forEach(o => { if (LINE.includes(o.type) && o.t === was) o.t = v; }); E.t = v; }); if (E.id === 'tl') return; }
+    lsdReshape.step(() => { if (E.id === 'tl') { const i = document.getElementById('ext-thickness'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); } else { GT[E.id].s.t = v; hdlRedraw(E.id, true); } }); paint(); }
+  // a drawing that is not (or no longer) the design: a typed outside size stretches the drawing
+  function scaleTo(k, v) { const S = E.D.items.filter(o => o.type === 'panel' || o.type === 'curve'); if (!S.length) return false; const B = S.flatMap(o => poly(o).map(p => [p, o.t])), a = k === 'D' ? 0 : 1, P = B.map(b => b[0][a]), lo = Math.min(...P), hi = Math.max(...P), t = E.id === 'ob' && a ? 0 : (S[0].t || 18), f = Math.max(10, v - t) / Math.max(1, hi - lo); change(() => { E.D.items.forEach(o => { o.pts = o.pts.map(p => { const q = p.slice(); q[a] = Math.round((lo + (p[a] - lo) * f) * 10) / 10; return q; }); }); }); return true; }
   function setProp(k, v) {
-    if (!isFinite(v)) return; const o = E.D.items[E.sel];
+    if (!isFinite(v)) return; if (k === 'wall') return wallSet(v); const o = E.D.items[E.sel];
     if (k === 'nt') { E.t = Math.max(1, v); return paint(); } if (k === 'step') { E.step = Math.max(1, v); return paint(); }
     change(() => { const was = o && isPart(o) ? Object.assign(o.pts.map(p => p.slice()), { ang: o.ang }) : null;
       if (k === 'W') { E.D.W = Math.max(40, v); return; } if (!o) return;
@@ -329,9 +329,9 @@
   // the part's own sizes: how far up or along, how big, and the space to its nearest neighbour
   function ownDims(o) {
     const W = wallOf(o), h = half(o), s = W.s(o), P = v => add(o.pts[0], mul(W.t, v - s)), up = Math.abs(W.t[1]) > 0.7, sg = up ? Math.sign(W.n[0]) || -1 : -Math.sign(W.n[1]) || -1, pl = o.type === 'port'; let nb = null;
-    let out = up ? dimLine([o.pts[0][0], 0], o.pts[0], 58 * sg, f0(o.pts[0][1]) + ' up', 'one') : W.key ? dimLine(P(W.lo), o.pts[0], 58 * sg, f0(s - W.lo), 'one') : '';
-    out += dimLine(P(s - h), P(s + h), 30 * sg, pl && o.sl ? f0(2 * h) + ' high' : 'Ø' + f0(2 * h), 'one'); if (pl) out += dimLine(o.pts[0], o.pts[1], 18 + h * E.view.k, f0(dist(o.pts[0], o.pts[1])) + ' deep', 'one');
-    W.oth.forEach(q => { const d = W.s(q) - s, v = Math.abs(d) - h - half(q); if (Math.abs(d) > 3 && (!nb || v < nb.v)) nb = { v, d }; }); if (nb && nb.v > 0.5) { const e = nb.d > 0 ? [s + h, s + h + nb.v] : [s - h - nb.v, s - h]; out += dimLine(P(e[0]), P(e[1]), 30 * sg, 'gap ' + f0(nb.v), 'one gap'); }
+    let out = up ? dimLine([o.pts[0][0], 0], o.pts[0], 58 * sg, f0(o.pts[0][1]) + ' up', 'one', 'y', o.pts[0][1]) : W.key ? dimLine(P(W.lo), o.pts[0], 58 * sg, f0(s - W.lo), 'one', 'al', s - W.lo) : '';
+    out += dimLine(P(s - h), P(s + h), 30 * sg, pl && o.sl ? f0(2 * h) + ' high' : 'Ø' + f0(2 * h), 'one', 'd', 2 * h, !pl); if (pl) out += dimLine(o.pts[0], o.pts[1], 18 + h * E.view.k, f0(dist(o.pts[0], o.pts[1])) + ' deep', 'one', 'len', dist(o.pts[0], o.pts[1]));
+    W.oth.forEach(q => { const d = W.s(q) - s, v = Math.abs(d) - h - half(q); if (Math.abs(d) > 3 && (!nb || v < nb.v)) nb = { v, d }; }); if (nb && nb.v > 0.5) { const e = nb.d > 0 ? [s + h, s + h + nb.v] : [s - h - nb.v, s - h]; out += dimLine(P(e[0]), P(e[1]), 30 * sg, 'gap ' + f0(nb.v), 'one gap', 'gap', nb.v, 1); }
     return out;
   }
   Object.assign(window.lsdD2 = window.lsdD2 || {}, { board: () => E, slide: (o, p) => slideTo(o, p, { at: o.pts.map(q => q.slice()) }), paint: () => paint() });
@@ -653,7 +653,7 @@
   Object.assign(window.lsdD2, { prPlain: id => { try { return id === 'ported' && prPlain(GT.ported.d, GT.ported.s); } catch (e) { return false; } }, solidOf, crossAt, shapeKey: id => { try { return solidOf(id) ? SO.k : ''; } catch (e) { return ''; } }, depthAt: (S, y) => { const c = crossAt(S.inner, y); return c.length > 1 ? c[1].x - c[0].x : S.D - 2 * S.t; } });
   const PR_PLAIN = 'With passive radiators the 3D view, the cut list and the 2D and 3D solves do not follow your reshaped 2D drawing yet: they use the plain box.';
   const prPlain = (d, s) => { if (s.pType !== 'pr') return false; const A = activeDrawing({ id: 'ported', d, s }, true); return !!A && reshaped(A, 'ported'); };
-  { const t = GT.ported, notes = t.notes, cut = t.cut; t.notes = (d, s) => { const n = notes(d, s); if (s !== t.s || !d || !d.box) return n; try { if (prPlain(d, s)) n.push(['warn', PR_PLAIN]); } catch (e) {} return n; };
+  { const t = GT.ported, notes = t.notes, cut = t.cut; t.notes = (d, s) => { const n = notes(d, s); if (s !== t.s || !d || !d.box) return n; try { if (prPlain(d, s)) { const o = lsdReshape.now(t); n.push(['warn', PR_PLAIN, o && o.free ? ['Make the box this shape', () => { lsdReshape.write(t, { W: o.W, H: o.H, D: o.D, O: {}, shape: 'own', body: lsdBody.pack(o.O) }); lsdD2.fresh(t.id, true); }] : null]); } } catch (e) {} return n; };
     t.cut = (d, s) => { const rows = cut(d, s); if (s !== t.s || !d || !d.box) return rows; try { if (prPlain(d, s)) return [{ part: 'CHECK: this is not your 2D drawing', qty: 0, a: '—', b: '—', thk: '—', note: PR_PLAIN }].concat(rows); } catch (e) {} return rows; }; }
   // a polygon in the drawing's plane (depth, height) pushed across the width from x0 to x0 + th
   function prism(poly, th, x0) { const sh = new THREE.Shape(poly.map(p => new THREE.Vector2(p[0], p[1]))), geo = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false, curveSegments: 1 }); geo.rotateY(Math.PI / 2); geo.translate(x0, 0, 0); return geo; }
@@ -698,7 +698,7 @@
   let liveT = 0;
   function live() { E.dirty = true; clearTimeout(liveT); liveT = setTimeout(liveNow, 140); }
   function liveNow() { clearTimeout(liveT); liveT = 0; if (!E.on || !E.dirty || !E.D || !E.D.items.length) return; try { useDesign(true); } catch (e) { try { lsdLog('2D edit: live', e, true); } catch (x) {} } statPaint(); }
-  function statText() { const N = (E.id === 'sealed' || E.id === 'ported') && GT[E.id].s; if (N && shpNew(N)) return shpDrawNote(N); const v = volume(E.D), T = GT[E.id]; return v.litres > 0.05 ? (E.D.live && T && T.s && E.D.sig === sigOf(T.s) ? 'Live · ' : 'Inside ') + v.litres.toFixed(1) + ' L' + (E.id !== 'tl' && clash(E.D) ? ' · ' + clash(E.D) : '') : E.id === 'ob' ? clash(E.D) : 'Not closed' + (T && T.s && T.s.Vb > 0 && E.D.items.length ? ': the design keeps ' + gFix(T.s.Vb, 1) + ' L' : ''); }
+  function statText() { const N = (E.id === 'sealed' || E.id === 'ported') && GT[E.id].s; if (N && N.shape === 'own') return 'Inside ' + gFix(boxInnerVol(GT[E.id].d.box), 1) + ' L'; if (N && shpNew(N)) return shpDrawNote(N); const v = volume(E.D), T = GT[E.id]; return v.litres > 0.05 ? (E.D.live && T && T.s && E.D.sig === sigOf(T.s) ? 'Live · ' : 'Inside ') + v.litres.toFixed(1) + ' L' + (E.id !== 'tl' && clash(E.D) ? ' · ' + clash(E.D) : '') : E.id === 'ob' ? clash(E.D) : 'Not closed' + (T && T.s && T.s.Vb > 0 && E.D.items.length ? ': the design keeps ' + gFix(T.s.Vb, 1) + ' L' : ''); }
   const statPaint = () => { const st = E.el && E.el.querySelector('.d2-stat'); if (!st) return; st.textContent = statText(); st.classList.toggle('bad', /Not closed|overlap|past/.test(st.textContent)); };
   // what a drawing says the design should hold
   function drawn(id, D) {

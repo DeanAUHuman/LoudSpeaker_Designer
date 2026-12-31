@@ -184,3 +184,62 @@ tAdd('Function','duet.meas0','A measurement file row at 0 Hz is left out', ()=>{
   const m = lsdMeas.parse('0 80 0\n100 90 0\n200 91 0\n400 92 0\n800 93 0\n1600 94 0', 'm.frd'), f = (m.pts || []).map(p=> p[0]);
   return res(f.length===5 && f[0]===100, `frequencies ${f.join(', ')}`); });
 })();
+
+/* checks written by Claude Duet, 30 Dec 2026 (queue g): port tubes are closed solids, flares and flanged ends show, and a board drawn in layers has no lines where one layer meets the next */
+(() => {
+// a mesh is closed when every edge of its triangles is shared by exactly two of them, once points at the same place count as one
+const dPortClosed = m=>{ const g = m.geometry, pos = g.attributes.position, idx = g.index, n = idx ? idx.count : pos.count, id = [], at = new Map(), E = new Map();
+  for(let i=0;i<pos.count;i++){ const k = [pos.getX(i), pos.getY(i), pos.getZ(i)].map(v=> Math.round(v*1000)).join(','); if(!at.has(k)) at.set(k, at.size); id.push(at.get(k)); }
+  for(let i=0;i<n;i+=3){ const q = [0, 1, 2].map(j=> id[idx ? idx.getX(i + j) : i + j]); if(q[0]===q[1] || q[1]===q[2] || q[0]===q[2]) continue; for(let j=0;j<3;j++){ const a = q[j], b = q[(j + 1)%3], k = a < b ? a + '|' + b : b + '|' + a; E.set(k, (E.get(k) || 0) + 1); } }
+  let open = 0; E.forEach(c=>{ if(c!==2) open++; }); return open; };
+const dPorts = t=>{ const P = []; t.group.updateMatrixWorld(true); t.group.traverse(o=>{ if(o.isMesh && o.userData && o.userData.portTube) P.push(o); }); return P; };
+// the widest point of a tube's surface at its outer end (local y = top), in mm from its axis
+const dMouthR = m=>{ const p = m.geometry.attributes.position; let top = -1e9, r = 0; for(let i=0;i<p.count;i++) top = Math.max(top, p.getY(i)); for(let i=0;i<p.count;i++) if(p.getY(i) > top - 0.01) r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i))); return r; };
+
+tAdd('Visual','duet.portshut','Round port tubes are drawn closed, a solid wall with both ends faced, in rectangle, sloped, rounded and splayed boxes, through the front, a side, the back and the bottom, with 1 to 3 ports, lining on and off', ()=>{
+  const keepAll = tKeepAll(), tab = window.appTab, t = GT.ported, s0 = Object.assign({}, t.s), bad = []; let n = 0;
+  try{ setAppTab('ported');
+    ['rect', 'slope', 'round', 'splay'].forEach(shape=> ['front', 'right', 'back', 'bottom'].forEach(F=> [1, 3].forEach(Np=> ['none', 'lined'].forEach(lining=>{
+      Object.assign(t.s, { shape, pType:'round', ptFace:F, Np, Dp:5, ptY:0, ptX:0, posMode:'auto', lining, pFlare:Np===1, ends:'one' }); gRefresh(t); clearTimeout(t.timer); gDraw(t);
+      const P = dPorts(t), want = mntBoxLayout('ported', t.d, t.s), k = ['front', 'left', 'right', 'back', 'bottom'].reduce((a, q)=> a + (want[q] || []).filter(o=> o.kind==='port').length, 0), nm = `${shape} ${F} ${Np} ${lining}`;
+      if(P.length!==k) bad.push(`${nm}: ${P.length} tubes for ${k} ports`); P.forEach(m=>{ n++; const o = dPortClosed(m); if(o) bad.push(`${nm}: ${o} open edges on a tube`); }); }))));
+  }finally{ t.s = Object.assign(t.s, s0); gRefresh(t); clearTimeout(t.timer); keepAll(); setAppTab(tab); }
+  return res(!bad.length, bad.slice(0, 5).join('; ') || `${n} tubes in 64 designs, all closed`); });
+
+tAdd('Visual','duet.portflare','The 3D port follows Flared port ends and Port ends: a flare widens both mouths by 0.3 × the bore, and both flanged adds a flange at the inner end', ()=>{
+  const keepAll = tKeepAll(), tab = window.appTab, t = GT.ported, s0 = Object.assign({}, t.s), bad = [], out = {};
+  try{ setAppTab('ported');
+    [[false, 'one'], [true, 'one'], [false, 'both'], [true, 'both']].forEach(([pFlare, ends])=>{ Object.assign(t.s, { shape:'rect', pType:'round', ptFace:'front', Np:1, Dp:5, pWall:3, pFlD:0, ptY:0, ptX:0, pFlare, ends }); gRefresh(t); clearTimeout(t.timer); gDraw(t);
+      const P = dPorts(t); if(P.length!==1){ bad.push(`${pFlare} ${ends}: ${P.length} tubes`); return; } const c = new THREE.Box3().setFromObject(P[0]).getCenter(new THREE.Vector3()); let rings = 0;
+      t.group.traverse(o=>{ if(o.isMesh && o!==P[0] && o.geometry.type==='LatheGeometry' && o.material.color && o.material.color.getHex()===0x55595f && Math.hypot(o.position.x - P[0].position.x, o.position.y - P[0].position.y) < 0.1) rings++; });
+      out[pFlare + ends] = { r:dMouthR(P[0]), rings, c }; });
+    const a = out['falseone'], b = out['trueone'], c = out['falseboth'], d = out['trueboth'];
+    if(a && b){ if(Math.abs(a.r - 28) > 0.3) bad.push(`plain mouth Ø${(2*a.r).toFixed(1)}, want Ø56 (50 bore + 2 × 3 wall)`); if(Math.abs(b.r - 40) > 0.3) bad.push(`flared mouth Ø${(2*b.r).toFixed(1)}, want Ø80 (50 + 2 × 15 flare)`); }
+    if(a && c){ if(a.rings!==0) bad.push(`one flanged: ${a.rings} flanges drawn`); if(c.rings!==1) bad.push(`both flanged: ${c.rings} flanges, want 1 at the inner end`); }
+    if(d && d.rings!==1) bad.push(`flared, both flanged: ${d.rings} flanges`);
+  }finally{ t.s = Object.assign(t.s, s0); gRefresh(t); clearTimeout(t.timer); keepAll(); setAppTab(tab); }
+  return res(!bad.length, bad.join('; ') || `mouth Ø${(2*out.falseone.r).toFixed(0)} plain, Ø${(2*out.trueone.r).toFixed(0)} flared; inner flange only with both flanged`); });
+
+tAdd('Visual','duet.layeredges','A board drawn in layers (for pockets) has lines only at its two faces and at pocket steps, not where one layer meets the next: one 18 mm board with a 3 mm and a 7 mm pocket', ()=>{
+  // fixed input: a 300 × 200 × 18 board, hole A Ø80 with a Ø100 pocket 3 mm deep, hole B Ø120 with a Ø140 pocket 7 mm deep. Layers 0-3, 3-7, 7-18.
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial(), bad = [];
+  gHoled(g, mat, 300, 200, 18, [{ x:80, y:100, r:40, rOut:50, depth:3 }, { x:210, y:100, r:60, rOut:70, depth:7 }], (x, y, z)=> [x, y, z]);
+  const seg = []; g.traverse(o=>{ if(o.isLineSegments){ const a = o.geometry.attributes.position.array; for(let i=0;i<a.length;i+=6) seg.push(a.slice(i, i + 6)); } });
+  const onZ = z=> seg.filter(q=> Math.abs(q[2] - z) < 0.01 && Math.abs(q[5] - z) < 0.01), rim = (L, x, r)=> L.filter(q=> Math.abs(Math.hypot(q[0] - x, q[1] - 100) - r) < 0.6 && Math.abs(Math.hypot(q[3] - x, q[4] - 100) - r) < 0.6).length;
+  const edge = L=> L.filter(q=> [0, 1].some(j=> [[0, 300], [0, 200]][j].some(v=> Math.abs(q[j] - v) < 0.01 && Math.abs(q[j + 3] - v) < 0.01))).length;
+  [0, 18].forEach(z=>{ if(edge(onZ(z)) < 4) bad.push(`face at ${z} mm lost its outline`); });
+  [3, 7].forEach(z=>{ const e = edge(onZ(z)); if(e) bad.push(`${e} outline lines inside the board at ${z} mm`); });
+  if(!rim(onZ(3), 80, 40) || !rim(onZ(3), 80, 50)) bad.push('the 3 mm pocket step is not drawn'); if(!rim(onZ(7), 210, 60) || !rim(onZ(7), 210, 70)) bad.push('the 7 mm pocket step is not drawn');
+  if(rim(onZ(3), 210, 70)) bad.push('the 7 mm pocket has a ring at 3 mm, where nothing changes');
+  return res(!bad.length, bad.join('; ') || `${seg.length} lines: two faces and two pocket steps`); });
+
+tAdd('Visual','duet.cornerlines','Ported, rectangle box, front port: the front baffle\'s bottom edge shows as two lines (outer and inner face), not one more for each pocket depth', ()=>{
+  const keepAll = tKeepAll(), tab = window.appTab, t = GT.ported, s0 = Object.assign({}, t.s); let zs = [], ok = false;
+  try{ setAppTab('ported'); Object.assign(t.s, { shape:'rect', pType:'round', ptFace:'front', Np:1, Dp:5, lining:'none', mount:'flush' }); gRefresh(t); clearTimeout(t.timer); gDraw(t); t.group.updateMatrixWorld(true);
+    let fb = null; t.group.traverse(o=>{ if(o.isMesh && o.geometry.type==='ExtrudeGeometry' && !o.userData.drvModel){ const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()); if(b.min.z > 0 && sz.z < t.s.t + 0.5 && sz.x > t.d.box.W*0.5) fb = fb ? fb.union(b) : b; } });   // the layers of the front baffle
+    if(fb){ const set = new Set(); t.group.traverse(o=>{ if(!o.isLineSegments) return; o.updateMatrixWorld(true); const a = o.geometry.attributes.position.array, v = new THREE.Vector3(), w = new THREE.Vector3();
+        for(let i=0;i<a.length;i+=6){ v.set(a[i], a[i+1], a[i+2]).applyMatrix4(o.matrixWorld); w.set(a[i+3], a[i+4], a[i+5]).applyMatrix4(o.matrixWorld); if(Math.abs(v.y - fb.min.y) < 0.05 && Math.abs(w.y - fb.min.y) < 0.05 && Math.abs(v.z - w.z) < 0.05 && Math.abs(v.x - w.x) > (fb.max.x - fb.min.x)*0.9 && v.z > fb.min.z - 0.05 && v.z < fb.max.z + 0.05) set.add(v.z.toFixed(1)); } });
+      zs = [...set].sort(); ok = zs.length===2; } }
+  finally{ t.s = Object.assign(t.s, s0); gRefresh(t); clearTimeout(t.timer); keepAll(); setAppTab(tab); }
+  return res(ok, `bottom edge of the baffle drawn at ${zs.length} depths${zs.length ? ' (' + zs.join(', ') + ')' : ''}`); });
+})();

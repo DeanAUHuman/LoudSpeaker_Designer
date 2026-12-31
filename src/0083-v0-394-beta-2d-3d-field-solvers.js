@@ -137,9 +137,9 @@
   const unwrap = a => { let off = 0; return a.map((v, i) => { if (i) { const d = v + off - (a[i - 1] + off); if (d > 180) off -= 360; else if (d < -180) off += 360; } return v + off; }); };
   const delay = (f, ph) => { const u = unwrap(ph); return f.map((x, i) => { const a = Math.max(0, i - 1), b = Math.min(f.length - 1, i + 1); return -(u[b] - u[a]) / (360 * (f[b] - f[a])) * 1000; }); };
   // small-signal Thiele/Small model for sealed, ported and free-air (open baffle impedance and travel)
-  const printBox = () => { const d = GT.print.d, s = GT.print.s; return !!(d && d.cavL > 0 && s.shape !== 'pwg' && s.Vas > 0 && s.Sd > 0 && (d.closed || s.pFb > 0)); };
+  const printBox = () => { const d = GT.print.d, s = GT.print.s; return !!(d && d.cavL > 0 && s.shape !== 'pwg' && s.Vas > 0 && s.Sd > 0 && (d.closed || s.pFb > 0 || prtGraphBox(s, d).ported)); };
   function lumped(t) {
-    if (t === 'print') { const s = GT.print.s, d = GT.print.d; return model('ported', Object.assign({ Ql: 7 }, s, { Vb: d.cavL, Fb: s.pFb, pType: 'round' }), { N: d.N, Ap: d.closed ? 0 : Math.PI * (s.pD / 2000) ** 2, VbE: d.cavL }, !d.closed); }
+    if (t === 'print') { const s = GT.print.s, d = GT.print.d, b = prtGraphBox(s, d); return model('ported', Object.assign({ Ql: 7 }, s, { Vb: b.Vb, Fb: b.Fb, pType: 'round' }), { N: d.N, Ap: b.Ap, VbE: b.Vb }, b.ported); }   // Duet 30 Dec 2026: by the port the shape has (s.vent), not by d.closed
     return model(t, t === 'ob' ? obDriver() : GT[t].s, GT[t].d, t === 'ported' && GT.ported.s.pType !== 'pr' && GT.ported.s.Fb > 0);
   }
   // the app's high-pass (BOX_HP) is part of the 1D curve, so the solvers and the curve switches carry it too
@@ -209,10 +209,10 @@
     const offs = window.lsdPolar && lsdPolar.small ? OFF.map(o => o[0]).filter(k => on[k]) : [];
     if (hv) { const c = XS.view(t2); h.rail.querySelectorAll('button').forEach(b => { if (isOff(b.dataset.c)) return; const o = b.dataset.c === c; b.setAttribute('aria-pressed', o); b.disabled = !!hv.find(a => a[0] === b.dataset.c)[2]; b.lastChild.textContent = o ? 'ON' : 'OFF'; }); if (!offs.length) { if (window.lsdPin) lsdPin.fit(h, false); h.area.style.display = 'none'; h.p.classList.remove('p2d-tall'); h.p.style.paddingBottom = ''; h.sig = ''; } }
     h.rail.querySelectorAll('button').forEach(b => { const k = b.dataset.c; if (hv && !isOff(k)) return; const s = on[k] ? 'ON' : 'OFF'; b.setAttribute('aria-pressed', on[k]); if (b.lastChild.textContent !== s) b.lastChild.textContent = s; });
-    if (hv && !offs.length) { graphName(h, ''); return; }
+    if (hv && !offs.length) { h.p.classList.remove('p2d-cover'); graphName(h, ''); return; }
     const old = v === '1D' ? '' : oldSay(t2), extras = hv ? [] : Object.keys(INFO).filter(k => on[k] && !(t2 === 'xo' && (k === 'xc' || k === 'pv'))), xt = isX(t2), own = hv ? false : xt ? !on.resp : v !== '1D' || !on.resp, many = extras.length + offs.length, show = own || many;
     h.area.style.display = show ? 'block' : 'none'; const solo = !hv && !on.resp && many === 1, got = !!(offs.length && lsdPolar.get(t2)), pic = got && offs.some(k => k === 'omap' || k === 'opol' || k === 'obal'), count = extras.length + (got ? offs.length : Math.min(1, offs.length));
-    h.p.classList.toggle('p2d-tall', (on.resp ? count > 0 : count > 1) || pic); h.p.classList.toggle('p2d-own', !!(show && own && on.resp)); graphName(h, solo ? extras.concat(offs)[0] : ''); if (!show) { if (window.lsdPin) lsdPin.fit(h, false); h.p.style.paddingBottom = ''; h.sig = ''; return; }
+    h.p.classList.toggle('p2d-tall', (on.resp ? count > 0 : count > 1) || pic); h.p.classList.toggle('p2d-own', !!(show && own && on.resp)); h.p.classList.toggle('p2d-cover', !!(show && own));   /* Duet 30 Dec: the area takes the whole graph, so the response under it is not drawn */ graphName(h, solo ? extras.concat(offs)[0] : ''); if (!show) { if (window.lsdPin) lsdPin.fit(h, false); h.p.style.paddingBottom = ''; h.sig = ''; return; }
     const pr = h.p.getBoundingClientRect(), head = h.p.querySelector('.fp-head,.g-fp-head,h3'), top = head ? Math.max(0, Math.max(head.getBoundingClientRect().bottom, h.rail.offsetHeight ? h.rail.getBoundingClientRect().bottom : 0) - pr.top) : 34;
     const free = !own && window.lsdPin && !lsdPin.on, at = own || free ? top : Math.max(top + (document.body.classList.contains('ws-mob') ? 125 : 90), Math.round(pr.height * 0.52));
     h.area.style.top = at + 'px';

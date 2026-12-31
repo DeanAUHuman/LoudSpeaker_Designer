@@ -30,13 +30,14 @@ function gLining(g, b, t, s){ const L = linModel(s); if(!L.on || APP.showStuff==
   const ln = new THREE.LineBasicMaterial({ color:0x4f9cc4, transparent:true, opacity:0.55 }); let k = 0;
   const l0 = pr.axis==='y' ? (b.wY0 || 0) : (pr.axis!=='y' ? -pr.len/2 : 0), l1 = pr.axis==='y' ? (b.hW ? (b.wY0 || 0) + b.hW : pr.len) : l0 + pr.len;
   const add = geo=>{ const m = new THREE.Mesh(geo, mat); m.renderOrder = 3; m.userData.lining = true; g.add(m); const e = new THREE.LineSegments(lsdEdges(geo, 20), ln); e.userData.lining = true; g.add(e); k++; };
+  if(ownBox(b)){ ownLining(b, t, th, cov, add); return k; }
   const want = kd=> kd==='back' || (cov!=='back' && ['sideL','sideR','facetL','facetR','rearL','rearR'].includes(kd)) || (cov==='all' && (kd==='top' || kd==='bottom' || kd==='corner'));
   for(let i=0;i<n;i++){ const kd = pr.kind[i]; if(!want(kd)) continue; const i2 = (i+1)%n; add(gPrismGeo([P[i], P[i2], P2[i2], P2[i]], l0, l1, map)); }
   const caps = pr.axis==='x' ? cov!=='back' : pr.axis==='z' ? false : cov==='all'; if(pr.axis==='z') add(gPrismGeo(P2, l0, l0 + th, map));   // the ends of the prism: the side panels of a sloped box, the top and bottom of an upright one
   if(caps){ add(gPrismGeo(P2, l0, l0 + th, map)); add(gPrismGeo(P2, l1 - th, l1, map)); }
   return k; }
 // the lining in the cut list: one row per lined wall, sized to the inside of the box
-function linRows(d, s){ const L = linModel(s), b = d && d.box; if(!L.on || !b) return []; const th = Math.round(L.th), pr = boxProfile(b), P = pr.pts, n = pr.pts.length, run = pr.axis==='y' ? (b.hW || pr.len) : pr.len, nm = L.name.charAt(0).toUpperCase() + L.name.slice(1);
+function linRows(d, s){ const L = linModel(s), b = d && d.box; if(!L.on || !b) return []; if(ownBox(b)) return ownLinRows(b, L); const th = Math.round(L.th), pr = boxProfile(b), P = pr.pts, n = pr.pts.length, run = pr.axis==='y' ? (b.hW || pr.len) : pr.len, nm = L.name.charAt(0).toUpperCase() + L.name.slice(1);
   let tight = false; const rows = [], tally = {}, want = kd=> kd==='back' || (L.cov!=='back' && ['sideL','sideR','facetL','facetR','rearL','rearR'].includes(kd)) || (L.cov==='all' && (kd==='top' || kd==='bottom'));
   const label = { back:'back', sideL:'sides', sideR:'sides', facetL:'sides', facetR:'sides', rearL:'sides', rearR:'sides', top:'top and bottom', bottom:'top and bottom' };
   for(let i=0;i<n;i++){ const kd = pr.kind[i]; if(!want(kd)) continue; const i2 = (i+1)%n, w = Math.hypot(P[i2][0] - P[i][0], P[i2][1] - P[i][1]) - (kd==='back' ? 0 : th); if(Math.round(w) < 1 || Math.round(run) < 1){ tight = true; continue; }   // v0.529 the lining of the back fills the depth: nothing is left for this wall
@@ -47,10 +48,10 @@ function linRows(d, s){ const L = linModel(s), b = d && d.box; if(!L.on || !b) r
   if(caps){ const xs = P.map(q=> q[0]), ys = P.map(q=> q[1]); const ca = Math.max(...xs) - Math.min(...xs) - th, cb = Math.max(...ys) - Math.min(...ys) - (pr.axis==='x' ? th : 2*th); if(Math.round(ca) < 1 || Math.round(cb) < 1) tight = true; else rows.push({ part:'Lining · ' + (pr.axis==='x' ? 'sides' : 'top and bottom'), qty:2, a:Math.round(Math.max(...xs) - Math.min(...xs) - th), b:Math.round(Math.max(...ys) - Math.min(...ys) - (pr.axis==='x' ? th : 2*th)), thk:th, note:`${nm}: trim to the shape of the panel` }); }
   if(tight || (b.d > 0 && L.th >= b.d)) rows.forEach(r=>{ if(/back$/.test(r.part)) r.note += `; CHECK: ${th} mm is too thick for this box, ${Math.round(b.w)} × ${Math.round(b.d)} mm inside (width × depth): use a thinner lining`; });
   return rows; }
-// ---- v0.388 3D print: several drivers on the flat front of a box shape (square-edge, rounded-edge, tapered), stacked in the order set under Type & drivers
-var PRT_FLAT = ['sq','rbox','taper','hour'];
+// ---- v0.388 3D print: several drivers on the flat front of a box shape (square-edge, rounded-edge, tapered), stacked in the order set under Type & Elements
+var PRT_FLAT = ['own','sq','rbox','taper','hour'];
 var PRT_SZ = { compact:{ q:1.0, v:0.7, fb:1.1, n:'Compact' }, bal:{ q:0.707, v:1, fb:1, n:'Balanced' }, max:{ q:0.6, v:1.4, fb:0.85, n:'Max bass' } };
-// the print keeps its own list of drivers (s.seq), taken from Type & drivers whenever it is the speaker, so its shape never depends on which view is open
+// the print keeps its own list of drivers (s.seq), taken from Type & Elements whenever it is the speaker, so its shape never depends on which view is open
 function prtSeqSync(s){ try{ if(s && typeof FLOW!=='undefined' && FLOW && FLOW.ready && FLOW.spk==='print') s.seq = drvSeq('print').slice(); }catch(e){} }
 function prtSeq(s){ return s && Array.isArray(s.seq) && s.seq.length ? s.seq : ['w']; }
 function prtStack(s, rh, fh, fw){ const seq = PRT_FLAT.includes(s.shape) && prtFam(s)==='enc' ? prtSeq(s) : ['w']; if(seq.length < 2) return { hy:s.dy, extra:[] };
@@ -64,10 +65,10 @@ function prtStack(s, rh, fh, fw){ const seq = PRT_FLAT.includes(s.shape) && prtF
   return { need, hy:it.find(q=> q.role==='w').y, extra:it.filter(q=> q.role!=='w').map(q=> ({ x:0, y:q.y, r:q.cut/2, od:q.od, role:q.role, tw:q.tw, dome:q.dome })) }; }
 // a port candidate on the front must clear every other driver hole
 function prtClear(c, extra, ex, ey){ return !(extra || []).some(h=> Math.abs(c[0] - h.x) < ex + h.r + 4 && Math.abs(c[1] - h.y) < ey + h.r + 4); }
-function prtWaysSize(){ try{ if(FLOW.spk!=='print') return; const P = GT.print; if(!PRT_SZ[P.s.size]) return; prtSizeApply(P.s); P.lastFix = null; gChanged(P); gRefresh(P); clearTimeout(P.timer); gDraw(P); gFrame(P); }catch(e){ if(window.lsdLog) lsdLog('print size', e); } }
+function prtWaysSize(){ try{ if(FLOW.spk!=='print') return; const P = GT.print; if(!PRT_SZ[P.s.size] || P.compute(Object.assign({}, P.s)).ok) return; prtSizeApply(P.s);   /* v0.537 a box that still holds its drivers keeps its size */ P.lastFix = null; gChanged(P); gRefresh(P); clearTimeout(P.timer); gDraw(P); gFrame(P); }catch(e){ if(window.lsdLog) lsdLog('print size', e); } }
 // Size: Compact / Balanced / Max bass size the shape for the driver; Custom is whatever was set by hand
 function prtSizeApply(s){ prtSeqSync(s); const f = PRT_SZ[s.size]; if(!f || prtFam(s)!=='enc') return '';
-  if(s.vent && s.vent!=='none'){ s.vFb = +(0.42*s.Fs*Math.pow(s.Qts, -0.9)*f.fb).toFixed(1); if(s.vAuto) return ''; }
+  if(s.vent && s.vent!=='none'){ s.vFb = +(0.42*s.Fs*Math.pow(s.Qts, -0.9)*f.fb).toFixed(1); if(prtSizeOnce(s)) return GT.print.cmpMsg = f.n + ': ' + GT.print.cmpMsg; }
   else s.cQ = +Math.max(f.q, s.Qts*1.08).toFixed(2);
   let msg = '';
   if(PRT_FLAT.includes(s.shape) && (prtSeq(s).length > 1 || s.shape==='hour')){ msg = prtSizeStacked(s); }   // several drivers: tall enough for them, as wide and deep as the air needs
@@ -261,7 +262,7 @@ function optTarget(id, log){ const lim = [], s = optObj(id);
   else if(id==='print'){ const fam = prtFam(s);
       if(fam==='enc'){ if(s.vent==='none'){ const T = optQtc(s.Qts); s.cQ = gClampK(GT.print, 'cQ', T.q); if(T.lvl!=='good') lim.push(`Box volume stays ${T.lvl==='close' ? 'yellow' : 'red'}: with Qts ${optF(s.Qts, 2)} no closed print gets Qtc into the green 0.60–0.85. An open baffle or a lower-Qts driver suits this better.`); }
         else if(s.Qts > 0.6) lim.push(`Qts ${optF(s.Qts, 2)} is high for a ported print: expect a peak near tuning.`);
-        const before = JSON.stringify(s), r = prtCompact(s); Object.assign(s, r.set); GT.print.cmpMsg = r.msg; if(JSON.stringify(s)!==before){ const d = optD('print'); log.push(`Sized the shape for ${s.vent==='none' ? 'Qtc ' + optF(d && d.A ? d.A.Qtc : s.cQ, 2) : 'QB3'} (${optF(d && d.cavL || 0, 1)} L inside, about ${Math.round(d && d.mass || 0)} g of filament)`); } }
+        const before = JSON.stringify(s), r = prtCompact(s); Object.assign(s, r.set); GT.print.cmpMsg = r.msg; if(s.vent && s.vent!=='none') prtSizeOnce(s); if(JSON.stringify(s)!==before){ const d = optD('print'); log.push(`Sized the shape for ${s.vent==='none' ? 'Qtc ' + optF(d && d.A ? d.A.Qtc : s.cQ, 2) : 'QB3'} (${optF(d && d.cavL || 0, 1)} L inside, about ${Math.round(d && d.mass || 0)} g of filament)`); } }
       else if(fam==='line'){ const r = prtCompact(s), before = JSON.stringify(s); Object.assign(s, r.set); if(JSON.stringify(s)!==before) log.push('Wound the line as tight as it prints'); } }
   else if(id==='tl'){ if(state.startmult < 1.0 || state.startmult > 1.6){ state.startmult = 1.25; log.push('Set the line\'s start area to 1.25 × the cone area'); }
       if(state.tunemode==='custom' && Math.abs(state.tunef/state.fs - 1) > 0.15){ state.tunemode = 'fs'; log.push(`Tuned the line to the driver's Fs (${state.fs} Hz)`); }
@@ -285,7 +286,7 @@ function optTarget(id, log){ const lim = [], s = optObj(id);
       if([s.runs, s.tw, s.tt, s.T].join()!==before){ const d = optD('planar'); log.push(`${s.runs} runs of ${optF(s.tw, 1)} mm × ${s.tt} µm trace: Re ${optF(d.Re, 1)} Ω, ${optF(d.spl, 1)} dB at ${s.V} V`); } }
   }catch(e){ if(window.lsdLog) lsdLog('optimise target ' + id, e); }
   return lim; }
-function optRun(ev){ if(window.lsdOpt2 && lsdOpt2.busy) return optRun0(ev); const r = lsdBundle(()=> optRun0(ev)); optRun.step = LSD_BN; return r; }   // v0.515 one Undo takes back all that Optimise changed
+function optRun(ev){ if(window.lsdOpt2 && lsdOpt2.busy) return optRun0(ev); const T = bunT(FLOW.spk), X = GT.xo, w = T && X ? [T, X].map(t=> [t.hist.length, t.hist[0]]) : null, r = lsdBundle(()=> optRun0(ev)); optRun.step = LSD_BN; optRun.was = w && { j:LSD_BN, w }; return r; }   // v0.515 one Undo takes back all that Optimise changed
 function optRun0(ev){ if(window.lsdOpt2 && lsdOpt2.busy){ if(ev) lsdOpt2.stop(); return; } if(OPT_BUSY || (typeof drvEmpty==='function' && drvEmpty())) return; const scope = flowScope(), snap = {}, log = [], lim = []; scope.forEach(id=> snap[id] = optSnap(id));
   if(scope[0]==='room'){ const t = GT.room, b = JSON.stringify(t.s); try{ t.action('suggest', t.s); }catch(e){} if(JSON.stringify(t.s)!==b) log.push('Moved the speakers and the seat to the smoothest bass'); }
   scope.forEach(id=>{ if(id==='xo' || id==='room') return; lim.push(...optTarget(id, log)); if(id==='tl'){ try{ tlSyncUI(); }catch(e){} } else if(GT[id]) gRefresh(GT[id]); });
@@ -306,7 +307,9 @@ function optUndo0(){ if(window.lsdOpt2 && lsdOpt2.busy) lsdOpt2.stop(); const L 
 // v0.529 Cancel during the solved part of Optimise: the design is as it was before the press, with no step left in Undo, and nothing says Optimised. If the design was changed meanwhile, only the search stops
 function optCancel(){ const O = window.lsdOpt2, L = OPT_LAST, j = optRun.step; if(!O || !O.busy) return false; const same = !!(L && L.after) && optSnap(L.after[0])===L.after[1]; O.stop(); if(!same) return false; if(L.after[0]==='room'){ optUndo(); return true; }
   lsdBundle(optUndo0, null, j); const T = bunT(FLOW.spk), X = GT.xo, mine = t=>{ const s = t.hist[t.hist.length - 1]; return !!s && s.includes('"__b"') && (JSON.parse(s).__b || {}).id===j; };
-  if(L.changed.length && T && T!==X && mine(T) && mine(X)) [T, X].forEach(t=>{ t.hist = t.hist.slice(0, -1); bunUI(t); }); return true; }
+  // Duet 30e job 11: on a full Undo list (100 steps) Optimise's own step pushed out the oldest one; Cancel gives it back, so Undo is exactly as before the press
+  const W = optRun.was && optRun.was.j===j ? optRun.was.w : null;
+  if(L.changed.length && T && T!==X && mine(T) && mine(X)) [T, X].forEach((t, i)=>{ t.hist = t.hist.slice(0, -1); if(W && t.hist.length < W[i][0] && W[i][1]!==undefined) t.hist.unshift(W[i][1]); bunUI(t); }); return true; }
 function optState(){ const scope = flowScope(); let done = true, drift = 0, had = false;
   scope.forEach(id=>{ const o = OPT[id]; if(!o || ['bad','warn','fix','lb','lw','vol'].some(k=> typeof o[k]!=='number')){ done = false; return; } had = true; const c = optCount(id);
     const over = ['bad','warn','fix','lb','lw','vol'].reduce((a, k)=> a + Math.max(0, c[k] - o[k]), 0); if(over > 0){ done = false; drift += over; } });

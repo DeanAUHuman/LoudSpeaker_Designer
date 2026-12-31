@@ -124,7 +124,7 @@ function libSheet(r){
   const src = (r.sources||[]).map(s=> s.url ? `<a href="${escH(s.url)}" target="_blank" rel="noopener">${escH(s.site||s.url)}</a>${s.fetched?' ('+escH(s.fetched)+')':''}` : escH(s.site||'')).join(' &middot; ');
   const canRefresh = !r.builtin && (r.sources||[]).some(s=> s.url);
   return `<div class="ls-head"><div><div class="ls-brand">${escH(r.brand || (r.builtin ? 'Built-in' : 'Your driver'))}</div><h2>${escH(r.model || r.name)}</h2>
-      <div class="ls-chips"><span class="chip">${LIB_KINDS[r.kind]||r.kind}</span>${r.sizeIn ? `<span class="chip">${+r.sizeIn}″</span>` : ''}${r.Znom ? `<span class="chip">${r.Znom} Ω</span>` : ''}${libInUse(r) ? '<span class="chip ls-inuse">in use</span>' : ''}${r.builtin ? '<span class="chip">typical values</span>' : ''}</div></div>
+      <div class="ls-chips"><span class="chip">${LIB_KINDS[r.kind]||r.kind}</span>${r.sizeIn ? `<span class="chip">${+r.sizeIn}″</span>` : ''}${r.Znom ? `<span class="chip">${r.Znom} Ω</span>` : ''}${libInUse(r) ? '<span class="chip ls-inuse">in use</span>' : ''}${r.starter ? '<span class="chip">built in</span>' : r.builtin ? '<span class="chip">typical values</span>' : ''}</div></div>
       <div class="ls-act"><button class="btn" data-lact="edit">${r.builtin ? 'Duplicate &amp; edit' : 'Edit'}</button>${canRefresh ? '<button class="btn" data-lact="refresh">Refresh from source</button>' : ''}</div></div>
     <div class="ls-tiles">${tiles}</div>
     ${LV.useMsg ? `<div class="note ls-msg">${escH(LV.useMsg)}</div>` : ''}
@@ -233,7 +233,7 @@ OVL.library = { title:'Library', get live(){ return LV.mode==='sheet' || LV.mode
       const r = libAll(true).find(x=> x.id===LV.sel); if(!r) return;
       if(!LV.confirmRm){ LV.confirmRm = true; b.textContent = r.builtin ? 'Hide it?' : 'Really remove?'; setTimeout(()=>{ LV.confirmRm = false; b.textContent = 'Remove'; }, 3000); return; }
       LV.confirmRm = false; b.textContent = 'Remove';
-      if(r.builtin){ if(!LIBU.hidden.includes(r.id)) LIBU.hidden.push(r.id); } else LIBU.drivers = LIBU.drivers.filter(x=> x.id!==r.id);
+      if(r.builtin){ if(!LIBU.hidden.includes(r.id)) LIBU.hidden.push(r.id); } else { LIBU.drivers = LIBU.drivers.filter(x=> x.id!==r.id); if(libStarter().some(x=> x.id===r.id) && !LIBU.hidden.includes(r.id)) LIBU.hidden.push(r.id); }
       libSave(); LV.sel = null; OVL.library.render(body, tools, false);
     }).title = 'Remove your driver, or hide a built-in one (Show hidden brings it back)';
     const u = toolBtn(tools, 'Use', b=>{

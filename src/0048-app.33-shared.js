@@ -118,7 +118,7 @@ function gHexGeo(o, i){ const pos = [], quad = (a, b, c, d)=> pos.push(...a, ...
 // ---- box shapes. Rect + golden proportions is the original box (boxDimsN), unchanged; the others are prisms:
 // sloped = side profile (back leans in towards the top) swept across the width; splayed / rounded = plan swept up the height.
 var BOX_PROPS = { golden:[1.618, 0.8], tall:[2.5, 0.9], wide:[0.75, 0.8], cube:[1, 1] };
-var BOX_SHAPE_DEF = { shape:'rect', slope:60, splay:70, rad:60, taperW:65, cutC:50, stepD:40, prop:'golden', rH:1.6, rD:0.8, edgeR:0, tolBand:true, fibre:'poly', tilt:0, brace:'none', braceF:400, sheet:'mdf', bRows:'auto', bCols:'2', rib:25, bRad:12 };
+var BOX_SHAPE_DEF = { shape:'rect', slope:60, splay:70, rad:60, taperW:65, cutC:50, stepD:40, prop:'golden', rH:1.6, rD:0.8, edgeR:0, tolBand:true, fibre:'poly', body:'', tilt:0, brace:'none', braceF:400, sheet:'mdf', bRows:'auto', bCols:'2', rib:25, bRad:12 };
 var WALL_SEC = { h:'Wall vibration', tip:'How loud the boards are, and where they ring', f:[], btn:[['walls','How loud are the walls?']] };
 var BRACE_SEC = { h:'Bracing', tip:'Boards with windows, interlocked', f:[
   { k:'brace', t:'seg', l:'Window braces', o:[['none','None'],['auto','Auto'],['x','Single'],['xb','Pair']], tip:'Single: side to side. Pair: plus front to back' },
@@ -129,7 +129,7 @@ var BRACE_SEC = { h:'Bracing', tip:'Boards with windows, interlocked', f:[
   { k:'bRad', t:'range', l:'Window corner radius', u:'mm', min:0, max:40, step:1, show:s=> s.brace!=='none', tip:'Stops cracks, suits a router' },
   { k:'sheet', t:'seg', l:'Board', o:[['mdf','MDF'],['ply','Birch ply']], tip:'Birch ply rings higher than MDF' } ] };
 var BOX_SHAPE_SEC = { h:'Box shape', tip:'Volume stays, proportions change', f:[
-  { k:'shape', t:'seg', l:'Shape', o:[['rect','Rectangle'],['slope','Sloped front'],['splay','Splayed sides'],['round','Rounded edges'],['taper','Tapered tower'],['cut','Cut corners'],['step','Stepped front'],['hex','Hexagon']], tip:'Uneven walls mean fewer standing waves' },
+  { k:'shape', t:'seg', l:'Shape', o:[['rect','Rectangle'],['slope','Sloped front'],['splay','Splayed sides'],['round','Rounded edges'],['taper','Tapered tower'],['cut','Cut corners'],['step','Stepped front'],['hex','Hexagon'],['own','Your own']], tip:'Uneven walls mean fewer standing waves' },
   { k:'slope', t:'range', l:'Top depth (% of the bottom depth)', u:'%', min:30, max:95, step:1, show:s=> s.shape==='slope' },
   { k:'splay', t:'range', l:'Front width (% of the back width)', u:'%', min:40, max:95, step:1, show:s=> s.shape==='splay' },
   { k:'rad', t:'range', l:'Corner radius (inside)', u:'mm', min:10, max:250, step:1, show:s=> s.shape==='round', tip:'Leaves room for the driver' },
@@ -148,7 +148,7 @@ function drvDepMin(s, t){ const r = s.roomy >= 1 ? drvReach(s, t) : 0; return r 
 function drvTakes(s, N, id){ return drvTakes0(s, N) + (id ? lsdMouth.takes(id, s, N) : 0); }
 function drvTakes0(s, N){ if(!(s.mDep > 0 && s.roomy >= 1)) return 0; const q = drvSpec(mntDrv(mntBox(s), 'Woofer')), rv = Math.max(5, Math.min(q.od*0.085, q.mr*0.7, q.cr*0.45)), h = Math.min(q.dep*0.42, q.cr*0.9), cone = Math.PI/3*h*(q.cr*q.cr + q.cr*rv + rv*rv), mag = Math.PI*q.mr*q.mr*q.dep*0.38, cut = s.cutD > 0 ? q.cut : Math.round(q.od*0.85*2)/2, hole = Math.PI*cut*cut/4*Math.max(0, (+s.t || 18) - (q.flush ? q.ft : 0));
   return Math.max(0, cone + mag - hole)/1e6*N; }
-function boxShape(VbL, s, frameD, t, N, below, hMin, top){ if(SHP_NEW[s.shape]) return boxShapeNew(VbL, s, frameD, t, N, below, hMin, top);   // v0.446 hMin: the least inside height that fits every driver on the front
+function boxShape(VbL, s, frameD, t, N, below, hMin, top){ if(s.shape==='own' && !s.body) s = Object.assign({}, s, { shape:'rect' }); if(SHP_NEW[s.shape]) return boxShapeNew(VbL, s, frameD, t, N, below, hMin, top);   // v0.446 hMin: the least inside height that fits every driver on the front
   const shape = s.shape || 'rect', prop = s.prop || 'golden';
   if(shape==='rect' && prop==='golden'){ const b = boxDimsN(VbL, frameD, t, N, below); b.shape = 'rect'; b.wF = b.w; b.WF = b.W; if(!(b.h < hMin) && !(b.d < drvDepMin(s, t)) && !(s.roomy > 0 && b.w < (frameD || 0) + 20)) return b; }
   if(!(VbL > 0) || !isFinite(VbL)) VbL = 1;
@@ -179,9 +179,9 @@ function boxProfile(b){ if(shpNew(b)) return shpProfile(b); const hd = b.d/2, hw
   return { axis:'y', len:b.h, pts:[[-hw, hd], [hw, hd], [hw, -hd], [-hw, -hd]], kind:['front','sideR','back','sideL'] }; }
 var BOX_NUM = { front:1, back:2, sideL:3, sideR:4, top:5, bottom:6, corner:7, facetL:7, facetR:7, step:7, front2:8, rearL:3, rearR:4 };
 function boxMap(pr, t){ return pr.axis==='x' ? (u, v, l)=> [l, t + v, u] : pr.axis==='z' ? (u, v, l)=> [u, t + v, l] : (u, v, l)=> [u, t + l, v]; }
-function boxInnerVol(b){ if(!b.shape || b.shape==='rect') return b.w*b.h*b.d/1e6; const pr = boxProfile(b); return Math.abs(polyArea(pr.pts))*pr.len/1e6; }
+function boxInnerVol(b){ if(ownBox(b)){ const G = lsdBody.geo(b); return G.bad ? 0 : G.S.volume(); } if(!b.shape || b.shape==='rect') return b.w*b.h*b.d/1e6; const pr = boxProfile(b); return Math.abs(polyArea(pr.pts))*pr.len/1e6; }
 // draw a shaped box with the same look, labels, drivers, ports, slot, stuffing and air volume as gBox
-function gBoxShaped(g, b, t, dDia, ports, o){
+function gBoxShaped(g, b, t, dDia, ports, o){ if(ownBox(b)) return gBoxOwn(g, b, t, dDia, ports, o);
   const pr = boxProfile(b), P = pr.pts, Q = polyWalls(pr, b, t), map = boxMap(pr, t), mat = gMat(0, APP.panelOp), n = P.length, L = pr.len, l0 = pr.axis!=='y' ? -L/2 : 0, l1 = l0 + L, hd = b.D/2;
   const sg = polyArea(P) > 0 ? 1 : -1, add = geo=>{ const m = new THREE.Mesh(geo, mat); g.add(m); gEdges(m, g); return m; };
   // walls: flat walls are one panel each; the segments of a round corner are joined into one curved panel (no seams drawn between them)
@@ -418,13 +418,14 @@ function mntBoxLayout(id, d, s){ s = shpFaces(s); const b = d.box, t = s.t, W = 
   if(w.tw && CP.wBelow.length){ let yb = Math.min(...ys) - mntSp(W)/2 - 10; CP.wBelow.filter(r=> !(r==='t' && hnOn(id))).forEach(r=> mntUpDrvs(r).forEach(D=>{ yb -= mntSp(D)/2; out.push(Object.assign(D, { x:0, y:yb, wb:true })); yb -= mntSp(D)/2 + 10; })); }   // v3.87 or below them
   mntFaces(out, s, b, t);   // v3.63 drivers placed by hand stay inside their panel; v3.64 front, a side or the back
   const low = Math.min(...out.filter(o=> o.kind==='drv' && ((!o.tw && /woofer/i.test(o.who)) || o.wb)).map(o=> o.y - mntSp(o.wb ? o : W)/2)), wch = b.hW ? b.hW + 2*t : b.H;
+  // v0.537 (Duet) pEnds and flR are for the 3D model only. The Ported maths has no flare radius, so flR is a proposal: 0.3 × the bore, the ratio of the 3D print tab's own flared port (Ø50 bore, 15 mm flare)
   if(id==='ported' && !d.slot && !d.pr){ const pd = s.Dp*10, hole = pd + 2*(s.pWall==null ? 3 : s.pWall), fl = s.pFlD > 0 ? s.pFlD : 0, big = Math.max(hole, fl), py = Math.max(t + w0 + big/2 + 5, Math.min(w0 + wch*0.22, low - big/2 - 12));
     const faces = lsdFaces(s, b), total = lsdPortN(s, b); let k0 = 0; faces.forEach((face, fi)=>{ const np = Math.ceil((total - k0)/(faces.length - fi)), side = face==='left' || face==='right', gap = Math.max(pd, big) + 30, same = out.filter(o=> o.kind==='drv' && (o.face || 'front')===face), post = face==='back' && s.term && s.term!=='none' ? w0 + wch*0.25 + (s.term==='cup' ? (s.termD || 75)/2 : 9) + 14 : 0;   // v0.434 any panel, above the terminals on the back
-    if(face==='bottom'){ const hw = Math.max(0, b.w/2 - big/2 - 2 - (np - 1)/2*gap), bx = Math.max(-hw, Math.min(hw, +s.ptX || 0)); for(let i=0;i<np;i++) out.push({ kind:'port', who:total > 1 ? 'Port ' + (k0 + i + 1) : 'Port', x:bx + (i - (np - 1)/2)*gap, y:0, cut:hole, od:fl, depth:fl > 0 ? (s.pFlT || 0) : 0, nH:0, est:[], pd, face, len:Math.max(20, (d.Lp || 0)*10), no:boxPortNo(b) + k0 + i }); k0 += np; return; }
+    if(face==='bottom'){ const hw = Math.max(0, b.w/2 - big/2 - 2 - (np - 1)/2*gap), bx = Math.max(-hw, Math.min(hw, +s.ptX || 0)); for(let i=0;i<np;i++) out.push({ kind:'port', who:total > 1 ? 'Port ' + (k0 + i + 1) : 'Port', x:bx + (i - (np - 1)/2)*gap, y:0, cut:hole, od:fl, depth:fl > 0 ? (s.pFlT || 0) : 0, nH:0, est:[], pd, face, len:Math.max(20, (d.Lp || 0)*10), no:boxPortNo(b) + k0 + i, pEnds:s.ends, flR:s.pFlare ? 0.3*pd : 0 }); k0 += np; return; }
     let yy = face==='front' ? py : Math.max(t + w0 + big/2 + 5, post + big/2, Math.min(w0 + wch*0.22, ...same.map(o=> o.y - Math.max(o.od, o.cut)/2 - big/2 - 12))), cx = 0;
     const sf = b.shape && b.shape!=='rect' && face!=='front' ? shpFace(b, t, face) : null; if(s.ptY > 0) yy = Math.max(t + w0 + big/2 + 2, Math.min(w0 + wch - t - big/2 - 2, +s.ptY)); if(sf){ const sp = polySpan(sf.poly, yy); if(sp) cx = (sp[0] + sp[1])/2; }
     if(s.ptY > 0 && s.ptX){ const hw = Math.max(0, (side ? b.D/2 - t : (face==='back' ? b.wB || b.w : b.wF || b.w)/2) - big/2 - 2 - (np - 1)/2*gap); cx += Math.max(-hw, Math.min(hw, +s.ptX)); }
-    for(let i=0;i<np;i++) out.push({ kind:'port', who:total > 1 ? 'Port ' + (k0 + i + 1) : 'Port', x:cx + (i - (np - 1)/2)*gap, y:yy, cut:hole, od:fl, depth:fl > 0 ? (s.pFlT || 0) : 0, nH:0, est:[], pd, face, len:Math.max(20, (d.Lp || 0)*10), no:boxPortNo(b) + k0 + i, pf:face }); k0 += np;
+    for(let i=0;i<np;i++) out.push({ kind:'port', who:total > 1 ? 'Port ' + (k0 + i + 1) : 'Port', x:cx + (i - (np - 1)/2)*gap, y:yy, cut:hole, od:fl, depth:fl > 0 ? (s.pFlT || 0) : 0, nH:0, est:[], pd, face, len:Math.max(20, (d.Lp || 0)*10), no:boxPortNo(b) + k0 + i, pEnds:s.ends, flR:s.pFlare ? 0.3*pd : 0, pf:face }); k0 += np;
     if(s.ptY > 0 || face!=='front' || faces.length > 1){ const Rq = o=> Math.max(o.cut, o.od || 0)/2; out.filter(o=> o.kind==='port' && o.pf===face).forEach(p=> same.forEach(o=>{ if(Math.hypot(p.x - o.x, p.y - o.y) < Rq(p) + Rq(o) - 0.5) warn.push(`The ${p.who.toLowerCase()} and the ${o.who.toLowerCase()} cut-outs overlap on the ${faceName(face)}.`); })); } }); }
   if(id==='ported' && d.pr){ const n = Math.max(1, Math.round(+s.prN || 1)), od = +s.prFrameD || 176, cut = +s.prCut || od*0.82, rect = !(b.shape && b.shape!=='rect'), face = s.prFace || 'front', side = face==='left' || face==='right';   // v3.64 passive radiators
     const py = face==='front' ? Math.max(t + w0 + od/2 + 5, Math.min(w0 + wch*0.22, low - od/2 - 12)) : w0 + wch*0.42, gap = od + 20, up = side && n > 2 || face==='back' && (n - 1)*gap + od > (b.wB || b.w) - 8;   // v0.471 one above the other when the back is too narrow for a row
@@ -447,7 +448,7 @@ function mntBoxLayout(id, d, s){ s = shpFaces(s); const b = d.box, t = s.t, W = 
   const bottom = SP.all.filter(o=> o.face==='bottom'); bottom.forEach(o=>{ o.px = o.x + b.W/2; o.py = o.y + b.D/2; o.R = R(o); if(!o.rect && (Math.abs(o.x) + o.R > b.w/2 - 3 || Math.abs(o.y) + o.R > b.d/2 - 3)) warn.push(`The ${o.who.toLowerCase()} (Ø${gFix(o.R*2, 0)} mm) runs off the bottom panel.`); });
   if(b.shape && b.shape!=='rect') mntShpFit(backs.concat(SP.left, SP.right), b, t, warn);   // v3.68 where each hole lands on a shaped box's sides and back
   if(shpNew(b)) shpFrontFit(out, b, t, warn);
-  const fit = Math.min(pw, fw); out.forEach(o=>{ if(o.rect) return; if(o.y - t - o.R < (o.kind==='port' ? 0 : 3) || o.y - t + o.R > b.h - 3 || Math.abs(o.x) + o.R > fit/2 - 3) warn.push(`The ${o.who.toLowerCase()} (Ø${gFix(o.R*2, 0)} mm${o.kind==='port' ? '' : ' with its flange'}) runs off the front baffle (${gFix(fit, 0)} × ${gFix(ph, 0)} mm between the other panels).`); });
+  const fit = Math.min(pw, fw); out.forEach(o=>{ if(o.rect || ownBox(b)) return; if(o.y - t - o.R < (o.kind==='port' ? 0 : 3) || o.y - t + o.R > b.h - 3 || Math.abs(o.x) + o.R > fit/2 - 3) warn.push(`The ${o.who.toLowerCase()} (Ø${gFix(o.R*2, 0)} mm${o.kind==='port' ? '' : ' with its flange'}) runs off the front baffle (${gFix(fit, 0)} × ${gFix(ph, 0)} mm between the other panels).`); });
   for(let i=0;i<out.length;i++) for(let j=i+1;j<out.length;j++){ const a = out[i], c = out[j]; if(a.rect || c.rect || a.kind==='port' || c.kind==='port' || (a.m && a.m.f.pos==='in') || (c.m && c.m.f.pos==='in')) continue; if(Math.hypot(a.x - c.x, a.y - c.y) < a.R + c.R - 0.5) warn.push(`The ${a.who.toLowerCase()} and the ${c.who.toLowerCase()} cut-outs overlap on the front baffle.`); }
   if(out.some(o=> o.m)) warn.push(...lsdMouth.fits(out.filter(o=> o.kind==='drv' || o.rect), { x0:-fit/2, x1:fit/2, y0:t, y1:t + b.h }, b.d));
   const sl = out.find(o=> o.kind==='slot'); if(sl) out.forEach(o=>{ if(!o.rect && o.y - o.R < sl.y + sl.h/2 - 0.5 && o.y + o.R > sl.y - sl.h/2 + 0.5) warn.push(`The ${o.who.toLowerCase()} cut-out runs into the slot port's mouth.`); });

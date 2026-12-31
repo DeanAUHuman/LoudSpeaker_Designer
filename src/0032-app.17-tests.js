@@ -31,7 +31,7 @@ tAdd('Maths','v395.ob','Open baffle: the bass solve matches the square-plate fig
   return res(Math.abs(q - 1) < 0.08 && Math.abs(p[1] - want) < 1, `plate ×${q.toFixed(3)}, ${p[0].toFixed(0)} Hz ${p[1].toFixed(1)} dB, π·f·D/c ${want.toFixed(1)}`); });
 tAdd('Function','v395.hp','No box design or built-in system presets a 30 Hz high-pass, and an old saved 30 is cleared once', ()=>{ const bad = [];
   ['sealed','ported'].forEach(k=>{ if(GT[k].defaults.hpf===30) bad.push(k + ' default'); }); SYS_BUILTIN.forEach(y=> Object.values(y.gt||{}).forEach(g=>{ if(g.hpf===30) bad.push(y.id); }));
-  if(hpf30Clean({ hpf:30 }).hpf!==0 || hpf30Clean({ hpf:30, hpfV:1 }).hpf!==30) bad.push('saved-design clean-up'); return res(!bad.length, bad.join(', ') || 'none'); });
+  if(hpf30Clean({ hpf:30 }).hpf!==0 || hpf30Clean({ hpf:30, hpfV:2 }).hpf!==30 || hpf30Clean({ hpf:20, hpfV:1 }).hpf!==0) bad.push('saved-design clean-up'); return res(!bad.length, bad.join(', ') || 'none'); });
 tAdd('Function','v412.swipe','Several graphs on a touch screen: an up or down swipe leaves the graph alone (so the page scrolls), a sideways swipe moves along it, and on a phone the window is the only scroller', ()=>{
   const keep = window.appTab, bad = [], C = window.lsdCurves; let was = null;
   try { window.setAppTab('sealed'); was = Object.assign({}, C.on); ['resp','gd','ph','Z','xc','pv'].forEach(k=>{ if(!!C.on[k] !== (k==='resp' || k==='gd' || k==='Z')) C.toggle(k); });

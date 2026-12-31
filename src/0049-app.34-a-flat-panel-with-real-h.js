@@ -5,10 +5,20 @@ function gHoled(g, mat, W, H, T, holes, toW, pts){ const deps = [...new Set(hole
   for(let k=0;k<cuts.length-1;k++){ const z0 = cuts[k], z1 = cuts[k+1], sh = new THREE.Shape((pts || [[0, 0], [W, 0], [W, H], [0, H]]).map(q=> new THREE.Vector2(q[0], q[1])));
     holes.forEach(h=>{ const p = new THREE.Path(); if(h.rect){ const x0 = W > 0 ? Math.max(0.5, h.x - h.w/2) : h.x - h.w/2, x1 = W > 0 ? Math.min(W - 0.5, h.x + h.w/2) : h.x + h.w/2, y0 = H > 0 ? Math.max(0.5, h.y - h.h/2) : h.y - h.h/2, y1 = H > 0 ? Math.min(H - 0.5, h.y + h.h/2) : h.y + h.h/2; if(!(x1 > x0 + 1 && y1 > y0 + 1)) return; p.moveTo(x0, y0); p.lineTo(x0, y1); p.lineTo(x1, y1); p.lineTo(x1, y0); p.lineTo(x0, y0); }
       else { const r = h.depth > 0 && h.rOut > h.r && (h.back ? z0 >= T - h.depth - 1e-6 : z1 <= h.depth + 1e-6) ? h.rOut : h.r; p.absarc(h.x, h.y, r, 0, Math.PI*2, true); } sh.holes.push(p); });
-    const geo = new THREE.ExtrudeGeometry(sh, { depth:z1 - z0, bevelEnabled:false, curveSegments:36 }), pos = geo.attributes.position;
+    const geo = new THREE.ExtrudeGeometry(sh, { depth:z1 - z0, bevelEnabled:false, curveSegments:36 }), pos = geo.attributes.position, eg = toW.own ? lsdEdges(geo, 20).clone() : null;   // v0.537 the lines of a board are found while it lies flat, then moved with it
+    if(eg){ const q = eg.attributes.position; for(let i=0;i<q.count;i++){ const w = toW(q.getX(i), q.getY(i), z0 + q.getZ(i)); q.setXYZ(i, w[0], w[1], w[2]); } }
     for(let i=0;i<pos.count;i++){ const w = toW(pos.getX(i), pos.getY(i), z0 + pos.getZ(i)); pos.setXYZ(i, w[0], w[1], w[2]); }
-    geo.computeVertexNormals(); const m = new THREE.Mesh(geo, mat); g.add(m); gEdges(m, g); ms.push(m); }
-  return ms; }
+    geo.computeVertexNormals(); const m = new THREE.Mesh(geo, mat); g.add(m); if(eg) m.userData.flatEdges = eg; ms.push(m); }
+  gHoledEdges(g, ms); return ms; }
+// v0.537 (Duet) the layers of one board share their outlines: an edge that two layers both draw, where one meets the next, is no edge of the board, so it is left out.
+// The step of a pocket stays, because the hole is wider on one side of it than on the other.
+function gHoledEdges(g, ms){ if(ms.length < 2){ ms.forEach(m=>{ gEdges(m, g); const l = g.children[g.children.length - 1]; if(m.userData.flatEdges && l.isLineSegments) l.geometry = m.userData.flatEdges; }); return; }
+  const key = (a, i)=>{ const p = [0, 1, 2].map(j=> Math.round(a[i + j]*100)), q = [3, 4, 5].map(j=> Math.round(a[i + j]*100)), A = p.join(','), B = q.join(','); return A < B ? A + '|' + B : B + '|' + A; };
+  const L = ms.map(m=> (m.userData.flatEdges || lsdEdges(m.geometry, 20)).attributes.position.array), seen = new Map();
+  L.forEach((a, n)=>{ for(let i=0;i<a.length;i+=6){ const k = key(a, i), s = seen.get(k); if(s===undefined) seen.set(k, n); else if(s!==n) seen.set(k, -1); } });
+  const out = []; L.forEach(a=>{ for(let i=0;i<a.length;i+=6) if(seen.get(key(a, i))!==-1) for(let j=0;j<6;j++) out.push(a[i + j]); });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  const e = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color:window.lsdCol ? lsdCol.ink() : 0x1b1d21, transparent:true, opacity:0.85 })); e.raycast = ()=>{}; e.userData.boardEdges = true; g.add(e); }
 function mntHoles3D(list, clr){ return list.map(o=> o.rect ? { rect:true, x:o.px, y:o.py, w:o.w, h:o.h, end:o.end ? 'y' : '' } : { x:o.px, y:o.py, r:o.cut/2, rOut:o.od > 0 ? (o.od + clr)/2 : 0, depth:o.od > 0 ? o.depth : 0 }); }
 // a simple dome tweeter: faceplate, rear can, surround and dome, sized from its faceplate and dome diameters
 function gTweeter(g, od, dome, x, y, z, flT){ if(APP.showDrv===false) return; const R = od/2, rd = Math.max(5, Math.min(R*0.8, dome/2)), th = Math.max(2, flT || 3);
@@ -19,9 +29,23 @@ function gTweeter(g, od, dome, x, y, z, flT){ if(APP.showDrv===false) return; co
   const h = rd*0.55, sr = (rd*rd + h*h)/(2*h), cap = new THREE.Mesh(new THREE.SphereGeometry(sr, 32, 12, 0, Math.PI*2, 0, Math.asin(rd/sr)), alu); cap.rotation.x = Math.PI/2; cap.position.set(x, y, z + h - sr + 0.5); g.add(cap);
   for(let i=0;i<4;i++){ const a = Math.PI/4 + i*Math.PI/2, sc = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.5, 12), soft); sc.rotation.x = Math.PI/2; sc.position.set(x + Math.cos(a)*R*0.86, y + Math.sin(a)*R*0.86, z + 0.6); g.add(sc); drvFront(sc); } [plate, ring, cap].forEach(drvFront); }
 // a port tube going in from the panel at zF, with its flange and, off the front, its number
+// v0.537 (Duet) one closed solid: the bore, the outside of the tube and both end faces, so the mouth no longer shows two loose rings.
+// A flared port (o.flR) rounds both ends over a quarter circle; with both ends flanged (o.pEnds 'both') the inner end gets a flange too.
+// The drawn length stays the tuned length: the flares sit inside it. userData.portAir keeps the bore for lsdBraceHit.
 function gPortTube(g, o, zF, len){ const m = ()=> new THREE.MeshStandardMaterial({ color:0x55595f, roughness:0.7, side:THREE.DoubleSide });
-  [o.pd, o.cut].forEach(q=>{ const c = new THREE.Mesh(new THREE.CylinderGeometry(q/2, q/2, len, 32, 1, true), m()); c.rotation.x = Math.PI/2; c.position.set(o.x, o.y, zF - len/2); c.userData.portTube = o.face || 'front'; if(o.kind==='port' && o.pd) c.userData.drvDrag = { role:'p', x:o.x, y:o.y, who:o.who }; g.add(c); });
-  if(o.od > 0){ const fl = new THREE.Mesh(new THREE.RingGeometry(o.pd/2, o.od/2, 40), m()); fl.position.set(o.x, o.y, zF + 0.3); g.add(fl); }
+  const rw = o.cut/2, r0 = o.pd > 0 ? Math.min(o.pd/2, rw - 0.5) : Math.max(1, rw - 3), w = rw - r0, h = len/2, Rf = Math.max(0, Math.min(+o.flR || 0, 1.5*r0, h - 1)), lip = r0 + Rf;
+  const P = [], V = (r, y)=> P.push(new THREE.Vector2(Math.max(0.01, r), y)), arc = (y0, sg, a0, a1)=>{ for(let k=0;k<=8;k++){ const a = (a0 + (a1 - a0)*k/8)*Math.PI/180; V(r0 + Rf - Rf*Math.cos(a), y0 + sg*(Rf*Math.sin(a) - Rf)); } };
+  if(Rf > 0){ arc(-h, -1, 90, 0); arc(h, 1, 0, 90); } else { V(r0, -h); V(r0, h); }   // the bore, inner end to outer end
+  const wo = Rf - w > 0.5;   // a flare wider than the wall: the outside follows the bore at the wall's distance
+  if(Rf > 0 && wo){ V(lip, h); V(lip, h - w); V(lip, h - w); for(let k=8;k>=0;k--){ const a = k/8*Math.PI/2; V(r0 + Rf - (Rf - w)*Math.cos(a), h - Rf + (Rf - w)*Math.sin(a)); } for(let k=0;k<=8;k++){ const a = k/8*Math.PI/2; V(r0 + Rf - (Rf - w)*Math.cos(a), -h + Rf - (Rf - w)*Math.sin(a)); } V(lip, -h + w); V(lip, -h + w); V(lip, -h); V(lip, -h); }
+  else { V(lip, h); V(Math.max(lip, rw), h); V(Math.max(lip, rw), h); V(rw, h - (Rf > 0 ? Rf : 0)); V(rw, -h + (Rf > 0 ? Rf : 0)); V(Math.max(lip, rw), -h); V(Math.max(lip, rw), -h); V(lip, -h); }
+  P.push(P[0].clone());   // closed: the end faces join the bore to the outside
+  const c = new THREE.Mesh(new THREE.LatheGeometry(P, 32), m()); c.rotation.x = Math.PI/2; c.position.set(o.x, o.y, zF - h); c.userData.portTube = o.face || 'front'; c.userData.portAir = { height:len, radiusTop:r0 };
+  if(o.kind==='port' && o.pd) c.userData.drvDrag = { role:'p', x:o.x, y:o.y, who:o.who }; g.add(c); gEdges(c, g);
+  const ring = (rI, rO, y0, y1)=>{ if(!(rO > rI + 0.5)) return; const q = [[rI, y0], [rI, y1], [rI, y1], [rO, y1], [rO, y1], [rO, y0], [rO, y0], [rI, y0]].map(v=> new THREE.Vector2(v[0], v[1])); const f = new THREE.Mesh(new THREE.LatheGeometry(q, 40), m()); f.rotation.x = Math.PI/2; f.position.set(o.x, o.y, zF - h); g.add(f); gEdges(f, g); };
+  const rIn = Math.max(lip, rw) - 0.2;
+  if(o.od > 0) ring(rIn, o.od/2, h - Math.max(0.5, +o.depth || 0), h);   // the flange in its pocket, flush with the face
+  if(o.pEnds==='both') ring(rIn, Math.max(rw + 5, (o.od > 0 ? o.od : 2*(o.pd || 2*r0))/2), -h, -h + Math.max(2, +o.depth || 3));   // the inner end's flange: no size in the maths, drawn as the outside flange or twice the bore
   if(o.face && o.face!=='front' && o.no) gLabel(g, o.no, o.x, o.y + o.pd/2 + 26, zF + 4); }
 // draw the drivers, ports and terminals of a box layout (the holes are in the panels)
 function gMntParts(g, L, s, zF, zB, portL, backAt){ L.front.forEach(o=>{

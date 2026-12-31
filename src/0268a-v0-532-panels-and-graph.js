@@ -66,7 +66,7 @@ body.ws-desk.swap #vcube-wrap{bottom:50px;} .mainpane.mn #vcube-wrap{transform:s
 body.ws-desk.swap.fp-min .fp-head.fp-head.fp-head{flex-direction:column;height:auto!important;padding:1px 0!important;gap:4px;border-bottom:0!important;background:none!important;} body.ws-desk.swap.fp-min .fp-head > :is(.grid-btn,.fp-pos,.gv-open,.fp-toggle):not(#_){width:28px;height:28px;margin:0!important;} body.ws-desk.swap.fp-min .fp-head > .fp-toggle:not(#_){order:0!important;}
 body.ws-desk.swap.fp-min .fp-head > .fp-title{display:none!important;}
 /* v0.536 the Graphs button is the name of the folded bar, and runs down it */
-body.ws-desk.swap.fp-min .fp-head > .g-lev:not(#_):not(#_){display:none!important;} body.ws-desk.swap.fp-min .p2d-has > .fp-head > .fp-gb:not(#_){display:flex!important;writing-mode:vertical-rl;width:28px;height:auto;flex:none;padding:10px 0;margin:4px 0 2px;border:0;background:none;letter-spacing:.04em;} body.ws-desk.swap.fp-min .fp-head > .fp-gb > i{display:none;}
+body.ws-desk.swap.fp-min .fp-head > .g-lev:not(#_):not(#_){display:none!important;} body.ws-desk.swap.fp-min .p2d-has > .fp-head > .fp-gb:not(#_){display:flex!important;writing-mode:vertical-rl;text-orientation:upright;width:28px;height:auto;flex:none;padding:10px 0;margin:4px 0 2px;border:0;background:none;letter-spacing:.04em;} body.ws-desk.swap.fp-min .fp-head > .fp-gb > i{display:none;}
 /* a drawing in place of the model ends where the graph starts */
 .g-schem{bottom:max(31%,176px);} body.fp-min .g-schem{bottom:28px;}
 /* little room for the model: one column of buttons at the right, the readouts under each other at the left */

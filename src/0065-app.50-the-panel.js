@@ -106,6 +106,7 @@ function uiPresets(sp){ const tab = uiTabOf(sp), t = GT[tab], P = UI_PRESETS[tab
 function uiPresetLabels(row, L, t){ row.querySelectorAll('.g-preset').forEach(b=>{ const p = L[+b.dataset.i]; let lab = null; try{ lab = typeof p[0]==='function' ? p[0](t.s) : p[0]; }catch(e){} b.hidden = !lab; if(lab && b.textContent!==lab) b.textContent = lab; }); row.hidden = ![...row.children].some(b=> !b.hidden); }
 Object.keys(GT).forEach(id=>{
   const t = GT[id]; t.id = id; gMergeCuts(t); uiRegroup(t);   // v3.80
+  if('hpf' in t.defaults) t.defaults.hpfV = 2;
   t.s = Object.assign({}, t.defaults);
   try{ const o = hpf30Clean(JSON.parse(lsdLS.getItem(G_KEY+id)||'null')); gTake(t, o); }catch(e){}
   t.hist = []; t.fut = []; t.last = JSON.stringify(t.s); t.timer = null;

@@ -286,7 +286,7 @@ function flowNest(all, shown){ const out = all.slice(), live = new Set(shown || 
   uiRankSort(out, FLOW.spk); if(type){ const loc = pane && pane.querySelector(':scope > section[data-flow="loc"]'), up = [out.find(x=> x!==type && live.has(x) && flowSecT(x)==='Shape'), loc].filter(Boolean); up.forEach(x=>{ if(out.includes(x)) out.splice(out.indexOf(x), 1); }); out.splice(out.indexOf(type) + 1, 0, ...up); }   // v0.535 Shape and Speaker location sit under the type
     // v3.80 the sections stand side by side in a logical order (no longer nested under the Enclosure)
   return out; }
-function flowNestOpen(ms){ ms.forEach(m=>{ const x = m.target; if(!x.classList || !x.dataset || !x.dataset.pid || !x.classList.contains('collapsed')) return; if(x.dataset.pid==='type' && document.body.classList.contains('ws')) return;   // v3.86 in the Type & drivers step the drivers stand on their own const sp = x.parentElement; if(!sp) return;
+function flowNestOpen(ms){ ms.forEach(m=>{ const x = m.target; if(!x.classList || !x.dataset || !x.dataset.pid || !x.classList.contains('collapsed')) return; if(x.dataset.pid==='type' && document.body.classList.contains('ws')) return;   // v3.86 in the Type & Elements step the drivers stand on their own const sp = x.parentElement; if(!sp) return;
   sp.querySelectorAll(`:scope > section.flow-sub[data-par="${x.dataset.pid}"]:not(.collapsed)`).forEach(c=> c.classList.add('collapsed')); }); }   // folding a parent folds what is nested in it
 var FLOW_NEST_OBS = new MutationObserver(flowNestOpen);
 

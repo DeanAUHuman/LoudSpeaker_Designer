@@ -14,7 +14,7 @@ var BOX_SNAP = 5, BXD = { on:false }, TL_LOCK_ORDER = [];
 function boxEditable(t){ return !!(t && (t.id==='sealed' || t.id==='ported') && t.d && t.d.box && t.group); }
 function hdlSpec(id){ try{
   if(id==='sealed' || id==='ported'){ const t = GT[id]; if(!boxEditable(t)) return null; const b = t.d.box, sh = !!(b.shape && b.shape!=='rect'); let cz = 0;
-    if(sh){ const pr = boxProfile(b), Q = polyOffset(pr.pts, +t.s.t || 18), zs = pr.axis==='z' ? [0] : Q.map(q=> pr.axis==='x' ? q[0] : q[1]); cz = (Math.max(...zs) + Math.min(...zs))/2; }
+    if(sh){ const pr = boxProfile(b), Q = polyOffset(pr.pts, +t.s.t || 18), zs = pr.axis==='z' || ownBox(b) ? [0] : Q.map(q=> pr.axis==='x' ? q[0] : q[1]); cz = (Math.max(...zs) + Math.min(...zs))/2; }
     const cu = !sh && window.lsdD2 && lsdD2.custom ? lsdD2.custom(t) : null; if(cu) return { id, t, root:t.group, W:cu.W, H:cu.Hd, D:cu.Dd, cz:cu.cz, min:[120, 120, 100], drawn:true, set:(W, H, D)=> lsdD2.resize(t, W, H, D) };   // v0.416 a drawn profile: the handles scale the drawing
     return { id, t, root:t.group, W:b.W, H:b.H, D:b.D, cz, min:[120, 120, 100], set:(W, H, D)=> sh ? boxResizeShaped(t, W, H, D) : boxResize(t, W, H, D) }; }
   if(id==='ob'){ const t = GT.ob; if(!t || !t.d || !t.d.O || !t.group) return null; let tg = null; t.group.traverse(o=>{ if(!tg && o.userData && o.userData.obTilt) tg = o; }); if(!tg) return null; const s = t.s, T = +s.t || 25;
@@ -125,10 +125,10 @@ function hdlCtx(){ const id = window.appTab; if(id==='tl') return typeof rendere
   const t = GT[id]; if(!t || !t.group || typeof gRen==='undefined' || !gRen) return null; return { id, t, cam:gCam, ctl:gCtl, el:gRen.domElement }; }
 function hdlRoot(id){ return id==='tl' ? (typeof group!=='undefined' ? group : null) : GT[id] && GT[id].group; }
 // the new outside size → inner size, proportions and net volume (rectangular box)
-function boxResize(t, W, H, D){ const s = t.s, th = +s.t || 18, w = Math.max(60, W - 2*th), h = Math.max(60, H - 2*th - boxHeadH(t)), d = Math.max(60, D - 2*th);   // v3.83 the woofer's chamber; the others' sit on top
+function boxResize(t, W, H, D){ if(t.s.shape==='own' && window.lsdReshape){ lsdReshape.write(t, { W, H, D, O:{}, shape:'own', body:t.s.body }); return; } const s = t.s, th = +s.t || 18, w = Math.max(60, W - 2*th), h = Math.max(60, H - 2*th - boxHeadH(t)), d = Math.max(60, D - 2*th);   // v3.83 the woofer's chamber; the others' sit on top
   s.prop = 'custom'; s.rH = +(h/w).toFixed(4); s.rD = +(d/w).toFixed(4); s.Vb = Math.min(400, Math.max(2, +(w*h*d/1e6).toFixed(3))); if(t.id==='sealed') s.vbMode = 'vb'; }
 // a shaped box: guess the inside size, build the box, and scale each inside size by (outside wanted ÷ outside built) until they agree
-function boxResizeShaped(t, W, H, D){ const s = t.s, th = +s.t || 18; let w = Math.max(60, W - 2*th), h = Math.max(60, H - 2*th - boxHeadH(t)), d = Math.max(60, D - 2*th);   // v3.83 the woofer's chamber; the others' sit on top
+function boxResizeShaped(t, W, H, D){ if(t.s.shape==='own' && window.lsdReshape){ boxResize(t, W, H, D); return; } const s = t.s, th = +s.t || 18; let w = Math.max(60, W - 2*th), h = Math.max(60, H - 2*th - boxHeadH(t)), d = Math.max(60, D - 2*th);   // v3.83 the woofer's chamber; the others' sit on top
   if(s.shape==='hex' && t.d && t.d.box) return shpHexSize(t, W, H, D);   // a hexagon's width and depth go together
   const k = s.shape==='slope' ? (s.slope || 60)/100 : s.shape==='splay' ? (s.splay || 70)/100 : 1, af = s.shape==='slope' || s.shape==='splay' ? (1 + Math.min(0.98, Math.max(0.2, k)))/2 : shpAf(s);
   for(let i=0;i<8;i++){ const o = Object.assign({}, s, { prop:'custom', rH:+(h/w).toFixed(4), rD:+(d/w).toFixed(4), Vb:Math.min(400, Math.max(2, +(w*h*d*af/1e6).toFixed(3))) }); if(t.id==='sealed') o.vbMode = 'vb';
@@ -179,7 +179,7 @@ try{ hudFilter($('hud'), 'tl'); hudFilter($('meh-hud'), 'meh'); }catch(e){}
 // the usable area (poly), where a point lands on the panel as it is cut (pan: from its left and bottom edges), the wall coordinates the 3D model
 // uses (loc) and the outward normal (nO). The sloped box's sides are its end panels, cut to the side profile, so their area is that profile.
 var SHP_KIND = { front:'front', back:'back', left:'sideL', right:'sideR' };
-function shpFace(b, t, F){ const pr = boxProfile(b), P = pr.pts, Q = polyOffset(P, t), n = P.length, l0 = pr.axis==='x' ? -pr.len/2 : 0;
+function shpFace(b, t, F){ if(ownBox(b)) return lsdBody.face(b, F); const pr = boxProfile(b), P = pr.pts, Q = polyOffset(P, t), n = P.length, l0 = pr.axis==='x' ? -pr.len/2 : 0;
   if(pr.axis==='z'){ if(F!=='front' && F!=='back') return null; const sg = F==='back' ? -1 : 1, a0 = Math.min(...Q.map(q=> sg*q[0])), v0 = Math.min(...Q.map(q=> q[1])), zo = sg*(pr.len/2 + t); return { F, cap:true, sg, name:F==='back' ? 'back' : 'front baffle', poly:P.map(q=> [sg*q[0], q[1] + t]), pan:(a, y)=> [a - a0, y - t - v0], nO:[0, 0, sg], at:o=> [sg*o.x, o.y, zo], hole:o=> [sg*o.x, o.y - t] }; }
   if(pr.axis==='x' && (F==='left' || F==='right')){ const sg = F==='left' ? 1 : -1, qa = Q.map(q=> sg*q[0]), qv = Q.map(q=> q[1]), a0 = Math.min(...qa), v0 = Math.min(...qv), xo = sg > 0 ? l0 - t : l0 + pr.len + t;
     return { F, cap:true, sg, name:F + ' side', poly:P.map(q=> [sg*q[0], q[1] + t]), pan:(a, y)=> [a - a0, y - t - v0], nO:[-sg, 0, 0], at:o=> [xo, o.y, sg*o.x], hole:o=> [sg*o.x, o.y - t] }; }

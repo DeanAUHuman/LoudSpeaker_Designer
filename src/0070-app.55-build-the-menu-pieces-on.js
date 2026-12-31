@@ -206,7 +206,7 @@ function wsApply(fold){ matPlace(); setPlace(); if(typeof GSET!=='undefined' && 
   const rk = wsRailStep(), away = t==='xo' || t==='room', hp = away ? flowPane(WS.home || FLOW.spk) : null, hsecs = hp ? [...hp.querySelectorAll(':scope > section.grp')] : secs;   // v3.82 from Room or Crossover, the speaker's steps
   r.querySelectorAll('.ws-ri[data-ws]').forEach(b=>{ const kk = b.dataset.ws, ss = away && ['type','drivers','cut'].includes(kk) ? hsecs : secs, has = kk==='xo' || kk==='room' ? (t===kk || secs.some(x=> x.classList.contains('flow-link') && wsStepOf(x)===kk && x.style.display!=='none')) : kk==='main' ? true : ss.some(x=> wsStepOf(x)===kk && x.style.display!=='none');
     b.disabled = !has; b.classList.toggle('on', kk===rk); b.setAttribute('aria-pressed', kk===rk ? 'true' : 'false'); if(kk==='main') b.querySelector('span').textContent = wsLabel('main'); });
-  const h = wsPanelHead(sp); h.querySelector('.ws-title').textContent = rk==='xo' ? 'Crossover' : rk==='room' ? 'Room' : (rk==='type' ? 'Type & drivers' : wsLabel(rk));
+  const h = wsPanelHead(sp); h.querySelector('.ws-title').textContent = rk==='xo' ? 'Crossover' : rk==='room' ? 'Room' : (rk==='type' ? 'Type & Elements' : wsLabel(rk));
   h.querySelectorAll('.ws-lvl button').forEach(b=> b.classList.toggle('active', b.dataset.lv===APP.level));
   if(!mine.length && k!=='main') h.querySelector('.ws-title').textContent += ' (none on this design)'; matPlace(); uiSync(sp); if(typeof MV!=='undefined' && MV) MV.paint(); }
 // opening a section from another step (a link, a Check's fix, a search) moves the strip to that step

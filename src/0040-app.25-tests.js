@@ -123,7 +123,7 @@ function alertLess(sel){ console.warn('Test: nothing on screen matches', sel); }
 const LIB_KEY = 'lsd-lib';
 const LIB_KINDS = { woofer:'Woofer', midbass:'Mid / bass', mid:'Midrange', tweeter:'Tweeter', cd:'Compression driver', full:'Full range', pr:'Passive radiator' };
 let LIBU = { drivers:[], hidden:[], systems:[] };
-function libLoadStore(raw){ try{ const o = JSON.parse(raw||'{}'); if(o && Array.isArray(o.drivers)) LIBU.drivers = o.drivers.filter(d=> d && typeof d==='object').map(d=> Object.assign(libFromExport(d), { id:String(d.id||'u'+Math.random().toString(36).slice(2)), added:String(d.added||'') })); if(o && Array.isArray(o.hidden)) LIBU.hidden = o.hidden.map(String); if(o && Array.isArray(o.systems)) LIBU.systems = o.systems.filter(y=> y && y.id && y.spk); }catch(e){ lsdLog('library load', e); } }
+function libLoadStore(raw){ try{ const o = JSON.parse(raw||'{}'); if(o && Array.isArray(o.drivers)) LIBU.drivers = o.drivers.filter(d=> d && typeof d==='object').map(d=> Object.assign(libFromExport(d), { id:String(d.id||'u'+Math.random().toString(36).slice(2)), added:String(d.added||'') })); if(o && Array.isArray(o.hidden)) LIBU.hidden = o.hidden.map(String); if(o && Array.isArray(o.privSys)) LIBU.privSys = o.privSys.map(String); if(o && Array.isArray(o.systems)) LIBU.systems = o.systems.filter(y=> y && y.id && y.spk); }catch(e){ lsdLog('library load', e); } }
 libLoadStore(lsdLS.getItem(LIB_KEY));
 // brand and model are the driver's name everywhere; the old free-text name is only a fallback
 function libLabel(r){ if(!r) return ''; const b = String(r.brand||'').trim(), m = String(r.model||'').trim(); return b && m ? (m.toLowerCase().startsWith(b.toLowerCase()) ? m : b+' '+m) : (m || r.name || b || ''); }
@@ -151,7 +151,9 @@ function libBuiltins(){
   return out;
 }
 // v3.45: the built-in typical drivers are no longer listed; the Library holds only the drivers you load
-function libAll(showHidden){ return LIBU.drivers.filter(r=> showHidden || !LIBU.hidden.includes(r.id)); }
+function libStarter(){ const ids = new Set(LIBU.drivers.map(r=> r.id)), names = new Set(LIBU.drivers.map(r=> libLabel(r).toLowerCase())); return (typeof LIB_STARTER==='undefined' ? [] : LIB_STARTER).filter(r=> !ids.has(r.id) && !names.has(libLabel(r).toLowerCase())); }
+function libEvery(){ return LIBU.drivers.concat(libStarter()); }
+function libAll(showHidden){ return libEvery().filter(r=> showHidden || !LIBU.hidden.includes(r.id)); }
 const LV = { sel:null, q:'', kind:'', brand:'', desc:false, reviewOk:false, sort:'name', hidden:false, mode:'sheet', importRows:null, importMsg:'', confirmRm:false, useMsg:'' };
 const fmtN = (v, u, dp)=> v===undefined || v===null || !isFinite(v) ? '&mdash;' : `${+(+v).toFixed(dp===undefined ? (Math.abs(v)<1 ? 3 : (Math.abs(v)<10 ? 2 : (Math.abs(v)<100 ? 1 : 0))) : dp)}${u ? '<span class="u"> '+u+'</span>' : ''}`;
 function libInUse(r){

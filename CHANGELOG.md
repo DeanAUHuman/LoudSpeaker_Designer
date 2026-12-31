@@ -2,6 +2,22 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.537 — 2026-12-31
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- 2D edit now works from all six sides (Front, Back, Left, Right, Top, Bottom) on sheet boxes and Free shapes. Pull a handle, or press a size and type it. Auto size is gone.
+- Library: your starter drivers are built in, and there are new Maths, Guide and Hornresp Outputs pages. The Guide opens with a user guide.
+- Library, Systems: each of your systems has a Public or Private switch.
+- A Drivers button beside Graphs shows each driver on the Response graph.
+- Panel flex has a slider from 20 to 500 Hz, and boards are now held where other boards meet them.
+- Section view shows solid, hatched cut faces.
+- No woofer high-pass filter is set unless you set it. High-pass settings saved before this version are cleared once, so some saved designs now play a little deeper.
+- An arrow marks the end of the air path. The Graphs label stands upright. Type & drivers is now called Type & Elements.
+- Settings: Maths, Guide and Hornresp Outputs are at the bottom. Turning data bubbles off keeps the i icons and warnings. Amp opens filled in.
+- Rectangular waveguide: the driver row names the planar the sums use, or says none is picked.
+- Still in beta. Closed port tubes in 3D, and fixes to graphs for Free shape ports, held crossovers, Undo after Optimise and the phone graph window.
+
 ## v0.536 — 2026-12-30
 
 Requested by Dean Hawes · built by Claude (Anthropic)

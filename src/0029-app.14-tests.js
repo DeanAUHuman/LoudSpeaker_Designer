@@ -265,7 +265,7 @@ tAdd('Visual','v369.ws','Workspace (wider than 900 px): menu, settings panel, 3D
     const rail = $('ws-rail'), sp = flowPane('ported'), main = $('tab-ported').querySelector('.mainpane'), rr = rail.getBoundingClientRect(), sr = sp.getBoundingClientRect(), mr = main.getBoundingClientRect();
     if(!(rr.right <= sr.left + 1 && sr.right <= mr.left + 1)) bad.push(`order: strip ${Math.round(rr.left)}–${Math.round(rr.right)}, view ${Math.round(mr.left)}–${Math.round(mr.right)}, panel ${Math.round(sr.left)}–${Math.round(sr.right)}`);
     const vis = ()=> [...sp.querySelectorAll(':scope > section.grp')].filter(x=> x.offsetParent).map(x=> flowSecT(x));
-    let v = vis(); if(!(v.slice(0, 4).join()==='Speaker type,Shape,Speaker location,Add driver' && v.includes('Tweeter') && v.includes('Woofer') && v.slice(6).join()==='Add port,Port row')) bad.push('Type & drivers shows ' + v.join(', '));
+    let v = vis(); if(!(v.slice(0, 4).join()==='Speaker type,Shape,Speaker location,Add driver' && v.includes('Tweeter') && v.includes('Woofer') && v.slice(6).join()==='Add port,Port row')) bad.push('Type & Elements shows ' + v.join(', '));
     wsGo('drivers'); if(WS.step!=='type' || $('ws-rail').querySelector('[data-ws="drivers"]')) bad.push('a separate Drivers step is still there');
     wsGo('main'); v = vis(); if(!v.some(t=> /^(Enclosure|Box)/.test(t)) || v.includes('Woofer') || v.includes('Checks')) bad.push('Enclosure shows ' + v.join(', '));
     wsGo('checks'); v = vis(); if(!(v.length===1 && /^Checks/.test(v[0]))) bad.push('Checks shows ' + v.join(', '));
@@ -322,7 +322,7 @@ tAdd('Function','v371.wg','Waveguide pair on the Open Baffle: the STL half is a 
   return res(!bad.length, bad.join('; ') || det); });
 tAdd('Function','v372.wgfind','The tweeter waveguide is found in the Drivers step of an Open Baffle (with the Woofer and Tweeter), and a one-way design says it needs a tweeter', ()=>{ const back = flowTestKeep(), keepAll = tKeepAll(), keepTab = window.appTab, keepStep = WS.step, cols = [...document.querySelectorAll('.sidepane > section.grp')].map(x=> [x, x.classList.contains('collapsed')]), bad = []; let det = '';
   try{ flowType('ob'); if(FLOW.spk!=='ob') FLOW.spk = 'ob'; flowSetWays(2); GT.ob.s.twWg = true; setAppTab('ob'); gRefresh(GT.ob); clearTimeout(GT.ob.timer); const sp = flowPane('ob'), w = [...sp.querySelectorAll(':scope > section.grp')].find(x=> flowSecT(x)==='Tweeter waveguide');   // v0.421 the row shows only for a design that uses the waveguide
-    if(!w || wsStepOf(w)!=='type') bad.push('not in the Type & drivers step');
+    if(!w || wsStepOf(w)!=='type') bad.push('not in the Type & Elements step');
     if(wsOn()){ wsGo('drivers'); const v = [...sp.querySelectorAll(':scope > section.grp')].filter(x=> x.offsetParent).map(x=> flowSecT(x)); if(!v.includes('Tweeter waveguide') || !v.includes('Woofer')) bad.push('Drivers shows ' + v.join(', ')); else det = 'Drivers: ' + v.join(', '); }
     flowSetWays(1); gRefresh(GT.ob); clearTimeout(GT.ob.timer); w.classList.remove('collapsed'); const hint = w.querySelector('[data-gf="_wgnotw"]') || [...w.querySelectorAll('*')].find(x=> /Needs a tweeter/.test(x.textContent) && !x.children.length);
     if(!hint || !hint.offsetParent && wsOn()) bad.push('no "needs a tweeter" message on a one-way');

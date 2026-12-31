@@ -2,7 +2,8 @@
 const PI_ = Math.PI;
 // Shapes a flat-panel box can't have, sized for a driver, checked acoustically, cut to fit a build plate and exported as STL / STEP.
 const PRT_SHAPES = [
-  ['sq',      'enc',  'Square-edge box (easiest to build)', 'A plain box with square edges: the easiest shape to design around and the one that takes a woofer, midrange and tweeter on its flat front, in the order set under Type & drivers. Square edges diffract more than round-overs (a dip and ripple around the baffle step).'],
+  ['sq',      'enc',  'Square-edge box (easiest to build)', 'A plain box with square edges: the easiest shape to design around and the one that takes a woofer, midrange and tweeter on its flat front, in the order set under Type & Elements. Square edges diffract more than round-overs (a dip and ripple around the baffle step).'],
+  ['own',     'enc',  'Your own (the box from Sheets)', 'Your sheet box, printed: the same outside size and outlines, with printed walls.'],
   ['sphere',  'enc',  'Sphere (smoothest baffle step)', 'No edges at all, so the baffle step is one smooth transition with almost no diffraction ripple. Olson measured it as the best of twelve shapes (1951).'],
   ['egg',     'enc',  'Egg / ovoid (sphere front, long back)', 'A spherical front for smooth diffraction with a longer tapering back: more volume for the same frontal size and no parallel walls for standing waves.'],
   ['teardrop','enc',  'Teardrop (round front, tapering tail)', 'Rounded front with a tail that narrows to a point: no parallel walls, and the back wave is spread along the taper instead of reflecting straight back to the cone.'],
@@ -232,6 +233,10 @@ function prtTubeRev(s, outer, rh, N, tf, t, flat){
   return { mesh:r.mesh, cavity:T0.net, vent, zf:r.zf };
 }
 // the size a vented box needs: smallest that holds the QB3 volume and fits the whole port or line (cached; runs on every change)
+// v0.537 nothing sizes the box by itself any more. A design saved with that switch on is settled once it is fully open (its other drivers too), at the size it showed
+function prtAutoOff(){ if(prtAutoOff.t) return; prtAutoOff.t = setTimeout(()=>{ prtAutoOff.t = 0; const P = GT.print, s = P && P.s; if(!s || !s.vAuto) return; if(!FLOW.ready) return prtAutoOff(); try{ P.compute(s); }catch(e){} clearTimeout(prtAutoOff.t); prtAutoOff.t = 0; s.vAuto = false; if(typeof P.last==='string') P.last = P.last.replace('"vAuto":true', '"vAuto":false'); }, FLOW.ready ? 0 : 60); }
+// one press: the smallest size that holds the air and the whole port or line. Nothing stays switched on
+function prtSizeOnce(s){ const a = prtAutoSize(s); Object.assign(s, a.set); GT.print.cmpMsg = a.msg; return Object.keys(a.set).length > 0; }
 let prtAutoCache = { key:'', set:null, msg:'' };
 function prtAutoSize(s){
   const keys = PRT_FLAT.includes(s.shape) ? ['W','H','Dp'] : ['D'], k = {}; Object.keys(s).forEach(n=>{ if(!keys.includes(n) && n!=='vAuto' && n!=='explode' && n!=='split' && n!=='mount1' && n!=='plate' && n!=='pw' && n!=='pd' && n!=='ph' && n!=='margin') k[n] = s[n]; });
@@ -245,16 +250,17 @@ function prtAutoSize(s){
     return { ok:!G.vent.short && !G.vent.tooShort && G.cavity/1e6 >= Vt, t, G }; };
   let hi = 1, r = trial(hi); for(let i=0;i<12 && !r.ok;i++){ hi *= 1.2; r = trial(hi); }
   let out;
-  if(!r.ok) out = { set:{}, msg:`Auto size: no size up to the slider limits holds the ${gFix(Vt*fill, 1)} L this driver wants vented and fits the ${s.vent==='line' ? 'line' : 'port'}. Switch Auto size off to set the size yourself.` };
+  if(!r.ok) out = { set:{}, msg:`No size up to the slider limits holds the ${gFix(Vt*fill, 1)} L this driver wants vented and fits the ${s.vent==='line' ? 'line' : 'port'}.` };
   else { let lo = 0.05; for(let i=0;i<30;i++){ const mid = (lo + hi)/2; if(trial(mid).ok) hi = mid; else lo = mid; }
     const b = trial(hi), set = {}; keys.forEach(n=> set[n] = b.t[n]);
-    out = { set, msg:`Auto size: ${keys.map(n=> set[n]).join(' × ')} mm, the smallest that holds ${gFix(b.G.cavity/1e6, 1)} L (QB3 wants ${gFix(Vt*fill, 1)} L for this driver) and fits the whole ${s.vent==='line' ? 'line' : 'port'}.` }; }
+    out = { set, msg:`${keys.map(n=> set[n]).join(' × ')} mm, the smallest that holds ${gFix(b.G.cavity/1e6, 1)} L (QB3 wants ${gFix(Vt*fill, 1)} L for this driver) and fits the whole ${s.vent==='line' ? 'line' : 'port'}.` }; }
   prtAutoCache = Object.assign({ key }, out); return prtAutoCache;
 }
 // stuffing (light blue) and the air volume (coloured by how well it suits the driver) inside an enclosure; build space -> view: (-x, y, -z) + off
 function prtAirDraw(g, d, s, off){ const cv = d.G.cav; if(!cv || d.G.fam!=='enc') return;
   const toB = (x, y, z)=> [off[0] - x, y - off[1], off[2] - z];
   const lvl = d.G.vent ? volVented(d.cavL, s).lvl : volSealed(d.A.Qtc).lvl, amount = 0;   // v0.389 the print is lined, not stuffed: prtLiningDraw
+  if(cv.own){ gVolume(g, ownPrintAir(cv.own), lvl); return; }
   if(cv.kind==='rev'){ const P = cv.prof.filter(q=> q[0] >= 0); if(P.length < 2) return; const z0 = P[0][1], z1 = P[P.length-1][1], rm = Math.max(...P.map(q=> q[0]));
     const rAt = z=>{ if(z < z0 || z > z1) return -1; for(let i=1;i<P.length;i++) if(P[i][1] >= z){ const f = (z - P[i-1][1])/Math.max(1e-9, P[i][1] - P[i-1][1]); return P[i-1][0] + (P[i][0] - P[i-1][0])*f; } return -1; };
     gStuff(g, [off[0] - rm, off[1] - rm, off[2] - z1], [off[0] + rm, off[1] + rm, off[2] - z0], amount, (x, y, z)=>{ const q = toB(x, y, z), r = rAt(q[2]); return r > 0 && Math.hypot(q[0], q[1]) < r - 2; });
@@ -371,6 +377,7 @@ function prtGeometry(s){
     const r = PC.encRevolve(outer, t, tf, rh, N); if(r.err) return r;
     return Object.assign(g, r, facts, { cav:cavOf(t), outR:outer });
   }
+  if(s.shape==='own' || (s.shape==='sq' && s.place && s.vent!=='wall' && s.vent!=='line')) return ownPrint(s, g, rh, t, tf, N);
   if(PRT_FLAT.includes(s.shape)){
     const W = s.W, H = s.H, D = s.Dp, tk = s.shape==='taper' ? s.tk : 1, Re = s.shape==='sq' ? 1 : Math.max(2, Math.min(s.Rr, (s.shape==='hour' ? HOUR_K(s) : 1)*W*tk/2 - 5 - s.wall, H*tk/2 - 5 - s.wall, D/2 - 5)), KC = Math.max(4, Math.round(N/16));
     // sections at absolute depth z: the outer taper W·sc(z) less 2·inset, with round-overs of radius re at both ends of [z0, z1]
