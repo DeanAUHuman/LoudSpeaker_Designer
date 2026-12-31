@@ -260,6 +260,6 @@ tAdd('Function','v388.numpad','Phones (v0.388): every number box and typed reado
   ins.forEach(i=>{ const want = +i.min < 0 ? 'text' : 'decimal'; if(i.inputMode!==want) bad.push((i.dataset.g || i.id || 'a box') + ' ' + (i.inputMode || 'none')); });
   ros.forEach(r=>{ if(!['decimal','text'].includes(r.inputMode)) bad.push((r.dataset.gout || 'a readout') + ' ' + (r.inputMode || 'none')); });
   return res(!bad.length, bad.slice(0, 6).join('; ') || `${ins.length} number boxes and ${ros.length} readouts open the number pad`); });
-tAdd('Structure','v388.beta','Version (v0.388): numbered 0.3xx and labelled beta in the header and on the splash, with a first changelog entry saying why', ()=>{ const bad = []; if(!/^0\.\d+$/.test(APP_VERSION)) bad.push('version ' + APP_VERSION);
+tAdd('Structure','v388.beta','Version (v0.388): numbered 0.3xx and labelled beta in the header and on the splash, with a first changelog entry saying why', ()=>{ const bad = []; if(!/^0\.\d+(\.\d+)?$/.test(APP_VERSION)) bad.push('version ' + APP_VERSION);
   if(!document.querySelector('.bn-full .bn-beta') || !/beta/i.test($('spl-ver') ? $('spl-ver').textContent : '')) bad.push('no beta label'); if(!/beta/i.test(CHANGELOG[0].items.join(' '))) bad.push('the changelog does not say beta');
   return res(!bad.length, bad.join('; ') || 'v' + APP_VERSION + ' beta', '#hm-btn'); });

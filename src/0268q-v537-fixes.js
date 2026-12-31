@@ -10,10 +10,6 @@
   window.lsdDocsPlace = place;
 })();
 
-/* v0.537 an arrow where the air leaves (Dean, 30 Dec): a cone on the end of each air path tube */
-function lsdArrow(curve, colour){ const a = curve.getPointAt(0.97), b = curve.getPointAt(1), u = b.clone().sub(a).normalize(), h = 34, m = new THREE.Mesh(new THREE.ConeGeometry(13, h, 20), new THREE.MeshBasicMaterial({ color:colour, transparent:true, opacity:0.95 }));
-  m.position.copy(b).addScaledVector(u, -h / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), u); m.userData.path = true; m.userData.arrow = true; m.visible = APP.showPath !== false; return m; }
-
 /* v0.537 rectangular waveguide: the driver row names the planar the model and sums use, or says none is picked; no Front row (Dean, 30 Dec) */
 (() => {
   const css = document.createElement('style'); css.textContent = 'body.lsd-pwg #print-sidebar .fr-con{display:none!important;}'; document.head.appendChild(css);

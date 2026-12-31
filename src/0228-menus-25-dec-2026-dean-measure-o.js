@@ -193,11 +193,11 @@ window.lsdFlex = (() => {
     let h;
     if (need(S)) h = `<div class="fx-row"><span>${lsdWalls.busy || lsdShake.busy ? 'Solving the panels…' : 'The panels have not been solved for this design.'}</span>${lsdWalls.busy || lsdShake.busy ? '' : '<button type="button" class="btn" data-fx="go">Solve</button>'}</div>`;
     else { const whole = !!S.whole, T = whole ? lsdWalls.tones(S.whole.r) : boardTones(S.boards, S.R), now = whole ? (lsdWalls.pick || lsdWalls.score(S.whole.r).f) : bpick, top = whole ? lsdWalls.score(S.whole.r).f : 0, list = whole && !T.some(f => Math.abs(f - top) < 0.6) ? T.concat(top).sort((a, b) => a - b) : T;
-      if (window.lsdFlexSlide) { card.hidden = false; lsdFlexSlide.show(card, { whole, tones: list, now, top, lo: LO, line: line(S) }); if (!window.lsdTurnDrag) lsdFlexAt(); return; }   // v0.537 (Duet, list m) the slider down the left of the model
+      if (window.lsdFlexSlide) { card.hidden = false; lsdFlexSlide.show(card, { whole, tones: list, now, top, lo: LO, line: line(S) }); if (window.lsdFlexAt && !window.lsdTurnDrag) lsdFlexAt(); return; }   // v0.537 (Duet, list m) the slider down the left of the model
       h = `<div class="fx-row"><select data-fx="tone" aria-label="Ringing tone">${list.map(f => `<option value="${f}"${Math.abs(f - now) < 0.6 ? ' selected' : ''}>${Math.round(f)} Hz${whole && Math.abs(f - top) < 0.6 && innerWidth > 700 ? ' (loudest)' : ''}</option>`).join('')}</select><span class="fx-scale">${key()}<span class="fx-marks">${whole ? `<b>${LO} dB</b><b>${LO / 2}</b><b>0 dB</b>` : '<b>still</b><b></b><b>moves most</b>'}</span></span></div><div class="fx-line">${line(S)}</div>`; }
     card.hidden = false; if (card._h !== h) { card._h = h; card.innerHTML = h; }
     const fp = main.querySelector('#freqpanel, #meh-freqpanel, .g-fp'), mr = main.getBoundingClientRect(), seen = fp && fp.offsetParent && !(window.lsdSwap && lsdSwap.get()), r = seen ? fp.getBoundingClientRect() : null;
-    if (!window.lsdTurnDrag) lsdFlexAt(); lsdFlexAt.soon();   // v0.533 a bubble on the model, clear of it where there is room; never in the graph's window
+    if (window.lsdFlexAt) { if (!window.lsdTurnDrag) lsdFlexAt(); lsdFlexAt.soon(); }   // v0.533 a bubble on the model, clear of it where there is room; never in the graph's window
   }
   function setTone(f) { const S = state_(tabOf()); if (S.whole) lsdWalls.set('pick', f); else bpick = f; redraw(); }
 

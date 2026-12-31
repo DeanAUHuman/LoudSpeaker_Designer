@@ -1012,6 +1012,12 @@ lsdPortGhost	0048-app.33-shared.js	js
 SLOT_ENDS	0048-app.33-shared.js	js
 slotEnd	0048-app.33-shared.js	js
 slotMaths	0048-app.33-shared.js	js
+lsdPortHeld	0048-app.33-shared.js	js
+lsdPortLen	0048-app.33-shared.js	js
+lsdPortTune	0048-app.33-shared.js	js
+lsdPortHold	0048-app.33-shared.js	js
+lsdPortSet	0048-app.33-shared.js	js
+lsdPortDeep	0048-app.33-shared.js	js
 portTakes	0048-app.33-shared.js	js
 mntLv	0048-app.33-shared.js	js
 mntBoxLayout	0048-app.33-shared.js	js
@@ -1137,6 +1143,7 @@ mntHoles3D	0049-app.34-a-flat-panel-with-real-h.js	js
 gTweeter	0049-app.34-a-flat-panel-with-real-h.js	js
 gPortTube	0049-app.34-a-flat-panel-with-real-h.js	js
 gMntParts	0049-app.34-a-flat-panel-with-real-h.js	js
+mntTermAt	0049-app.34-a-flat-panel-with-real-h.js	js
 obGuess	0049-app.34-a-flat-panel-with-real-h.js	js
 obMissing	0049-app.34-a-flat-panel-with-real-h.js	js
 mntObLayout	0049-app.34-a-flat-panel-with-real-h.js	js
@@ -1803,6 +1810,7 @@ GT.room	0060-app.45.js	js
 gRoomShape	0060-app.45.js	js
 gRoom	0060-app.45.js	js
 gMat	0061-app.46-shared-3d-builders.js	js
+lsdArrow	0061-app.46-shared-3d-builders.js	js
 gEdges	0061-app.46-shared-3d-builders.js	js
 gPanelBox	0061-app.46-shared-3d-builders.js	js
 gDriver	0061-app.46-shared-3d-builders.js	js
@@ -2496,7 +2504,6 @@ window.lsdPick	0268i-v535-menus.js	js
 window.lsdMenu	0268i-v535-menus.js	js
 window.lsdPorts	0268m-v536-ports.js	js
 window.lsdReshape	0268o-v537-reshape.js	js
-lsdArrow	0268q-v537-fixes.js	js
 dPortClosed	0268l-duet-checks.js	js
 dPorts	0268l-duet-checks.js	js
 dMouthR	0268l-duet-checks.js	js

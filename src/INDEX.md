@@ -1,6 +1,6 @@
 # Part index (made by index.py from the parts themselves; build.py ignores this file)
 
-App version in the parts: 0.537. 330 parts, 5,942,096 bytes. Full name list: names.tsv (grep it, or run index.py src/ --find NAME).
+App version in the parts: 0.537.1. 331 parts, 5,974,097 bytes. Full name list: names.tsv (grep it, or run index.py src/ --find NAME).
 
 Each line: part, KB, names it defines. JS names first (Module.x = returned by that module), then CSS #ids / sections, HTML #ids. "+N" = more in names.tsv.
 
@@ -26,7 +26,7 @@ Each line: part, KB, names it defines. JS names first (Module.x = returned by th
 - 0020-app.05-multi-entry-horn-unity-s.js 53K: MEH_C, MEH_K, mehAir, MEH_REFL, MEH_DAMP_Q, MEH_CD_LIB, MEH_CONE_LIB, mehVfcEstimate, MEH_BASE, MEH_PRESETS +61
 - 0021-app.06-auto-design.js 47K: mehRipple, mehScore, mehBandTop, mehConflict, MEH_TIERS, mehHardwareAt, mehHardwareTier, mehZRange, mehSearchZ, mehAutoDesign +46
 - 0022-app.07-cut-list.js 43K: mehFrame2, mehMitred, mehCutRows, mehCutNotes, mehRenderCut, mehSection, mehApplySection, mehDxf, mehCutText, mehMaths +49
-- 0023-app.08-changelog.js 99K: CHANGELOG
+- 0023-app.08-changelog.js 100K: CHANGELOG
 - 0024-app.09.js 87K
 - 0025-app.10-tests.js 55K, 36 tests: OVL.changelog, OVL.license, ROADMAP, uiScale, uiScaleApply, RM_KEY, RM, RM_BUILT_IN, rmBuiltIn, rmSave +23
 - 0026-app.11-tests.js 68K, 65 tests: LIB_PEERLESS, MEAS_TEST_FRD
@@ -53,13 +53,13 @@ Each line: part, KB, names it defines. JS names first (Module.x = returned by th
 - 0046-app.31-tests.js 87K, 63 tests
 - 0046a-v0-528-checks.js 9K, 7 tests
 - 0047-app.32-tests.js 57K, 11 tests: libWoofy, GC, GT, gLog, gDb, gFix, cPoly, hp2, ptsOf, gF3 +56
-- 0048-app.33-shared.js 80K: drvMulti, wireFix, wireK, drvN, BAND_MAX, bandClamp, bandN, bandWire, bandName, xoCopies +97
+- 0048-app.33-shared.js 82K: drvMulti, wireFix, wireK, drvN, BAND_MAX, bandClamp, bandN, bandWire, bandName, xoCopies +103
 - 0048a-v535-shapes.js 17K: SHP_NEW, SHP_NM, shpNew, shpK, SHP_OFF, shpFaces, shpFaceNote, shpVol, shpSolid, shpAf +19
 - 0048b-v537-body.js 31K: lsdShape, EPS, area2, dist, filLoss, cornerAngle, loopPts, loopArea, runsAt, andRuns +48
 - 0048c-v537-own.js 15K: ownBox, ownProfile, ownSolver, ownNotes, ownDeep, ownMean, ownTrap, ownSig, ownRing, ownFrontFit +13
-- 0049-app.34-a-flat-panel-with-real-h.js 49K: gHoled, gHoledEdges, mntHoles3D, gTweeter, gPortTube, gMntParts, obGuess, obMissing, mntObLayout, dxfHoles +50
+- 0049-app.34-a-flat-panel-with-real-h.js 49K: gHoled, gHoledEdges, mntHoles3D, gTweeter, gPortTube, gMntParts, mntTermAt, obGuess, obMissing, mntObLayout +51
 - 0050-app.35-beside-each-chosen-drive.js 46K: DRX_PROBES, drvKeys, TL_DRV_KEYS, drvXSlot, t_hasDrv, drvXName, drvXState, drvRemoveWay, drvXSync, drvRemove +63
-- 0051-app.36-edit-on-the-3d-view.js 55K: edit3dSet, BOX_SNAP, boxEditable, hdlSpec, obWingAt, hdlLight, hdlArrow, hdlDraw, boxHandleHit, BOX_GAIN +78
+- 0051-app.36-edit-on-the-3d-view.js 54K: edit3dSet, BOX_SNAP, boxEditable, hdlSpec, obWingAt, hdlLight, hdlArrow, hdlDraw, boxHandleHit, BOX_GAIN +78
 - 0052-app.37-horn-waveguide.js 78K: PWG_DEF, PWG_KEYS, PWG_FIELDS, DRV_OWN, drvStandIn, drvKeep, hornDrv, hornUse, hornSeatOf, hornTol +58
 - 0053-app.38-ported.js 78K: lsdPortPipe, lsdPipeGain, GT.ported, boxLean, boxTiltInfo, boxTiltNotes, boxTiltMaths, gLean, flowBoxKind, cMulX +38
 - 0054-app.39-the-drivers-above-the-wo.js 59K: DRV_ROLES, drvOrderGet, drvSeq, drvDown, drvUp, hnOn, mntUpDrv, mntSp, mntUpDrvs, drvOrderMerge +70
@@ -69,7 +69,7 @@ Each line: part, KB, names it defines. JS names first (Module.x = returned by th
 - 0058-app.43-bandpass-box.js 64K: BP_ORD, bpPort, bpGeo, bpDesign, bpAir, bpRun, bpBand, bpFit, bpShape, bpAirSpeed +32
 - 0059-app.44-xoinfopaint.js 50K: xoInfoPaint, GT.xo, RA_BANDS, RA_MAT, RA_PANEL_T, raOpts, raRT, raRatio, raReflect, raBonello +20
 - 0060-app.45.js 46K: GT.room, gRoomShape, gRoom
-- 0061-app.46-shared-3d-builders.js 72K: gMat, gEdges, gPanelBox, gDriver, drvFront, gBox, planarBox, gPanel, lsdTicks, gChart +61
+- 0061-app.46-shared-3d-builders.js 73K: gMat, lsdArrow, gEdges, gPanelBox, gDriver, drvFront, gBox, planarBox, gPanel, lsdTicks +62
 - 0062-app.47-d-print.js 63K: PI_, PRT_SHAPES, PRT_FAM, PRT_PLATES, PRT_PLATE_OLD, prtPlateMigrate, prtFam, prtNeedsDrv, prtCutD, prtPlate +30
 - 0062a-v535-free-shapes.js 11K: HOUR_K, secWaist, SEC_SY, secPts, secArea, secRound, secCav, secNar, secEdges, prtMany +12
 - 0063-app.48-acoustics-for-the-chosen.js 60K: prtBore, prtAcoustics, prtCache, prtKey, prtBuild, prtGeo, PRT_NAME, GT.print
@@ -123,13 +123,13 @@ Each line: part, KB, names it defines. JS names first (Module.x = returned by th
 - 0107a-v0-528-lsdboard-the-graph-stays.js 3K
 - 0108-markup.html 0K
 - 0109-app.01.js 0K
-- 0110-app.02.js 99K
+- 0110-app.02.js 100K
 - 0111-app.03-tests.js 63K
 - 0112-markup.html 0K
 - 0113-style.css 1K
 - 0114-markup.html 0K
-- 0115-v0-473-2d-edit-for-the-types-who.js 36K, 3 tests: lsdH2, lsdH2.IDS, lsdH2.E, lsdH2.open, lsdH2.set, lsdH2.act, lsdH2.read, lsdH2.fdef, lsdH2.paint, lsdH2.model
-- 0115a-v537-free-views.js 15K: window.lsdFree2
+- 0115-v0-473-2d-edit-for-the-types-who.js 37K, 3 tests: lsdH2, lsdH2.IDS, lsdH2.E, lsdH2.open, lsdH2.set, lsdH2.act, lsdH2.read, lsdH2.fdef, lsdH2.paint, lsdH2.model
+- 0115a-v537-free-views.js 17K: window.lsdFree2
 - 0115b-v537-sizes.js 14K: window.lsdSize, window.lsdSizeH2, window.lsdSizeD2
 - 0116-markup.html 0K
 - 0117-how.js 2K
@@ -298,7 +298,7 @@ Each line: part, KB, names it defines. JS names first (Module.x = returned by th
 - 0268c-v533b-strip.js 24K: window.lsdStrip
 - 0268d-v533b-room.js 15K: window.lsdApart
 - 0268e-v533a-settings.js 28K: window.lsdLevel, window.lsdBub, window.lsdCol
-- 0268e-v533a-graph.js 8K: window.lsdFlexAt, window.lsdPin
+- 0268e-v533a-graph.js 9K: window.lsdFlexAt, window.lsdPin
 - 0268f-v533a-checks.js 19K, 7 tests
 - 0268g-v534-phone.js 16K: window.lsdLens, window.lsdPhone, window.lsdBoxFit
 - 0268h-v534-checks.js 12K
@@ -307,8 +307,8 @@ Each line: part, KB, names it defines. JS names first (Module.x = returned by th
 - 0268i-v535-menus.js 18K: st, window.lsdPick, window.lsdMenu
 - 0268m-v536-ports.js 10K: window.lsdPorts
 - 0268n-v536-checks.js 11K
-- 0268o-v537-reshape.js 32K: window.lsdReshape
-- 0268q-v537-fixes.js 3K: lsdArrow
+- 0268o-v537-reshape.js 40K: window.lsdReshape
+- 0268q-v537-fixes.js 2K
 - 0268p-v537-checks.js 32K
 - 0268k-v535-checks.js 17K
 - 0268l-duet-checks.js 27K, 23 tests: dPortClosed, dPorts, dMouthR
@@ -332,5 +332,6 @@ Each line: part, KB, names it defines. JS names first (Module.x = returned by th
 - 0268r-duet-j-checks.js 3K, 1 tests
 - 0268w-duet-n-section.js 21K: lsdCut, lsdCut.S, lsdCut.apply, lsdCut.clear, lsdCut.retheme, lsdCut.kindOf, lsdCut.cutOf, lsdCut.LOOK, lsdCut.set, lsdCut.board
 - 0268x-duet-n-checks.js 7K
+- 0268y-v5371-checks.js 14K
 - 0268r-v537-checks.js 3K
 - 0269-markup.html 0K

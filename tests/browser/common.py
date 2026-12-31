@@ -23,6 +23,9 @@ def page(b, html, w=1500, h=950, errs=None, init=None, ready=True):
     # so only wait for the page to start here; wait_ready() below does the real waiting
     pg.route('**/*', route); pg.goto('http://t.test/', wait_until='commit', timeout=to*1000)
     if ready: wait_ready(pg, to)
+    # the first multi-entry horn design is worked out in the background and lands a moment after the loading
+    # screen has gone; a check that is running when it lands sees an Undo step it did not make
+    if ready: wait_horn(pg)
     return pg
 # The app's loading screen (#lsd-splash) covers the page until start-up has finished and the
 # page has been calm for a moment; it is then faded out and set hidden. Checks that press real
@@ -32,3 +35,7 @@ def wait_ready(pg, timeout=180):
     t0=time.time()
     pg.wait_for_function("()=>{ const s=document.getElementById('lsd-splash'); return window.lsdBooted===true && (!s || (s.hidden && getComputedStyle(s).display==='none')); }", timeout=timeout*1000, polling=100)
     return time.time()-t0
+
+def wait_horn(pg, timeout=120):
+    try: pg.wait_for_function("()=> typeof mehAutoDue==='undefined' || (mehAutoDue===false && !mehFirst && !!mehLast && document.getElementById('meh-busy').hidden)", timeout=timeout*1000, polling=100)
+    except Exception as e: print('the first multi-entry horn design did not arrive in %d s: %s' % (timeout, str(e)[:80]))

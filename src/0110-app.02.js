@@ -268,7 +268,7 @@
     if (k === 'nt') { E.t = Math.max(1, v); return paint(); } if (k === 'step') { E.step = Math.max(1, v); return paint(); }
     change(() => { const was = o && isPart(o) ? Object.assign(o.pts.map(p => p.slice()), { ang: o.ang }) : null;
       if (k === 'W') { E.D.W = Math.max(40, v); return; } if (!o) return;
-      if (k === 'len' || k === 'ang') { const a = o.pts[0], b = o.pts[1].slice(), l = k === 'len' ? Math.max(1, v) : dist(a, b), r = k === 'ang' ? v * Math.PI / 180 : Math.atan2(b[1] - a[1], b[0] - a[0]); moveAnchor(b, add(a, [Math.cos(r) * l, Math.sin(r) * l]), o, 1); }
+      if (k === 'len' || k === 'ang') { const a = o.pts[0], b = o.pts[1].slice(), l = k === 'len' ? Math.max(1, v) : dist(a, b), r = k === 'ang' ? v * Math.PI / 180 : Math.atan2(b[1] - a[1], b[0] - a[0]); moveAnchor(b, add(a, [Math.cos(r) * l, Math.sin(r) * l]), o, 1); if (k === 'len' && o.type === 'port') o.set = 1; }
       else if (k === 'x') o.pts[0][0] = v; else if (k === 'y') o.pts[0][1] = v; else if (k === 'face') o.ang = v; else if (k === 'sl') { if (v) { o.sl = 1; o.n = 1; o.w = o.w || 0; delete o.out; } else delete o.sl; } else if (k === 'out') { if (v) o.out = v < 0 ? -1 : 1; else delete o.out; } else if (k === 'w') o.w = Math.max(0, v); else o[k] = Math.max(1, v);
       if (was && ['x', 'y', 'size', 'd'].includes(k)) { keep(o, k === 'x' || k === 'y' ? was : null); const b = E.bump; if (b) setTimeout(() => { if (E.bump === b) { E.bump = null; paint(); } }, 2200); }
     });
@@ -382,7 +382,7 @@
     if (g && g.pan) { E.view.x = g.pan[1] + sc[0] - g.pan[0][0]; E.view.y = g.pan[2] + sc[1] - g.pan[0][1]; return paint(); }
     if (g && g.anchor) { const o = E.D.items[g.anchor.i], j = g.anchor.j;
       if (o.pts.length === 1) slideTo(o, mm, { at: [o.pts[0]] });
-      else { const s = snapAt(mm, { skip: o, from: o.type === 'curve' ? null : o.pts[1 - j] }); E.hover = s; if (j === 2) o.pts[2] = s.p; else moveAnchor(o.pts[j].slice(), s.p, o, j); }
+      else { const s = snapAt(mm, { skip: o, from: o.type === 'curve' ? null : o.pts[1 - j] }); E.hover = s; if (j === 2) o.pts[2] = s.p; else { const l0 = pathLen(o); moveAnchor(o.pts[j].slice(), s.p, o, j); if (o.type === 'port' && Math.abs(pathLen(o) - l0) > 0.05) o.set = 1; } }
       return paint(); }
     if (g && g.body !== undefined) { const o = E.D.items[g.body]; if (dist(mm, g.from) * E.view.k < 4) return; let d = sub(mm, g.from);
       if (isPart(o)) slideTo(o, add(g.at[0], d), g);
@@ -390,12 +390,16 @@
       return paint(); }
     if (E.tool !== 'select' && !['trim', 'extend', 'split', 'erase'].includes(E.tool)) { E.hover = snapAt(mm, DEF[E.tool] ? { from: null } : null); paint(); }
   }
+  // v0.537.1 on a reshaped or ready-made shape the drawing is only a picture of the design, so a port or driver pulled in it goes to the design itself
+  function toDesign(g) { const o = E.D.items[g.anchor ? g.anchor.i : g.body], a = JSON.parse(g.before), was = o && a.items[g.anchor ? g.anchor.i : g.body]; if (!o || !was || !isPart(o) || E.touched || (E.id !== 'sealed' && E.id !== 'ported') || !lsdReshape.o || ['rect', 'drawn'].includes(lsdReshape.o.shape)) return false; if (JSON.stringify(o) === JSON.stringify(was)) return false;
+    const L = o.type === 'port' ? pathLen(o) : 0, dL = o.type === 'port' && Math.abs(L - pathLen(was)) > 0.05, dy = o.pts[0][1] - was.pts[0][1], r = o.type === 'port' ? 'p' : { woofer: 'w', mid: o.r === 'u' ? 'u' : 'm', tweeter: 't' }[o.type] || ''; const i = g.anchor ? g.anchor.i : g.body;
+    E.D = a; if (dL) lsdReshape.portSize('L', L); else if (Math.abs(dy) > 0.05 && r) lsdReshape.up(r, dy); E.sel = i < E.D.items.length ? i : -1; paint(); return true; }
   function up(e) {
     const sc = pos(e), g = E.drag; E.ptr.delete(e.pointerId);
     if (!g) return; if (g.pinch) { if (!E.ptr.size) E.drag = null; return; }
     E.drag = null;
     E.mid = null; if (E.bump) { const b = E.bump; setTimeout(() => { if (E.bump === b) { E.bump = null; paint(); } }, 2200); }
-    if (g.before) { E.hover = null; mark(g.before); return paint(); }
+    if (g.before) { E.hover = null; if (toDesign(g)) return; mark(g.before); return paint(); }
     if (g.draw) {
       const s = snapAt(toMm(...sc)), dragged = dist(sc, g.draw) > 10, a = E.start;
       if (E.tool === 'curve') { if (E.curve) { const b = E.curve, c = s.p; change(() => { E.D.items.push({ type: 'curve', pts: [a, b, c], t: E.t }); E.sel = E.D.items.length - 1; }); E.start = E.curve = E.hover = null; } else if (g.had || dragged) { if (dist(a, s.p) > 2) E.curve = s.p; } return paint(); }
@@ -692,6 +696,8 @@
     let Dm = D; const sd = t.id === 'ported' && t.d.slot && t.d.Lp > 0 && !D.items.some(o => o.type === 'port');   // v0.422 a slot design whose drawing has no port: its own slot along the drawn floor
     if (sd) { const wt = (D.items.find(o => o.type === 'panel') || {}).t || 18, y = oy + wt + t.s.sH / 2; Dm = Object.assign({}, D, { items: D.items.concat([{ type: 'port', sl: 1, pts: [[ox, y], [ox + Math.max(wt + 5, Math.min(A.Dd - wt - 10, t.d.Lp * 10)), y]], d: +t.s.sH, w: +t.s.sW || 0, n: 1 }]) }); }
     const bp = buildProfile(Dm, { main: true, noDrv: true }); bp.g.position.set(0, -oy, zF + ox); bp.g.userData.d2custom = true; t.group.add(bp.g);
+    // v0.537.1 the terminals stand on the back as it is drawn
+    t.group.traverse(c => { const o = c.userData && c.userData.term; if (!o) return; const X = crossAt(pf.outer, o.y + oy), e = X[X.length - 1]; if (!e) return; const a = pf.outer[e.i], b = pf.outer[(e.i + 1) % pf.outer.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; if (n[0] < 0) n = [-n[0], -n[1]]; mntTermAt(c, [c.position.x, o.y, zF + ox - e.x], [0, n[1], -n[0]]); });
     t.group.children.forEach(c => { if (c.userData && c.userData.volume && c.geometry) { const geo = prism(pf.inner, bp.wi, -bp.wi / 2); geo.translate(0, -oy, zF + ox); c.geometry.dispose(); c.geometry = geo; } });
   }
   // the design follows the drawing as it is drawn
@@ -710,7 +716,7 @@
     const t = GT[id], takes = ((t.d && t.d.box && t.d.box.br && t.d.box.br.V) || 0) + ((t.d && t.d.Vdrv) || 0), ch = { Vb: Math.max(0.1, Math.round((v.litres - takes) * 10) / 10), shape: 'rect' }; let extra = '', slotL = 0;
     if (id === 'sealed') ch.vbMode = 'vb';
     const p = I.find(o => o.type === 'port');
-    if (id === 'ported' && p && p.sl && t.s.pType !== 'pr') { const iw = Math.max(10, D.W - 2 * ((I.find(o => o.type === 'panel') || {}).t || 18)), Dq = 2 * Math.sqrt(slotW(p, iw) * p.d / 100 / Math.PI), k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.pType = 'slot'; ch.slotFace = 'front'; ch.sFold = false; { const Y = I.filter(o => o.type === 'panel').flatMap(o => o.pts.map(q => q[1])), pt = (I.find(o => o.type === 'panel') || {}).t || 18, v = Y.length ? p.pts[0][1] - p.d / 2 - (Math.min(...Y) + pt / 2) - ((t.d && t.d.box && t.d.box.wY0) || 0) : 0; ch.slY = v < pt / 2 ? 0 : Math.round(v); } ch.sH = Math.round(p.d * 10) / 10; ch.sW = p.w > 0 && p.w < iw - 1 ? Math.round(p.w * 10) / 10 : 0; ch.Fb = Math.round(Math.sqrt(23406 * Math.pow(GC / 343, 2) * Dq * Dq / ((pathLen(p) / 10 + 0.6 * Dq) * ch.Vb)) * 10) / 10; slotL = pathLen(p); }
-    else if (id === 'ported' && p && t.s.pType !== 'pr') { ch.pType = 'round'; const Dp = p.d / 10, k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.Dp = Math.round(Dp * 10) / 10; ch.Np = p.n || 1; ch.Fb = Math.round(Math.sqrt(23406 * Math.pow(GC / 343, 2) * Dp * Dp * ch.Np / ((pathLen(p) / 10 + k * Dp) * ch.Vb)) * 10) / 10; extra = `, tuning ${ch.Fb} Hz from the port`;
+    if (id === 'ported' && p && p.sl && t.s.pType !== 'pr') { const iw = Math.max(10, D.W - 2 * ((I.find(o => o.type === 'panel') || {}).t || 18)), Dq = 2 * Math.sqrt(slotW(p, iw) * p.d / 100 / Math.PI), k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.pType = 'slot'; ch.slotFace = 'front'; ch.sFold = false; { const Y = I.filter(o => o.type === 'panel').flatMap(o => o.pts.map(q => q[1])), pt = (I.find(o => o.type === 'panel') || {}).t || 18, v = Y.length ? p.pts[0][1] - p.d / 2 - (Math.min(...Y) + pt / 2) - ((t.d && t.d.box && t.d.box.wY0) || 0) : 0; ch.slY = v < pt / 2 ? 0 : Math.round(v); } ch.sH = Math.round(p.d * 10) / 10; ch.sW = p.w > 0 && p.w < iw - 1 ? Math.round(p.w * 10) / 10 : 0; ch.Fb = Math.round(Math.sqrt(23406 * Math.pow(GC / 343, 2) * Dq * Dq / ((pathLen(p) / 10 + 0.6 * Dq) * ch.Vb)) * 10) / 10; slotL = pathLen(p); if (p.set || lsdPortLen(t.s)) ch.pHold = [Math.round(slotL * 10) / 10, ch.Fb, 'slot'].join('|'); }
+    else if (id === 'ported' && p && t.s.pType !== 'pr') { ch.pType = 'round'; const Dp = p.d / 10, k = { free: 0.614, one: 0.732, both: 0.85 }[t.s.ends]; ch.Dp = Math.round(Dp * 10) / 10; ch.Np = p.n || 1; ch.Fb = Math.round(Math.sqrt(23406 * Math.pow(GC / 343, 2) * Dp * Dp * ch.Np / ((pathLen(p) / 10 + k * Dp) * ch.Vb)) * 10) / 10; extra = `, tuning ${ch.Fb} Hz from the port`; if (p.set || lsdPortLen(t.s)) ch.pHold = [Math.round(pathLen(p) * 10) / 10, ch.Fb, 'round'].join('|');   // v0.537.1 a pulled length is kept
       const X = I.filter(o => o.type === 'panel').flatMap(o => o.pts), hw = ((I.find(o => o.type === 'panel') || {}).t || 18) / 2; if (X.length) { const x0 = Math.min(...X.map(q => q[0])) - hw, y0 = Math.min(...X.map(q => q[1])) - hw, Dd = Math.max(...X.map(q => q[0])) + hw - x0, F = drawnFace(p, x0, Dd, t.s.ptFace); ch.ptFace = F; ch.ptY = Math.max(1, Math.round(p.pts[0][1] - y0)); ch.ptX = F === 'left' ? Math.round(Dd / 2 - p.pts[0][0] + x0) : F === 'right' ? Math.round(p.pts[0][0] - x0 - Dd / 2) : 0; D.pf = 1; } }
     // the front of the drawing is the front of the box: its width and height set the baffle, the depth makes up the volume

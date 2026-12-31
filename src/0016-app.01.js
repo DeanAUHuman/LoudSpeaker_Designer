@@ -66,7 +66,7 @@ var lsdLS = (function(){
 // App-wide settings (shared by every tab) + the header-menu overlay window.
 // Defined first so every tab's refresh can call ovlLive() safely.
 // ---------------------------------------------------------------
-const APP_VERSION = '0.537';
+const APP_VERSION = '0.537.1';
 const APP_KEY = 'lsd-app';
 // v0.472 is this the very first start? Then the app opens on its own example. After that it opens where you left off
 var LSD_KEYS = ['lsd-spk', 'lsd-ways', 'lsd-tl', 'lsd-meh-design-v1'].concat(['sealed','ported','ob','th','fh','bp','print','esl','planar','xo','room'].map(k=> 'lsd-gt-' + k));

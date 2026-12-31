@@ -36,6 +36,7 @@ window.lsdFlexAt = (() => {
     if (best) { card.style.left = Math.round((best.l - m.left) / z) + 'px'; card.style.top = Math.round((best.t - m.top) / z) + 'px'; } return best; };
   let tm = 0; place.soon = () => { clearTimeout(tm); tm = setTimeout(() => { try { place(); } catch (e) { lsdLog('flex bubble', e); } }, 160); };
   document.addEventListener('pointerup', () => { const c = document.getElementById('flex-card'); if (c && !c.hidden) place.soon(); }, true); window.addEventListener('resize', place.soon);
+  { const c = document.getElementById('flex-card'); if (c && !c.hidden) place.soon(); }   // v0.537.1 a bubble opened with the app, before this script arrived
   return place;
 })();
 

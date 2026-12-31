@@ -1,4 +1,13 @@
 const CHANGELOG = [
+  { v:'0.537.1', date:'2026-12-31', req:WHO_REQ, by:WHO_BUILT, items:[
+    'Beta. 2D edit: every driver, passive radiator and port shows in all six views, on sheet boxes and Free shapes. A part on the far side is dashed.',
+    '2D edit: zoom with the wheel or two fingers and scroll by dragging in every view, not only the Right view. The fit button puts it back.',
+    'A port length you pull or type now stays when the box changes, and the tuning follows it. Setting the tuning works the length out again, as before.',
+    'A port pulled in 2D edit on a reshaped box now changes the design, not only the drawing.',
+    'The warning that a port does not fit measures the box where the port stands, so it also works behind a sloped back.',
+    'Binding posts and the terminal cup stand square on a sloped back.',
+    'A saved tapped horn or folded horn, or a box left with its panel flex colours on, opens without an error when the page loads slowly.'
+  ] },
   { v:'0.537', date:'2026-12-31', req:WHO_REQ, by:WHO_BUILT, items:["2D edit now works from all six sides (Front, Back, Left, Right, Top, Bottom) on sheet boxes and Free shapes. Pull a handle, or press a size and type it. Auto size is gone.", "Library: your starter drivers are built in, and there are new Maths, Guide and Hornresp Outputs pages. The Guide opens with a user guide.", "Library, Systems: each of your systems has a Public or Private switch.", "A Drivers button beside Graphs shows each driver on the Response graph.", "Panel flex has a slider from 20 to 500 Hz, and boards are now held where other boards meet them.", "Section view shows solid, hatched cut faces.", "No woofer high-pass filter is set unless you set it. High-pass settings saved before this version are cleared once, so some saved designs now play a little deeper.", "An arrow marks the end of the air path. The Graphs label stands upright. Type & drivers is now called Type & Elements.", "Settings: Maths, Guide and Hornresp Outputs are at the bottom. Turning data bubbles off keeps the i icons and warnings. Amp opens filled in.", "Rectangular waveguide: the driver row names the planar the sums use, or says none is picked.", "Still in beta. Closed port tubes in 3D, and fixes to graphs for Free shape ports, held crossovers, Undo after Optimise and the phone graph window."] },
   { v:'0.536', date:'2026-12-30', req:WHO_REQ, by:WHO_BUILT, items:[
     'Beta: ports have their own rows in the Type menu, under the drivers and in the same style: add a port, copy it, remove it, change its type and position, and open it for every setting. They are the same ports as in the Enclosure menu. The rows are hidden when the speaker has no port.',

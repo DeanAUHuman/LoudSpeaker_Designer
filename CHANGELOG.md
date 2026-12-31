@@ -2,6 +2,18 @@
 
 Newest first. Generated from the CHANGELOG list in index.html. *Requested* is who asked for the change; *built* is who wrote it.
 
+## v0.537.1 — 2026-12-31
+
+Requested by Dean Hawes · built by Claude (Anthropic)
+
+- Beta. 2D edit: every driver, passive radiator and port shows in all six views, on sheet boxes and Free shapes. A part on the far side is dashed.
+- 2D edit: zoom with the wheel or two fingers and scroll by dragging in every view, not only the Right view. The fit button puts it back.
+- A port length you pull or type now stays when the box changes, and the tuning follows it. Setting the tuning works the length out again, as before.
+- A port pulled in 2D edit on a reshaped box now changes the design, not only the drawing.
+- The warning that a port does not fit measures the box where the port stands, so it also works behind a sloped back.
+- Binding posts and the terminal cup stand square on a sloped back.
+- A saved tapped horn or folded horn, or a box left with its panel flex colours on, opens without an error when the page loads slowly.
+
 ## v0.537 — 2026-12-31
 
 Requested by Dean Hawes · built by Claude (Anthropic)

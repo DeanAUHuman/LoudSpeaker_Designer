@@ -1,5 +1,8 @@
 // ---------------- shared 3D builders ----------------
 function gMat(color, op){ return new THREE.MeshStandardMaterial({ color:0x9aa1ab, metalness:0, roughness:0.95, transparent:op<1, opacity:op, depthWrite:op>=1, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 }); }
+/* v0.537.1 kept here, beside the drawing code that calls it: a saved horn is drawn before the late scripts arrive. v0.537 an arrow where the air leaves (Dean, 30 Dec): a cone on the end of each air path tube */
+function lsdArrow(curve, colour){ const a = curve.getPointAt(0.97), b = curve.getPointAt(1), u = b.clone().sub(a).normalize(), h = 34, m = new THREE.Mesh(new THREE.ConeGeometry(13, h, 20), new THREE.MeshBasicMaterial({ color:colour, transparent:true, opacity:0.95 }));
+  m.position.copy(b).addScaledVector(u, -h / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), u); m.userData.path = true; m.userData.arrow = true; m.visible = APP.showPath !== false; return m; }
 function gEdges(m, g){ const e = new THREE.LineSegments(lsdEdges(m.geometry, 20), new THREE.LineBasicMaterial({ color:window.lsdCol ? lsdCol.ink() : 0x1b1d21, transparent:true, opacity:0.85 })); e.raycast = ()=>{}; e.position.copy(m.position); e.rotation.copy(m.rotation); g.add(e); }
 function gPanelBox(g, w, h, d, x, y, z, mat){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); gEdges(m, g); return m; }
 function gDriver(g, dia, x, y, z, o){ if(APP.showDrv===false) return; const M = drvModel(drvSpec(o || { od:dia })); M.position.set(x, y, o ? z : z - 4); g.add(M); return M; }   // v0.390 the driver from its sizes (o: the mounting entry; without it, z is 4 mm in front of the baffle)

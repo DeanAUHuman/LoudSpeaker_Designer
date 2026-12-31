@@ -15,16 +15,21 @@ FILE = args[0] if args else 'index.html'
 SPECS = [g for g in args[1].split(',') if g] if len(args) > 1 else None
 TIMES = os.path.join(HERE, 'check-times.json')
 
+# a check that runs another check needs it in the same page, so the two always share a shard (first = the one that is run by the other)
+TOGETHER = [('v533b.apart', 'duet.swapport'), ('v529.cancel', 'duet.cancelwait'), ('v529.cancel', 'v419.step')]
+
 def shard_ids(group, ids, k, n):
     """Ids of shard k (1..n) of a group's checks, in the page's own order. Longest first, each to the
     shard with the least time so far (ties to the lowest shard), so the result is the same on every run."""
     known = json.load(open(TIMES)).get(group, {}) if os.path.exists(TIMES) else {}
     vals = sorted(known.values()); typical = vals[len(vals)//2] if vals else 1000
-    cost = [known.get(x, typical) for x in ids]
+    lead = {b: a for a, b in TOGETHER if a in ids and b in ids}; jobs = {}
+    for x in ids: jobs.setdefault(lead.get(x, x), []).append(x)
+    jobs = list(jobs.values()); cost = [sum(known.get(x, typical) for x in g) for g in jobs]
     load = [0.0]*n; mine = set()
-    for j in sorted(range(len(ids)), key=lambda j: (-cost[j], j)):
+    for j in sorted(range(len(jobs)), key=lambda j: (-cost[j], j)):
         s = min(range(n), key=lambda q: (load[q], q)); load[s] += cost[j]
-        if s == k-1: mine.add(ids[j])
+        if s == k-1: mine.update(jobs[j])
     new = [x for x in ids if x not in known]
     return [x for x in ids if x in mine], new
 
@@ -57,8 +62,11 @@ with sync_playwright() as pw:
     for x in r['bad']: print('  ', x[:400])
     for e in errs: print('  PAGE ERROR', e)
     b.close()
+slow = 0
+if not SPECS or 'Structure' in SPECS or 'Structure:1/' in args[1]:   # once per release: every type opened as the saved design while the page arrives slowly
+    import slow_open; slow = slow_open.run(FILE)
 if TIMES_OUT:
     out = {}
     for g, i, ms in r['ms']: out.setdefault(g, {})[i] = round(ms)
     json.dump(out, open(TIMES_OUT, 'w'), indent=1, sort_keys=True)
-sys.exit(1 if r['sum'].get('fail') or errs else 0)
+sys.exit(1 if r['sum'].get('fail') or errs or slow else 0)
